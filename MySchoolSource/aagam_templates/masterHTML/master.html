@@ -51,10 +51,11 @@
                     <a class="nav-toggler waves-effect waves-light d-block d-md-none" href=""><i
                             class="ti-menu ti-close"></i></a>
 
-{#                    <!-- ============================================================== -->#}
-{#                    <!-- Logo -->#}
-{#                    <!-- ============================================================== -->#}
-{#                    <div class="navbar-brand">#}
+                    <!-- ============================================================== -->
+                    <!-- Logo -->
+                    <!-- ============================================================== -->
+                    <div class="navbar-brand">
+                        <img src="{% static 'assets/images/favicon.png' %}" alt="logo" class="rounded-circle" width="40">
 {#                        <!-- Logo icon -->#}
 {#                        <b class="logo-icon">#}
 {#                          <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="324" height="223" viewBox="40 0 384 223">#}
@@ -82,10 +83,10 @@
 {#                            </g>#}
 {#                          </svg>#}
 {#                        </b>#}
-{#                    </div>#}
-{#                    <!-- ============================================================== -->#}
-{#                    <!-- End Logo -->#}
-{#                    <!-- ============================================================== -->#}
+                    </div>
+                    <!-- ============================================================== -->
+                    <!-- End Logo -->
+                    <!-- ============================================================== -->
                     <!-- ============================================================== -->
                     <!-- Toggle visible on mobile only -->
                     <!-- ============================================================== -->
@@ -112,19 +113,19 @@
                                         <select name="standard"
                                             class="custom-select form-control bg-white custom-radius custom-shadow border-0">
                                             {% if request.user|has_group:"Learner" %}
-                                                    <option selected>{{ request.GET.standard|default:navbar.standard_section_current.standard_section__standard }}</option>
+                                                    <option selected>{{ request.GET.standard|default:navbar.standard_section_current.standard }}</option>
                                                     {% for std in navbar.standard_section %}
-                                                        <option value="{{ std.standard_section__standard }}">{{ std.standard_section__standard }}</option>
+                                                        <option value="{{ std.standard }}">{{ std.standard }}</option>
                                                     {% endfor %}
                                             {% elif request.user|has_group:"Educator" %}
                                                     <option selected>{{ request.GET.standard|default:navbar.standard.first.subject__standard }}</option>
                                                     {% for std in navbar.standard %}
                                                         <option value="{{ std.subject__standard }}">{{ std.subject__standard }}</option>
                                                     {% endfor %}
-                                            {% elif not request.user|has_group:"Principal" %}
-                                                    <option selected>{{ request.GET.standard|default:navbar.standard_section_current.standard_section__standard }}</option>
-                                                    {% for std in navbar.standard_section %}
-                                                        <option value="{{ std.standard_section__standard }}">{{ std.standard_section__standard }}</option>
+                                            {% elif request.user|has_group:"Principal" %}
+                                                    <option selected>{{ request.GET.standard|default:navbar.standard.first.standard }}</option>
+                                                    {% for std in navbar.standard %}
+                                                        <option value="{{ std.standard }}">{{ std.standard }}</option>
                                                     {% endfor %}
                                             {% endif %}
                                         </select>
@@ -140,8 +141,8 @@
                                             <select name="section"
                                                 class="custom-select form-control bg-white custom-radius custom-shadow border-0">
                                                 <option selected>{{ request.GET.section|default:navbar.section.first.section }}</option>
-                                                {% for std in navbar.section %}
-                                                        <option value="{{ std.section }}">{{ std.section }}</option>
+                                                {% for sec in navbar.section %}
+                                                        <option value="{{ sec.section }}">{{ sec.section }}</option>
                                                 {% endfor %}
                                             </select>
                                         {% endif %}
@@ -153,6 +154,7 @@
                             <li class="nav-item d-none d-md-block">
                                 <a class="nav-link" href="javascript:void(0)">
                                     <div class="customize-input">
+                                    {% if not request.user|has_group:"Principal" %}
                                         <select name="tblsubject"
                                             class="custom-select form-control bg-white custom-radius custom-shadow border-0">
                                             {% if request.user|has_group:"Learner" %}
@@ -165,13 +167,9 @@
                                                 {% for sub in navbar.user_subject %}
                                                         <option value="{{ sub.subject.subject_name }}">{{ sub.subject.subject_name }}</option>
                                                 {% endfor %}
-                                            {% elif request.user|has_group:"Principal" %}
-                                                <option selected>{{ request.GET.tblsubject|default:navbar.subject.first.subject_name }}</option>
-                                                {% for sub in navbar.subject %}
-                                                        <option value="{{ sub.subject_name }}">{{ sub.subject_name }}</option>
-                                                {% endfor %}
                                             {% endif %}
                                         </select>
+                                    {% endif %}
                                     </div>
                                 </a>
                             </li>
@@ -192,7 +190,7 @@
                             <li class="nav-item d-none d-md-block">
                                 <a class="nav-link" href="javascript:void(0)">
                                     <div class="customize-input">
-                                        <button type="submit" class="btn btn-rounded waves-effect waves-light btn-outline-dark"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Fetch Data &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </button>
+                                        <button type="submit" class="btn btn-rounded waves-effect waves-light btn-outline-dark pl-4 pr-4 pb-2 pt-2"> Fetch Data </button>
                                     </div>
                                 </a>
                             </li>
@@ -396,6 +394,18 @@
     <!-- Chart JS -->
     <script src="{% static 'assets/libs/chart.js/dist/Chart.min.js' %}"></script>
     <script src="{% static 'dist/js/pages/chartjs/chartjs.init.js' %}"></script>
+
+    <!-- Custom JS -->
+    <script lang="JavaScript" type="text/javascript">
+        $(document).ready(function(){
+            $('.aagam-table-header').click(function(){
+                $(this).toggleClass('expand').nextUntil('tr.aagam-table-header').slideToggle(100);
+            });
+            $('.aagam-sub-table-header').click(function(){
+                $(this).toggleClass('expand').nextUntil('tr.aagam-sub-table-header').slideToggle(100);
+            });
+        });
+    </script>
 
 
 </body>
