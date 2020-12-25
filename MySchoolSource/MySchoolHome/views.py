@@ -34,7 +34,7 @@ class MshModelListView(generic.ModelObjectListView):
         context['display_fields'] = [field.replace('_', ' ').title() for field in self.get_modelobject_fields_label()]
         context['navbar'] = student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
             else educator_navbar(self.request) if self.request.user.groups.filter(name='Educator').exists() \
-            else principal_navbar(self.request) if self.request.user.groups.filter(name='Principal').exists() \
+            else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
 
@@ -44,7 +44,7 @@ class MshModelUpdateView(generic.ModelObjectUpdateView):
         context = super().get_context_data(**kwargs)
         context['navbar'] = student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
             else educator_navbar(self.request) if self.request.user.groups.filter(name='Educator').exists() \
-            else principal_navbar(self.request) if self.request.user.groups.filter(name='Principal').exists() \
+            else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
 
@@ -56,20 +56,20 @@ def home(request):
     elif Group.objects.get(name='Educator') in request.user.groups.all():
         return redirect("MySchoolHome:educator_dashboard")
     elif Group.objects.get(name='Principal') in request.user.groups.all():
-        return HttpResponse("MySchoolHome:principal_dashboard")
+        return redirect("MySchoolHome:principal_dashboard")
     else:
         return HttpResponse(status=403)
 
 
 def student_navbar(request):
     map_id = sp.MapMySchoolUserStandardSection.objects.\
-        select_related('standard_section','myschool_user__auth_user')\
+        select_related('myschool_user__auth_user')\
         .filter(myschool_user__auth_user=request.user)
-    map_id = map_id.values('pk', 'standard_section__section', 'standard_section__standard', 'myschool_user__pk',
+    map_id = map_id.values('pk', 'section', 'standard', 'myschool_user__pk',
                            'myschool_user__auth_user__username', 'status')
     map_active_id = map_id.get(status=True)
-    sections = sp.StandardSection.objects.all().values('section').distinct()
-    subject = sp.TblSubject.objects.filter(standard__lte=map_active_id['standard_section__standard'])
+    sections = map_id.values('section').distinct()
+    subject = sp.TblSubject.objects.filter(standard__lte=map_active_id['standard'])
     context = {'standard_section': map_id,
                'section': sections,
                'standard_section_current': map_active_id,
@@ -80,20 +80,17 @@ def student_navbar(request):
 def educator_navbar(request):
     map_id = sp.MapMySchoolUserSubject.objects.filter(myschool_user=msh.MySchoolUser.objects.get(auth_user=request.user))
     standard = map_id.values('subject__standard').distinct()
-    sections = sp.StandardSection.objects.all().values('section').distinct()
+    sections = sp.MapMySchoolUserStandardSection.objects.values('section').distinct()
     context = {'user_subject': map_id,
                'section': sections,
                'standard': standard}
     return context
 
 
-def principal_navbar(request):
-    map_id = sp.MapMySchoolUserSubject.objects.select_related('subject__subject_name')\
-        .filter(myschool_user=msh.MySchoolUser.objects.get(auth_user=request.user))
-    standard = map_id.values('standard').distinct()
-    sections = sp.StandardSection.objects.all().values('section').distinct()
-    context = {'standard_section': map_id,
-               'section': sections,
+def principal_navbar():
+    standard = sp.TblStandard.objects.all()
+    sections = sp.MapMySchoolUserStandardSection.objects.values('section').distinct()
+    context = {'section': sections,
                'standard': standard}
     return context
 
@@ -115,9 +112,20 @@ def educator_dashboard(request):
 
 @login_required()
 def principal_dashboard(request):
+    navbar = principal_navbar()
+
+    subject_educator = sp.MapMySchoolUserSubject.objects.filter(subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
+
+    map_id = sp.MapMySchoolUserStandardSection.objects\
+        .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
+                section=request.GET.get('section', navbar['section'].first()['section']), status=True)
+
     context = {'page_context': {'title': "MySchool Principal Dashboard",
-                                'titleTag': 'MySchool'}}
-    return render(request, 'dashboard/principal_dashboard.html', context)
+                                'titleTag': 'MySchool'},
+               'subject_educators': subject_educator,
+               'learners': map_id,
+               'navbar': navbar}
+    return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
 
 
 def sitemap(request):

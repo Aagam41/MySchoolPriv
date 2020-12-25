@@ -38,7 +38,7 @@ def performance_panel(request, **kwargs):
         standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
         section = request.GET.get('section', educator_context['section'].first()['section'])
         learner = sp.MapMySchoolUserStandardSection.objects\
-            .filter(standard_section__standard=standard, standard_section__section=section, status=True)\
+            .filter(standard=standard, section=section, status=True)\
             .values_list("myschool_user__pk")
         learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
         context = {
@@ -47,3 +47,18 @@ def performance_panel(request, **kwargs):
             'navbar': educator_context,
         }
         return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
+    elif request.user.groups.filter(name='Principal').exists():
+        navbar = mshv.principal_navbar()
+        subject_educator = sp.MapMySchoolUserSubject.objects.filter(
+            subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
+        map_id = sp.MapMySchoolUserStandardSection.objects \
+            .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
+                    section=request.GET.get('section', navbar['section'].first()['section']), status=True)
+        context = {'page_context': {'title': "MySchool Principal Dashboard",
+                                    'titleTag': 'MySchool'},
+                   'performance_type': kwargs.get('performance_type'),
+                   'subject_educators': subject_educator,
+                   'learners': map_id,
+                   'navbar': navbar}
+        return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
+
