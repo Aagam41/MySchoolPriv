@@ -4,6 +4,28 @@
 
 {% block content %}
     <div class="container-fluid ">
+
+    {% if performance_type == "formative" or performance_type == "summative"  %}
+        <!-- column -->
+        <div class="col-md-12">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h1 class="card-title text-center font-weight-bold text-white">Passed Students : {{ passed_students }}</h1>
+                </div>
+            </div>
+        </div>
+        <!-- column -->
+        <!-- column -->
+        <div class="col-md-12">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h1 class="card-title text-center font-weight-bold text-white">Failed Students : {{ failed_students }}</h1>
+                </div>
+            </div>
+        </div>
+        <!-- column -->
+    {% endif %}
+
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">

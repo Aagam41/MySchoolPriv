@@ -104,7 +104,7 @@ def student_prediction(request, **kwargs):
 
     p = 0
     p1 = 2
-    save_predictions(prediction_data.pk, p, p1, group,predicted_marks)
+    save_predictions(prediction_data.pk, p, p1, group, predicted_marks)
 
     context = {'page_context': {'title': "MySchool Student Prediction", 'titleTag': 'Student Prediction'},
                'navbar': views.student_navbar(request) if request.user.groups.filter(name='Learner').exists() \
@@ -131,12 +131,12 @@ def student_prediction(request, **kwargs):
     return render(request, 'StudentPerformancePrediction/student_prediction.html', context)
 
 
-def save_predictions(student_efficacy_id, past_marks, past_marks1, group,predictions):
+def save_predictions(pk, past_marks, past_marks1, group, predictions):
     try:
-        PredictionData.objects.get(student_efficacy_id=student_efficacy_id)
+        PredictionData.objects.get(pk=pk)
     except PredictionData.DoesNotExist:
         pred_data = PredictionData(
-            student_efficacy_id=student_efficacy_id,
+            pk=pk,
             past_marks=past_marks,
             past_marks1=past_marks1,
             student_group=group,

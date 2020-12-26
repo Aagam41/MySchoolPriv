@@ -41,8 +41,16 @@ def performance_panel(request, **kwargs):
             .filter(standard=standard, section=section, status=True)\
             .values_list("myschool_user__pk")
         learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
+
+        passed = 0
+        failed = 0
+        rau = 0
+
         context = {
             'learners': learner_detail,
+            'passed_students': passed,
+            'failed_students': failed,
+            'rau': rau,
             'performance_type': kwargs.get('performance_type'),
             'navbar': educator_context,
         }
@@ -54,11 +62,18 @@ def performance_panel(request, **kwargs):
         map_id = sp.MapMySchoolUserStandardSection.objects \
             .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                     section=request.GET.get('section', navbar['section'].first()['section']), status=True)
+
+        passed = 0
+        failed = 0
+        rau = 0
+
         context = {'page_context': {'title': "MySchool Principal Dashboard",
                                     'titleTag': 'MySchool'},
                    'performance_type': kwargs.get('performance_type'),
                    'subject_educators': subject_educator,
                    'learners': map_id,
+                   'passed_students': passed,
+                   'failed_students': failed,
+                   'rau': rau,
                    'navbar': navbar}
         return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
-
