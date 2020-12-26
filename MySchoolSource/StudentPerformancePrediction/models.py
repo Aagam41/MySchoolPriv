@@ -21,9 +21,6 @@ class StudentEfficacy(amdl.AagamBaseModel):
     class_engagement = models.IntegerField()
     health = models.IntegerField()
     student = models.ForeignKey(MySchoolUser, models.DO_NOTHING)
-    past_marks = models.IntegerField()
-    past_marks1 = models.IntegerField()
-    predictons = models.IntegerField()
 
     class Meta:
         managed = True
@@ -31,3 +28,19 @@ class StudentEfficacy(amdl.AagamBaseModel):
 
     def __str__(self):
         return str(self.student)
+
+
+class PredictionData(amdl.AagamBaseModel):
+    student_efficacy_id = models.OneToOneField(StudentEfficacy, models.DO_NOTHING, primary_key=True)
+    past_marks = models.IntegerField()
+    past_marks1 = models.IntegerField()
+    student_group = models.CharField(max_length=20)
+    predictions = models.IntegerField()
+
+    class Meta:
+        managed = True
+        db_table = 'prediction_data'
+        _db = "pred"
+
+    def __str__(self):
+        return str(self.predictions)

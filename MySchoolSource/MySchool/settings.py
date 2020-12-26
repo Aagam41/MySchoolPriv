@@ -96,8 +96,16 @@ DATABASES = {
         'PASSWORD': str(environ['MYSCHOOL_SETTINGS_DATABASE_PASSWORD']),
         'HOST': environ['MYSCHOOL_SETTINGS_DATABASE_HOST'],
         'PORT': environ['MYSCHOOL_SETTINGS_DATABASE_PORT'],
+    },
+    'pred': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': f'{BASE_DIR}/sqlite3.db',
     }
 }
+
+DATABASE_ROUTERS = [
+    'StudentPerformancePrediction.routers.PredictionDataRouter',
+]
 
 
 # Password validation

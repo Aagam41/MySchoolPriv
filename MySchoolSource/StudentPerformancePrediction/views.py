@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
 
 from .models import StudentEfficacy
+from .models import PredictionData
 from StudentPerformance.models import PaperType
 from MySchoolHome.models import MySchoolUser
 
@@ -101,7 +102,11 @@ def student_prediction(request, **kwargs):
         else 'Average Performance' if 35 < predicted_marks < 75 \
         else 'Top Performer'
 
-    context = {'page_context': {'title': "MySchool Student Dashboard", 'titleTag': 'MySchool'},
+    p = 0
+    p1 = 2
+    save_predictions(prediction_data.pk, p, p1, group,predicted_marks)
+
+    context = {'page_context': {'title': "MySchool Student Prediction", 'titleTag': 'Student Prediction'},
                'navbar': views.student_navbar(request) if request.user.groups.filter(name='Learner').exists() \
                    else views.educator_navbar(request) if request.user.groups.filter(name='Educator').exists() \
                    else views.principal_navbar() if request.user.groups.filter(name='Principal').exists() \
@@ -124,3 +129,19 @@ def student_prediction(request, **kwargs):
                    'group': group
                }}
     return render(request, 'StudentPerformancePrediction/student_prediction.html', context)
+
+
+def save_predictions(student_efficacy_id, past_marks, past_marks1, group,predictions):
+    try:
+        PredictionData.objects.get(student_efficacy_id=student_efficacy_id)
+    except PredictionData.DoesNotExist:
+        pred_data = PredictionData(
+            student_efficacy_id=student_efficacy_id,
+            past_marks=past_marks,
+            past_marks1=past_marks1,
+            student_group=group,
+            predictions=predictions
+        )
+        pred_data.save()
+    except PredictionData.MultipleObjectsReturned:
+        pass
