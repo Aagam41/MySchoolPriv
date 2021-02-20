@@ -1,0 +1,111 @@
+{% extends "masterHTML/master.html" %}
+
+{% load static %}
+{% load aagam_form_widgets_tweaks %}
+
+{% block body %}
+
+    <div class="container-fluid">
+
+
+
+    {% if performance_type == "formative" or performance_type == "summative"  %}
+        <!-- column -->
+        <div class="col-md-12">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h1 class="card-title text-center font-weight-bold text-white">Passed Students : {{ passed_students }}</h1>
+                </div>
+            </div>
+        </div>
+        <!-- column -->
+        <!-- column -->
+        <div class="col-md-12">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h1 class="card-title text-center font-weight-bold text-white">Failed Students : {{ failed_students }}</h1>
+                </div>
+            </div>
+        </div>
+        <!-- column -->
+    {% endif %}
+
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="zero_config" class="table table-striped table-bordered no-wrap">
+                        <thead>
+                            <tr>
+                                <td>Learner ID</td>
+                                <td>First Name</td>
+                                <td>Last Name</td>
+                                <td>Email</td>
+                                <td>Username</td>
+                                {% if performance_type == "prediction" %}
+                                    <td>Action</td>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for learner in learners %}
+                                <tr style="background-color: #f9f9f9;" class="aagam-table-header">
+                                    <td>{{ learner.myschool_user.pk }}</td>
+                                    <td>{{ learner.myschool_user.auth_user.first_name }}</td>
+                                    <td>{{ learner.myschool_user.auth_user.last_name }}</td>
+                                    <td>{{ learner.myschool_user.auth_user.email }}</td>
+                                    <td>{{ learner.myschool_user.auth_user.username }}</td>
+                                    {% if performance_type == "prediction" %}
+                                        <td><a class="btn btn-outline-primary btn-sm" href="{% url 'StudentPerformancePrediction:student_prediction' learner.myschool_user.pk %}">View</a></td>
+                                    {% endif %}
+                                </tr>
+                                {% if not performance_type == "prediction" %}
+                                <tr style="display: none">
+                                    <td colspan="5">
+                                        <div class="table-responsive">
+                                            <table id="zero_config" class="table table-striped table-bordered no-wrap">
+                                                <thead>
+                                                    <tr>
+                                                        <td>Subject ID</td>
+                                                        <td>Subject Name</td>
+                                                        <td>Educator ID</td>
+                                                        <td>First Name</td>
+                                                        <td>Last Name</td>
+                                                        <td>Remembrance Credit</td>
+                                                        <td>Applied Knowledge Credit</td>
+                                                        <td>Understanding Credit</td>
+                                                        <td>Subject Credit</td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                {% for subject in subject_educators %}
+                                                    <tr style="background-color: #e8eef3" class="aagam-sub-table-header">
+                                                        <td>{{ subject.subject.pk }}</td>
+                                                        <td>{{ subject.subject.subject_name }}</td>
+                                                        <td>{{ subject.myschool_user.pk }}</td>
+                                                        <td>{{ subject.myschool_user.auth_user.first_name }}</td>
+                                                        <td>{{ subject.myschool_user.auth_user.last_name }}</td>
+                                                        <td>{{ subject.subject.remembrance_credit }}</td>
+                                                        <td>{{ subject.subject.applied_knowledge_credit }}</td>
+                                                        <td>{{ subject.subject.understanding_credit }}</td>
+                                                        <td>{{ subject.subject.subject_credit }}</td>
+                                                    </tr>
+                                                    <tr style="display: none">
+                                                        <td colspan="9">
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

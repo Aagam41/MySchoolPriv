@@ -32,7 +32,15 @@ from aagam_packages.terminal_yoda import terminal_utils
 
 def performance_panel(request, **kwargs):
     if request.user.groups.filter(name='Learner').exists():
-        return HttpResponse("<h1>Student</h1>")
+        navbar = mshv.student_navbar(request)
+        user = "learner"
+
+        context = {
+            'performance_type': kwargs.get('performance_type'),
+            'navbar': navbar,
+            'user_group': user,
+        }
+        return render(request, 'StudentPerformance/performance.html', context)
     elif request.user.groups.filter(name='Educator').exists():
         educator_context = mshv.educator_navbar(request)
         standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
@@ -45,6 +53,7 @@ def performance_panel(request, **kwargs):
         passed = 0
         failed = 0
         rau = 0
+        user = "educator"
 
         context = {
             'learners': learner_detail,
@@ -53,8 +62,9 @@ def performance_panel(request, **kwargs):
             'rau': rau,
             'performance_type': kwargs.get('performance_type'),
             'navbar': educator_context,
+            'user_group': user,
         }
-        return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
+        return render(request, 'StudentPerformance/performance.html', context)
     elif request.user.groups.filter(name='Principal').exists():
         navbar = mshv.principal_navbar()
         subject_educator = sp.MapMySchoolUserSubject.objects.filter(
@@ -66,6 +76,7 @@ def performance_panel(request, **kwargs):
         passed = 0
         failed = 0
         rau = 0
+        user = "principal"
 
         context = {'page_context': {'title': "MySchool Principal Dashboard",
                                     'titleTag': 'MySchool'},
@@ -75,5 +86,7 @@ def performance_panel(request, **kwargs):
                    'passed_students': passed,
                    'failed_students': failed,
                    'rau': rau,
-                   'navbar': navbar}
-        return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
+                   'navbar': navbar,
+                   'user_group': user,
+                   }
+        return render(request, 'StudentPerformance/performance.html', context)

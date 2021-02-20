@@ -1,0 +1,31 @@
+{% extends 'masterHTML/master.html' %}
+
+{% block feedback %} active {% endblock %}
+
+{% block body %}
+
+<center>
+
+    <h1 class="text-center alert alert-info" >Select Subject To Give Feedback</h1>
+    <form method="POST" action="{% url 'StudentFeedback:add_feedback' %}">  <!-- Action will not come it is for testing perpose-->
+        {% csrf_token %}
+        <div class="row">
+            <!-- For loop will come here to show all the subject -->
+            <div class="col-sm-4">
+                <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+                    <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
+                        <div class="card-body" >
+                            <h2>Subject Name</h2>
+                            <br>
+                            <h2>Teacher Name</h2>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+
+</center>
+
+{% endblock %}

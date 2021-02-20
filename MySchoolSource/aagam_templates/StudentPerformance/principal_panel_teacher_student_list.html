@@ -3,11 +3,9 @@
 {% load static %}
 {% load aagam_form_widgets_tweaks %}
 
-{% block content %}
+{% block body %}
 
     <div class="container-fluid">
-
-
 
     {% if performance_type == "formative" or performance_type == "summative"  %}
         <!-- column -->
@@ -96,19 +94,6 @@
                                                     </tr>
                                                 {% endfor %}
                                                 </tbody>
-                                                <tfoot>
-                                                    <tr>
-                                                        <td>Subject ID</td>
-                                                        <td>Subject Name</td>
-                                                        <td>Educator ID</td>
-                                                        <td>First Name</td>
-                                                        <td>Last Name</td>
-                                                        <td>Remembrance Credit</td>
-                                                        <td>Applied Knowledge Credit</td>
-                                                        <td>Understanding Credit</td>
-                                                        <td>Subject Credit</td>
-                                                    </tr>
-                                                </tfoot>
                                             </table>
                                         </div>
                                     </td>
@@ -116,18 +101,6 @@
                                 {% endif %}
                             {% endfor %}
                         </tbody>
-                        <tfoot>
-                            <tr>
-                                <td>Learner ID</td>
-                                <td>First Name</td>
-                                <td>Last Name</td>
-                                <td>Email</td>
-                                <td>Username</td>
-                                {% if performance_type == "prediction" %}
-                                    <td>Action</td>
-                                {% endif %}
-                                </tr>
-                        </tfoot>
                     </table>
                 </div>
             </div>

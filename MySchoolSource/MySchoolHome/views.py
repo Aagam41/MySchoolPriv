@@ -125,7 +125,7 @@ def principal_dashboard(request):
                'subject_educators': subject_educator,
                'learners': map_id,
                'navbar': navbar}
-    return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
+    return render(request, 'dashboard/principal_dashboard.html', context)
 
 
 def sitemap(request):
