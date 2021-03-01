@@ -23,6 +23,7 @@ from aagam_packages.django.view_extensions import generic
 from aagam_packages.utils import utils
 from aagam_packages.terminal_yoda.terminal_yoda import *
 from aagam_packages.terminal_yoda import terminal_utils
+from aagam_packages.logger.log import log
 
 # Create your views here.
 
@@ -97,6 +98,7 @@ def principal_navbar():
 
 @login_required()
 def student_dashboard(request):
+    log.debug("Hello")
     context = {'page_context': {'title': "MySchool Student Dashboard", 'titleTag': 'MySchool'},
                'navbar': student_navbar(request)}
     return render(request, 'dashboard/student_dashboard.html', context)

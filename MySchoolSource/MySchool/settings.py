@@ -32,6 +32,57 @@ DEBUG = bool(environ['MYSCHOOL_SETTINGS_DEBUG'] == "True")
 ALLOWED_HOSTS = []
 
 
+# Logging
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {name} {asctime} {module} {process:d} {thread:d} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'DEBUG',
+            'filters': ['require_debug_true'],
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple'
+        },
+        'file_system': {
+            'level': 'WARNING',
+            'filename': 'Logs/myschool.log',
+            'class': 'logging.FileHandler',
+        }
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        object.__name__: {
+            'handlers': ['file_system'],
+            'level': 'INFO',
+        }
+    }
+}
+
+
 # Application definition
 
 INSTALLED_APPS = [
