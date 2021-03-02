@@ -72,22 +72,22 @@
               </div>
               <div class="col-2">
                  <div class="input-group">
-                            <select class="custom-select" name="tblsubject">
-                                {% if request.user|has_group:"Learner" %}
-                                    <option selected>{{ request.GET.tblsubject|default:navbar.subject.first.subject_name }}</option>
-                                    {% for sub in navbar.subject %}
-                                            <option value="{{ sub.subject_name }}">{{ sub.subject_name }}</option>
-                                    {% endfor %}
-                                {% elif request.user|has_group:"Educator" %}
-                                    <option selected>{{ request.GET.tblsubject|default:navbar.user_subject.first.subject.subject_name }}</option>
-                                    {% for sub in navbar.user_subject %}
-                                            <option value="{{ sub.subject.subject_name }}">{{ sub.subject.subject_name }}</option>
-                                    {% endfor %}
-                                {% elif request.user|has_group:"Principal" %}
-                                    <option selected> --select-- </option>
-                                    <option value=1>All Subjects of selected standard</option>
-                                {% endif %}
-                            </select>
+                    <select class="custom-select" name="tblsubject">
+                        {% if request.user|has_group:"Learner" %}
+                            <option selected>{{ request.GET.tblsubject|default:navbar.subject.first.subject_name }}</option>
+                            {% for sub in navbar.subject %}
+                                    <option value="{{ sub.subject_name }}">{{ sub.subject_name }}</option>
+                            {% endfor %}
+                        {% elif request.user|has_group:"Educator" %}
+                            <option selected>{{ request.GET.tblsubject|default:navbar.user_subject.first.subject.subject_name }}</option>
+                            {% for sub in navbar.user_subject %}
+                                    <option value="{{ sub.subject.subject_name }}">{{ sub.subject.subject_name }}</option>
+                            {% endfor %}
+                        {% elif request.user|has_group:"Principal" %}
+                            <option selected> --select-- </option>
+                            <option value=1>All Subjects of selected standard</option>
+                        {% endif %}
+                    </select>
                  </div>
               </div>
 
@@ -148,35 +148,94 @@
                         <a href="#" class="nav__logo"> Hello, {{ request.user }}</a>
                         </div>
                     </div>
-                    <div class="nav__list">
-                        <a href="{% url 'MySchoolHome:home' %}" class="nav__link {% block dashboard %} {% endblock %}}">
-                            <ion-icon name="home-outline" class="nav__icon"></ion-icon>
-                            <span class="nav__name">Dashboard</span>
-                        </a>
+                    {% if not request.user|has_group:"Staff" %}
+                        <div class="nav__list">
+                            <a href="{% url 'MySchoolHome:home' %}" class="nav__link {% block dashboard %} {% endblock %}}">
+                                <ion-icon name="home-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Dashboard</span>
+                            </a>
 
-                        <a href="javascript:void(0)" class="nav__link {% block performance %} {% endblock %}">
-                            <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
-                            {% if request.user|has_group:"Learner" %}
-                                    <span class="nav__name">My Performance</span>
-                            {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+
+                            {% if request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                                <a class="nav__link {% block performance %} {% endblock %}"
+                                href="{% url 'StudentPerformance:stu_performance' 'formative' %}">
+                                    <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                                     <span class="nav__name">Student Performance</span>
+                                </a>
                             {% endif %}
+
+
+                            <a href="{% url 'StudentPerformance:student_performance' 'formative' %}" class="nav__link {% block Formative %} {% endblock %}">
+                                <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Formative</span>
+                            </a>
+                            <a href="{% url 'StudentPerformance:student_performance' 'summative' %}" class="nav__link {% block Summative %} {% endblock %}">
+                                <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Summative</span>
+                            </a>
+                            <a href="{% url 'StudentFeedback:student_feedback_home' %}" class="nav__link {% block feedback %} {% endblock %}">
+                                <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
+                                {% if request.user|has_group:"Learner" %}
+                                        <span class="nav__name">Feedback</span>
+                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                                        <span class="nav__name">Show Feedback</span>
+                                {% endif %}
+                            </a>
+
+                            <div  class="nav__link collapse">
+                                <ion-icon name="folder-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Projects</span>
+
+                                <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+
+                                <ul class="collapse__menu">
+                                    <a href="#" class="collapse__sublink">Data</a>
+                                    <a href="#" class="collapse__sublink">Group</a>
+                                    <a href="#" class="collapse__sublink">Members</a>
+                                </ul>
+                            </div>
+
+                            <a class="nav__link {% block prediction %} {% endblock %} "
+                             {% if request.user|has_group:"Learner" %}
+                                        href="{% url 'StudentPerformancePrediction:student_prediction' request.user.pk %}"
+                                    {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                                        href="{% url 'StudentPerformance:student_performance' 'prediction' %}"
+                                    {% endif %}>
+                                <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Prediction Details</span>
+                            </a>
+                            <div class="nav__link collapse">
+                                <ion-icon name="people-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Team</span>
+
+                                <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+
+                                <ul class="collapse__menu">
+                                    <a href="#" class="collapse__sublink">Data</a>
+                                    <a href="#" class="collapse__sublink">Group</a>
+                                    <a href="#" class="collapse__sublink">Members</a>
+                                </ul>
+                            </div>
+                            <a href="#" class="nav__link">
+                                <ion-icon name="settings-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Add Assignment</span>
+                            </a>
+                        </div>
+
+                    {% else %}
+
+                        <div class="nav__list">
+                        <a href="/user_detail" class="nav__link {% block user %} {% endblock %}">
+                            <ion-icon name="home-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">User Details</span>
                         </a>
-                        <a href="{% url 'StudentPerformance:student_performance' 'formative' %}" class="nav__link {% block Formative %} {% endblock %}">
-                            <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
-                            <span class="nav__name">Formative</span>
+                        <a href="/add_assignment" class="nav__link {% block assignment %} {% endblock %}">
+                            <ion-icon name="home-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Add Assignment</span>
                         </a>
-                        <a href="{% url 'StudentPerformance:student_performance' 'summative' %}" class="nav__link {% block Summative %} {% endblock %}">
-                            <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
-                            <span class="nav__name">Summative</span>
-                        </a>
-                        <a href="{% url 'StudentFeedback:student_feedback_home' %}" class="nav__link {% block feedback %} {% endblock %}">
+                        <a href="/add_attendence" class="nav__link {% block attendence %} {% endblock %}">
                             <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
-                            {% if request.user|has_group:"Learner" %}
-                                    <span class="nav__name">Feedback</span>
-                            {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                    <span class="nav__name">Show Feedback</span>
-                            {% endif %}
+                            <span class="nav__name">Add Attendence</span>
                         </a>
 
                         <div  class="nav__link collapse">
@@ -192,14 +251,9 @@
                             </ul>
                         </div>
 
-                        <a class="nav__link {% block prediction %} {% endblock %} "
-                         {% if request.user|has_group:"Learner" %}
-                                    href="{% url 'StudentPerformancePrediction:student_prediction' request.user.pk %}"
-                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                    href="{% url 'StudentPerformance:student_performance' 'prediction' %}"
-                                {% endif %}>
+                        <a href="/subject_detail" class="nav__link {% block subject %} {% endblock %}">
                             <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
-                        <span class="nav__name">Prediction Details</span>
+                            <span class="nav__name">Subject Details</span>
                         </a>
                         <div class="nav__link collapse">
                             <ion-icon name="people-outline" class="nav__icon"></ion-icon>
@@ -213,11 +267,13 @@
                                 <a href="#" class="collapse__sublink">Members</a>
                             </ul>
                         </div>
-                        <a href="#" class="nav__link">
+                        <a href="/class_detail" class="nav__link {% block class %} {% endblock %}">
                             <ion-icon name="settings-outline" class="nav__icon"></ion-icon>
-                            <span class="nav__name">Add Assignment</span>
+                            <span class="nav__name">Class Details</span>
                         </a>
                     </div>
+
+                    {% endif %}
                 </div>
 
                 <a href="{% url 'MySchoolHome:logout' %}" class="nav__link">
