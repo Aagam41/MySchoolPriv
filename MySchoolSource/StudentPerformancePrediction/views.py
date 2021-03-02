@@ -135,6 +135,7 @@ def student_prediction(request, **kwargs):
     elif request.user.groups.filter(name='Educator').exists():
         user = "educator"
         context = {
+            'page_context': {'title': "MySchool Student Prediction", 'titleTag': 'Student Prediction'},
             'navbar': views.student_navbar(request) if request.user.groups.filter(name='Learner').exists() \
                        else views.educator_navbar(request) if request.user.groups.filter(name='Educator').exists() \
                        else views.principal_navbar() if request.user.groups.filter(name='Principal').exists() \
@@ -143,9 +144,11 @@ def student_prediction(request, **kwargs):
             'user_group': user,
         }
         return render(request, 'StudentPerformancePrediction/prediction.html', context)
+
     elif request.user.groups.filter(name='Principal').exists():
         user = "principal"
         context = {
+            'page_context': {'title': "MySchool Student Prediction", 'titleTag': 'Student Prediction'},
             'navbar': views.student_navbar(request) if request.user.groups.filter(name='Learner').exists() \
                        else views.educator_navbar(request) if request.user.groups.filter(name='Educator').exists() \
                        else views.principal_navbar() if request.user.groups.filter(name='Principal').exists() \

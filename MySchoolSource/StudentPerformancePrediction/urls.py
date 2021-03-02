@@ -8,6 +8,7 @@ app_name = "StudentPerformancePrediction"
 
 
 urlpatterns = [
-    path('student/prediction/<int:id>/', views.student_prediction, name="student_prediction")
+    path('student/prediction/<int:id>/', views.student_prediction, name="student_prediction"),
+    path('student/prediction/', views.student_prediction, name="student_prediction")
 ]
 

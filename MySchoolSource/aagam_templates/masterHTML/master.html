@@ -199,7 +199,7 @@
                              {% if request.user|has_group:"Learner" %}
                                         href="{% url 'StudentPerformancePrediction:student_prediction' request.user.pk %}"
                                     {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                        href="{% url 'StudentPerformance:student_performance' 'prediction' %}"
+                                        href="{% url 'StudentPerformancePrediction:student_prediction'  %}"
                                     {% endif %}>
                                 <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Prediction Details</span>
