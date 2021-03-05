@@ -68,12 +68,12 @@ def student_navbar(request):
         .filter(myschool_user__auth_user=request.user)
     map_id = map_id.values('pk', 'section', 'standard', 'myschool_user__pk',
                            'myschool_user__auth_user__username', 'status')
-    map_active_id = map_id.get(status=True)
+    map_active_id = map_id.filter(status=True)
     sections = map_id.values('section').distinct()
-    subject = sp.TblSubject.objects.filter(standard__lte=map_active_id['standard'])
-    context = {'standard_section': map_id,
+    subject = sp.TblSubject.objects.filter(standard__in=map_active_id.values("standard"))
+    context = {'standard_section': map_id.filter(status=True),
                'section': sections,
-               'standard_section_current': map_active_id,
+               'standard_section_current': map_active_id.first(),
                'subject': subject}
     return context
 
@@ -98,7 +98,7 @@ def principal_navbar():
 
 @login_required()
 def student_dashboard(request):
-    log.debug("Hello")
+    log.debug("Student Dashboard")
     context = {'page_context': {'title': "MySchool Student Dashboard", 'titleTag': 'MySchool'},
                'navbar': student_navbar(request)}
     return render(request, 'dashboard/student_dashboard.html', context)
