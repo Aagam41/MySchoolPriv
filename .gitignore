@@ -1,3 +1,5 @@
+!/MySchoolSource/aagam_static/dist
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -136,5 +138,3 @@ env.json
 # added by brijesh
 misc.xml
 MySchool.iml
-/MySchoolSource/static/
-/MySchoolSource/zzzbrijtemplates/
