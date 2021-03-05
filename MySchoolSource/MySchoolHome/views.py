@@ -25,8 +25,10 @@ from aagam_packages.terminal_yoda.terminal_yoda import *
 from aagam_packages.terminal_yoda import terminal_utils
 from aagam_packages.logger.log import log
 
+
 # Create your views here.
 
+# Aagam Sheth
 
 class MshModelListView(generic.ModelObjectListView):
     def get_context_data(self, **kwargs):
@@ -63,8 +65,8 @@ def home(request):
 
 
 def student_navbar(request):
-    map_id = sp.MapMySchoolUserStandardSection.objects.\
-        select_related('myschool_user__auth_user')\
+    map_id = sp.MapMySchoolUserStandardSection.objects. \
+        select_related('myschool_user__auth_user') \
         .filter(myschool_user__auth_user=request.user)
     map_id = map_id.values('pk', 'section', 'standard', 'myschool_user__pk',
                            'myschool_user__auth_user__username', 'status')
@@ -79,7 +81,8 @@ def student_navbar(request):
 
 
 def educator_navbar(request):
-    map_id = sp.MapMySchoolUserSubject.objects.filter(myschool_user=msh.MySchoolUser.objects.get(auth_user=request.user))
+    map_id = sp.MapMySchoolUserSubject.objects.filter(
+        myschool_user=msh.MySchoolUser.objects.get(auth_user=request.user))
     standard = map_id.values('subject__standard').distinct()
     sections = sp.MapMySchoolUserStandardSection.objects.values('section').distinct()
     context = {'user_subject': map_id,
@@ -116,9 +119,10 @@ def educator_dashboard(request):
 def principal_dashboard(request):
     navbar = principal_navbar()
 
-    subject_educator = sp.MapMySchoolUserSubject.objects.filter(subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
+    subject_educator = sp.MapMySchoolUserSubject.objects.filter(
+        subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
 
-    map_id = sp.MapMySchoolUserStandardSection.objects\
+    map_id = sp.MapMySchoolUserStandardSection.objects \
         .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                 section=request.GET.get('section', navbar['section'].first()['section']), status=True)
 
@@ -137,3 +141,14 @@ def sitemap(request):
     json_lines = str(utils.count_lines("*.json"))
     context = {'py': python_lines, 'html': html_lines, 'txt': text_lines, 'json': json_lines}
     return render(request, "MySchool_site_nav.html", context)
+
+
+# Bhavesh
+
+def get_educator_graph_details():
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('myschool_user_id__auth_user')
+    top_performer = data.filter(marks_obtained__gt=21).values('myschool_user_id__auth_user__username')
+    potential_performer = data.filter(marks_obtained__gt=15).values('myschool_user_id__auth_user__username')
+    lower_performer = data.filter(marks_obtained__lte=15).values('myschool_user_id__auth_user__username')
+    marks = data.values('marks_obtained', 'myschool_user_id__auth_user__username').order_by('marks_obtained')
+    return {'t': top_performer, 'p': potential_performer, 'l': lower_performer, 'marks': marks}

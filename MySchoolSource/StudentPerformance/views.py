@@ -5,7 +5,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect
-from django.http.response import HttpResponse
+from django.http.response import HttpResponse, HttpResponseRedirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
@@ -29,6 +29,7 @@ from aagam_packages.terminal_yoda import terminal_utils
 
 # Create your views here.
 
+# Aagam Sheth
 
 def performance_panel(request, **kwargs):
     if request.user.groups.filter(name='Learner').exists() and kwargs.get('performance_type')=="formative":
@@ -201,3 +202,37 @@ def student_performance(request, **kwargs):
                    'navbar': navbar,
                    }
         return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
+
+
+
+
+# Bhavesh
+
+def class_detail(request):
+    data = sp.MapMySchoolUserStandardSection.objects.all()
+    return render(request, 'class_detail.html', {"da": data})
+
+
+def edit_class(request, standard_section_id):
+    std = [1]
+    sec = ['A']
+    standard_sec = sp.MapMySchoolUserStandardSection.objects.get(pk=standard_section_id)
+    return render(request, 'edit_class.html', {'st_se': standard_sec, 'st': std, 'se': sec})
+
+
+def add_class(request):
+    if request.method == 'POST':
+        std = request.POST["Standard"]
+        sec = request.POST["Section"]
+        data = sp.MapMySchoolUserStandardSection(section=sec, standard_id=std)
+        data.save()
+        return render(request, 'add_class.html')
+    else:
+        return render(request, 'add_class.html')
+
+
+def delete_class(request, standard_section_id):
+    if request.method == "POST":
+        pi = sp.MapMySchoolUserStandardSection.objects.get(standard_section_id=standard_section_id)
+        pi.delete()
+        return HttpResponseRedirect('/class_detail.html')
