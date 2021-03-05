@@ -17,7 +17,7 @@ import json
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-with open('D:\Aagam Projects\Python\Django\MySchool\MySchoolSource\MySchool\env.json') as JSONFile:
+with open('MySchool\\env.json') as JSONFile:
     environ = json.load(JSONFile)
 
 # Quick-start development settings - unsuitable for production
@@ -30,6 +30,57 @@ SECRET_KEY = environ['MYSCHOOL_SETTINGS_SECRET_KEY']
 DEBUG = bool(environ['MYSCHOOL_SETTINGS_DEBUG'] == "True")
 
 ALLOWED_HOSTS = []
+
+
+# Logging
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {name} {asctime} {module} {process:d} {thread:d} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'DEBUG',
+            'filters': ['require_debug_true'],
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple'
+        },
+        'file_system': {
+            'level': 'WARNING',
+            'filename': 'Logs/myschool.log',
+            'class': 'logging.FileHandler',
+        }
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        object.__name__: {
+            'handlers': ['file_system'],
+            'level': 'INFO',
+        }
+    }
+}
 
 
 # Application definition
@@ -146,4 +197,4 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 
-STATICFILES_DIRS = [f'{BASE_DIR}/static/', f'{BASE_DIR}/aagam_static/']
+STATICFILES_DIRS = [f'{BASE_DIR}/aagam_static/']

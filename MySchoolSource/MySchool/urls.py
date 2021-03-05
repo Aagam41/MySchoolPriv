@@ -19,7 +19,7 @@ from django.urls import path, include, re_path
 from MySchoolHome import urls as mshu
 from StudentPerformance import urls as spu
 from StudentFeedback import urls as sfu
-from StudentPerformancePrediction import urls as spp
+from StudentPerformancePrediction import urls as sppu
 
 
 urlpatterns = [
@@ -27,7 +27,7 @@ urlpatterns = [
     path('', include(mshu)),
     path('', include(spu)),
     path('', include(sfu)),
-    path('', include(spp)),
+    path('', include(sppu)),
 ]
 
 

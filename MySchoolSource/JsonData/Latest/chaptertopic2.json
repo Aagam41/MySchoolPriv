@@ -30,6 +30,104 @@
     "topic_name": "Demonstrate an Understanding of Ratio and Proportion"
   },
   {
+    "subject": "Mathematics 9709",
+    "chapter": "2",
+    "topic_id": "1",
+    "topic_name": "Use Letters to Express Generalized Numbers"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "2",
+    "topic_id": "2",
+    "topic_name": "Manipulate Directed Numbers"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "2",
+    "topic_id": "3",
+    "topic_name": "Use and Interpret Indices"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "2",
+    "topic_id": "4",
+    "topic_name": "Derive and Solve Simple Linear Equations"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "3",
+    "topic_id": "1",
+    "topic_name": "Demonstrate Familiarity with Cartesian Coordinates"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "3",
+    "topic_id": "2",
+    "topic_name": "Find the Gradient of a Straight Line"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "3",
+    "topic_id": "3",
+    "topic_name": "Obtain the Equation of a Straight Line Graph"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "3",
+    "topic_id": "4",
+    "topic_name": "Find the Gradient of Parallel Line"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "3",
+    "topic_id": "5",
+    "topic_name": "Find the Gradient of Perpendicular Line"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "4",
+    "topic_id": "1",
+    "topic_name": "Use and Interpret Geometrical Terms"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "4",
+    "topic_id": "2",
+    "topic_name": "Measure and Draw Lines and Angles"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "4",
+    "topic_id": "3",
+    "topic_name": "Read and Make Scale Drawings"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "4",
+    "topic_id": "4",
+    "topic_name": "Recognize Congruent Shapes"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "4",
+    "topic_id": "5",
+    "topic_name": "Recognize Rational Line Symmetry"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "5",
+    "topic_id": "1",
+    "topic_name": "Use SI Units"
+  },
+  {
+    "subject": "Mathematics 9709",
+    "chapter": "5",
+    "topic_id": "2",
+    "topic_name": "Carry Out Calculations on Shapes"
+  },
+
+
+  {
     "subject": "Mathematics 9710",
     "chapter": "1",
     "topic_id": "1",
@@ -59,33 +157,35 @@
     "topic_id": "5",
     "topic_name": "Demonstrate an Understanding of Ratio and Proportion"
   },
-
-
-
-
   {
-    "subject": "Mathematics 9709",
-    "chapter": "2",
+    "subject": "Mathematics 9710",
+    "chapter": "3",
     "topic_id": "1",
-    "topic_name": "Use Letters to Express Generalized Numbers"
+    "topic_name": "Demonstrate Familiarity with Cartesian Coordinates"
   },
   {
-    "subject": "Mathematics 9709",
-    "chapter": "2",
+    "subject": "Mathematics 9710",
+    "chapter": "3",
     "topic_id": "2",
-    "topic_name": "Manipulate Directed Numbers"
+    "topic_name": "Find the Gradient of a Straight Line"
   },
   {
-    "subject": "Mathematics 9709",
-    "chapter": "2",
+    "subject": "Mathematics 9710",
+    "chapter": "3",
     "topic_id": "3",
-    "topic_name": "Use and Interpret Indices"
+    "topic_name": "Obtain the Equation of a Straight Line Graph"
   },
   {
-    "subject": "Mathematics 9709",
-    "chapter": "2",
+    "subject": "Mathematics 9710",
+    "chapter": "3",
     "topic_id": "4",
-    "topic_name": "Derive and Solve Simple Linear Equations"
+    "topic_name": "Find the Gradient of Parallel Line"
+  },
+  {
+    "subject": "Mathematics 9710",
+    "chapter": "3",
+    "topic_id": "5",
+    "topic_name": "Find the Gradient of Perpendicular Line"
   },
   {
     "subject": "Mathematics 9710",
@@ -117,111 +217,6 @@
     "topic_id": "5",
     "topic_name": "Estimate Gradients of Curves by Drawing Tangents"
   },
-
-
-
-
-
-
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "3",
-    "topic_id": "1",
-    "topic_name": "Demonstrate Familiarity with Cartesian Coordinates"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "3",
-    "topic_id": "2",
-    "topic_name": "Find the Gradient of a Straight Line"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "3",
-    "topic_id": "3",
-    "topic_name": "Obtain the Equation of a Straight Line Graph"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "3",
-    "topic_id": "4",
-    "topic_name": "Find the Gradient of Parallel Line"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "3",
-    "topic_id": "5",
-    "topic_name": "Find the Gradient of Perpendicular Line"
-  },
-  {
-    "subject": "Mathematics 9710",
-    "chapter": "3",
-    "topic_id": "1",
-    "topic_name": "Demonstrate Familiarity with Cartesian Coordinates"
-  },
-  {
-    "subject": "Mathematics 9710",
-    "chapter": "3",
-    "topic_id": "2",
-    "topic_name": "Find the Gradient of a Straight Line"
-  },
-  {
-    "subject": "Mathematics 9710",
-    "chapter": "3",
-    "topic_id": "3",
-    "topic_name": "Obtain the Equation of a Straight Line Graph"
-  },
-  {
-    "subject": "Mathematics 9710",
-    "chapter": "3",
-    "topic_id": "4",
-    "topic_name": "Find the Gradient of Parallel Line"
-  },
-  {
-    "subject": "Mathematics 9710",
-    "chapter": "3",
-    "topic_id": "5",
-    "topic_name": "Find the Gradient of Perpendicular Line"
-  },
-
-
-
-
-
-
-
-
-
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "4",
-    "topic_id": "1",
-    "topic_name": "Use and Interpret Geometrical Terms"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "4",
-    "topic_id": "2",
-    "topic_name": "Measure and Draw Lines and Angles"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "4",
-    "topic_id": "3",
-    "topic_name": "Read and Make Scale Drawings"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "4",
-    "topic_id": "4",
-    "topic_name": "Recognize Congruent Shapes"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "4",
-    "topic_id": "5",
-    "topic_name": "Recognize Rational Line Symmetry"
-  },
   {
     "subject": "Mathematics 9710",
     "chapter": "4",
@@ -252,23 +247,6 @@
     "topic_id": "5",
     "topic_name": "Recognize Rational Line Symmetry"
   },
-
-
-
-
-
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "5",
-    "topic_id": "1",
-    "topic_name": "Use SI Units"
-  },
-  {
-    "subject": "Mathematics 9709",
-    "chapter": "5",
-    "topic_id": "2",
-    "topic_name": "Carry Out Calculations on Shapes"
-  },
   {
     "subject": "Mathematics 9710",
     "chapter": "5",
@@ -281,12 +259,6 @@
     "topic_id": "2",
     "topic_name": "Carry Out Calculations on Shapes"
   },
-
-
-
-
-
-
 
 
   {
@@ -337,8 +309,6 @@
     "topic_id": "8",
     "topic_name": "Pressure"
   },
-
-
   {
     "subject": "Physics 8620",
     "chapter": "2",
@@ -431,17 +401,6 @@
   },
 
 
-
-
-
-
-
-
-
-
-
-
-
   {
     "subject": "Physics 8619",
     "chapter": "1",
@@ -490,8 +449,6 @@
     "topic_id": "8",
     "topic_name": "Pressure"
   },
-
-
   {
     "subject": "Physics 8619",
     "chapter": "2",

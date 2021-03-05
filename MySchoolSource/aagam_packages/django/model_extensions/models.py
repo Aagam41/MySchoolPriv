@@ -10,4 +10,4 @@ class AagamBaseModel(models.Model):
         abstract = True
 
     def get_absolute_url(self):
-        return reverse('MySchoolHome:test')
+        return reverse('MySchoolHome:home')
