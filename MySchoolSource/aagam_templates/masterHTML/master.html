@@ -299,6 +299,11 @@
                         <li class="sidebar-item"> <a class="sidebar-link sidebar-link" href="../../docs/docs.html"
                                 aria-expanded="false"><i class="feather-icon icon-notebook"></i><span
                                     class="hide-menu">Documentation</span></a></li>
+                        {% if not request.user|has_group:"Learner" %}
+                            <li class="sidebar-item"> <a class="sidebar-link sidebar-link" href="/admin/"
+                                aria-expanded="false"><i class="feather-icon icon-badge"></i><span
+                                    class="hide-menu">Admin Panel</span></a></li>
+                        {% endif %}
                         <li class="sidebar-item"> <a class="sidebar-link sidebar-link" href="{% url 'MySchoolHome:logout' %}"
                                 aria-expanded="false"><i data-feather="power" class="feather-icon"></i><span
                                     class="hide-menu">Logout</span></a></li>

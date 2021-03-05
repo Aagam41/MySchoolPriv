@@ -121,18 +121,6 @@ class PaperEntry(amdl.AagamBaseModel):
         return f'{self.paper_entry_name} : {self.subject} : {self.paper_entry_date}'
 
 
-class MapPaperEntrySubjectChapter(amdl.AagamBaseModel):
-    map_paper_entry_subject_chapter = models.AutoField(primary_key=True)
-    paper_entry = models.ForeignKey('PaperEntry', models.DO_NOTHING)
-    subject_chapter = models.ForeignKey('SubjectChapter', models.DO_NOTHING)
-
-    class Meta:
-        db_table = 'map_paper_entry_subject_chapter'
-
-    def __str__(self):
-        return f'{self.subject_chapter} : {self.paper_entry}'
-
-
 class PaperPatternEntry(amdl.AagamBaseModel):
     paper_pattern_entry_id = models.AutoField(primary_key=True)
     paper_entry = models.ForeignKey('PaperEntry', models.DO_NOTHING)
