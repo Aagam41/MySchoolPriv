@@ -15,7 +15,6 @@ page_context = {'title': "MySchool Administration",
 
 urlpatterns = [
     path('sitemap/', views.sitemap, name='sitemap'),
-    path('loadDatabase/', views.load_database, name='load_database'),
 ]
 
 
