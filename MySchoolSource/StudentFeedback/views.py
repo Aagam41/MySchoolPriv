@@ -4,11 +4,13 @@ from MySchoolHome.models import *
 from StudentPerformance.models import *
 # Create your views here.
 
+
 def form_list(request):
     if request.method == "POST":
         data = FeedbackFormQuestion.yash_objects.retrive_feedback_forms()
         rate = request.POST['rate']
         com = request.POST['com']
+        r_c = ""
         try:
             user_id = '1'
             r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
@@ -23,6 +25,8 @@ def form_list(request):
         return render(request, 'feedback.html', context, data, r_c)
     else:
         return render(request, 'feedback.html')
+
+
 '''
 {% for d in data %}
 {% if d.feedback_form.feedback_form_status %}
@@ -47,11 +51,12 @@ for x in t:
 
 
 def teacher_feedback(request):
-    user_id = 27
+    user_id = request.user
     myschool_user = MySchoolUser.objects.get(auth_user=User.objects.get(id=user_id))
     map = MapMySchoolUserSubject.objects.filter(myschool_user=myschool_user)
     rate = {}
     com = {}
+    t_data = ""
     for t in map:
         t_data = Feedback.yash_objects.map_teacher_subject(t.subject.subject_name)
         rate[t.subject.subject_name] = 0
@@ -60,11 +65,3 @@ def teacher_feedback(request):
             rate[t.subject.subject_name] += int(x[0].feedback_rating)
             com[t.subject.subject_name].append(x[0].feedback_comments)
     return render(request, '', {'t_data': t_data, 'rate': rate, 'com': com})
-
-def feedback_principal(request):
-    f = Feedback.yash_objects.all()
-    # f[0].feedback_form_question.feedback_form.subject_teacher.myschool_user.auth_user.username = Teacher name
-    # for t in f:
-    # ...     print(t.feedback_rating) = Feedback rating according to teacher
-    return f
-
