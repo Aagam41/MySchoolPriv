@@ -168,15 +168,15 @@ def student_prediction(request):
 
 def student_data_prediction(request):
     if request.method == 'POST':
-        father_education = request.POST["Father education :"]
-        internet_facility = request.POSt["Internet Facility :"]
-        study_time = request.POST[" Study Time "]
-        paid_tuition = request.POST["Paid Tution :"]
-        past_failures = request.POST["Past Failures :"]
-        free_time = request.POST["Free Time :"]
-        extra_curricular_activities = request.POST["Number of Extra Curricular Activites : "]
-        health = request.POST["Health Issues :"]
-        data = StudentEfficacy(father_education=father_education,
+        father_education = request.POST["Father_education"]
+        internet_facility = request.POSt["Internet_Facility"]
+        study_time = request.POST["Study_Time"]
+        paid_tuition = request.POST["Paid_Tution"]
+        past_failures = request.POST["Past_Failures"]
+        free_time = request.POST["Free_Time"]
+        extra_curricular_activities = request.POST["Extra_Curricular_activites"]
+        health = request.POST["Health"]
+        data = spp.StudentEfficacy(father_education=father_education,
                                    internet_facility=internet_facility,
                                    study_time=study_time,
                                    paid_tuition=paid_tuition,
@@ -186,9 +186,7 @@ def student_data_prediction(request):
                                    health=health)
         data.save()
         print("data is gone to database")
+        # return HttpResponseRedirect('/class_detail')
         return render(request, 'add_class.html')
     else:
         return render(request, 'prediction_data.html')
-
-
-
