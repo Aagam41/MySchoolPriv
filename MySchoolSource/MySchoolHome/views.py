@@ -24,7 +24,8 @@ from aagam_packages.utils import utils
 from aagam_packages.terminal_yoda.terminal_yoda import *
 from aagam_packages.terminal_yoda import terminal_utils
 from aagam_packages.logger.log import log
-
+import itertools
+from django.db.models import Sum, Avg
 
 # Create your views here.
 
@@ -109,9 +110,11 @@ def student_dashboard(request):
 
 @login_required()
 def educator_dashboard(request):
+    graph_data = get_educator_dashboard()
     context = {'page_context': {'title': "MySchool Educator Dashboard",
                                 'titleTag': 'MySchool'},
-               'navbar': educator_navbar(request)}
+               'navbar': educator_navbar(request),
+               'graph_data': graph_data}
     return render(request, 'dashboard/educator_dashboard.html', context)
 
 
@@ -146,9 +149,76 @@ def sitemap(request):
 # Bhavesh
 
 def get_educator_graph_details():
-    data = sp.MapStudentPaperPatternEntry.objects.select_related('myschool_user_id__auth_user')
-    top_performer = data.filter(marks_obtained__gt=21).values('myschool_user_id__auth_user__username')
-    potential_performer = data.filter(marks_obtained__gt=15).values('myschool_user_id__auth_user__username')
-    lower_performer = data.filter(marks_obtained__lte=15).values('myschool_user_id__auth_user__username')
-    marks = data.values('marks_obtained', 'myschool_user_id__auth_user__username').order_by('marks_obtained')
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('map_myschool_user_standard_section__myschool_user__auth_user')
+    top_performer = data.filter(marks_obtained__gt=21).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
+    potential_performer = data.filter(marks_obtained__gt=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
+    lower_performer = data.filter(marks_obtained__lte=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
+    marks = data.values('marks_obtained', 'map_myschool_user_standard_section__myschool_user__auth_user__username').order_by('marks_obtained')
     return {'t': top_performer, 'p': potential_performer, 'l': lower_performer, 'marks': marks}
+
+
+def graph_teacher_dashboard(user_id):
+    sub = "Mathematics 9709"
+    std = 9
+    sec = 'C'
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
+        filter(map_myschool_user_standard_section__myschool_user=user_id,
+               paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Assignment")
+    marks = data.filter(
+        paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub)
+    am = list(marks.values_list('marks_obtained', flat=True))
+    actual_marks = sum(am)
+    dic = {
+        user_id: actual_marks,
+    }
+    return dic
+
+
+def Overall_class_performance(paperType):
+    sub = "Mathematics 9709"
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
+        filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains=paperType)
+    marks = data.filter(
+        paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub)
+    actual_marks = marks.aggregate(Avg('marks_obtained'))
+    return actual_marks
+
+
+def get_educator_dashboard():
+    std = 9
+    sec = 'C'
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('map_myschool_user_standard_section__myschool_user__auth_user')
+    tp = data.filter(marks_obtained__gt=21).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
+    pp = data.filter(marks_obtained__gt=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
+    lp = data.filter(marks_obtained__lte=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
+    userId = list(sp.MapStudentPaperPatternEntry.objects.values_list('map_myschool_user_standard_section__myschool_user', flat=True).distinct())
+    minMarks = {}
+    for i in userId:
+        minMarks.update(graph_teacher_dashboard(i))
+    minMarks_values = sorted(minMarks.values())  # Sort the values
+    sorted_minMarks = {}
+
+    for i in minMarks_values:
+        for k in minMarks.keys():
+            if minMarks[k] == i:
+                sorted_minMarks[k] = minMarks[k]
+                break
+    sorted_Keys = (list(sorted_minMarks.keys()))
+    uname = sp.MySchoolUser.objects.select_related('auth_user').values('auth_user__username')
+    actual_user = []
+    for i in sorted_Keys:
+        actual_user.append(list(uname.values_list('auth_user__username', flat=True).filter(myschool_user_id=i)))
+    sorted_user = list(itertools.chain.from_iterable(actual_user))[:10]
+    sorted_values = (list(sorted_minMarks.values()))[:10]
+    unit_Marks = Overall_class_performance("Unit Test")
+    mid_sem = Overall_class_performance("Mid Unit Test")
+    assignments = Overall_class_performance("Assignment")
+    context = {
+               't': tp, 'p': pp, 'l': lp,
+               'user': sorted_user,
+               'values': sorted_values,
+               'Unit_Marks': unit_Marks,
+               'Mid_Marks': mid_sem,
+               'Assignment': assignments,
+               }
+    return context
