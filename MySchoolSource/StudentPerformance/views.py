@@ -236,3 +236,68 @@ def delete_class(request, standard_section_id):
         pi = sp.MapMySchoolUserStandardSection.objects.get(standard_section_id=standard_section_id)
         pi.delete()
         return HttpResponseRedirect('/class_detail.html')
+
+def graph_teacher_dashboard(user_id):
+    sub = "Mathematics 9709"
+    std = 9
+    sec = 'C'
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
+        filter(myschool_user=user_id,
+               paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Assignment")
+    marks = data.filter(
+        paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=sub)
+    am = list(marks.values_list('marks_obtained', flat=True))
+    actual_marks = sum(am)
+    dic = {
+        user_id: actual_marks,
+    }
+    return dic
+
+def Overall_class_performance(paperType):
+    sub = "Mathematics 9709"
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
+        filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains=paperType)
+    marks = data.filter(
+        paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=sub)
+    actual_marks = marks.aggregate(Avg('marks_obtained'))
+    return actual_marks
+
+
+def get_teacher_dashboard(request):
+   std= 9
+   sec = 'C'
+   data = sp.MapStudentPaperPatternEntry.objects.select_related('myschool_user_id__auth_user')
+   tp = data.filter(marks_obtained__gt=21).values('myschool_user_id__auth_user__username')
+   pp = data.filter(marks_obtained__gt=15).values('myschool_user_id__auth_user__username')
+   lp = data.filter(marks_obtained__lte=15).values('myschool_user_id__auth_user__username')
+   userId=list(sp.MapStudentPaperPatternEntry.objects.values_list('myschool_user_id', flat=True).distinct())
+   minMarks={}
+   for i in userId:
+        minMarks.update(graph_teacher_dashboard(i))
+   minMarks_values = sorted(minMarks.values())  # Sort the values
+   sorted_minMarks = {}
+
+   for i in minMarks_values:
+       for k in minMarks.keys():
+           if minMarks[k] == i:
+               sorted_minMarks[k] = minMarks[k]
+               break
+   sorted_Keys=(list(sorted_minMarks.keys()))
+   uname= sp.MySchoolUser.objects.select_related('auth_user').values('auth_user__username')
+   actual_user = []
+   for i in sorted_Keys:
+        actual_user.append(list(uname.values_list('auth_user__username', flat=True).filter(myschool_user_id=i)))
+   sorted_user= list(itertools.chain.from_iterable(actual_user))[:10]
+   sorted_values= (list(sorted_minMarks.values()))[:10]
+   unit_Marks = Overall_class_performance("Unit Test")
+   mid_sem = Overall_class_performance("Mid Sem")
+   assignments = Overall_class_performance("Assignment")
+   practical = Overall_class_performance("Practical")
+   return render(request, 'teac_dashboard.html', {'t': tp, 'p': pp, 'l': lp,
+                                                  'user': sorted_user,
+                                                  'values': sorted_values,
+                                                  'Unit_Marks': unit_Marks,
+                                                  'Mid_Marks': mid_sem,
+                                                  'Assignment': assignments,
+                                                  'Practical': practical, })    
+    
