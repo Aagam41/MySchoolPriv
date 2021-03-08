@@ -2,9 +2,9 @@ from django.shortcuts import render
 from StudentFeedback.models import *
 from MySchoolHome.models import *
 from StudentPerformance.models import *
-# Create your views here.
 
 
+# region Yash
 def form_list(request):
     if request.method == "POST":
         data = FeedbackFormQuestion.yash_objects.retrive_feedback_forms()
@@ -17,10 +17,10 @@ def form_list(request):
         except:
             print('Some Error occured')
         context = {
-            'username':data.feedback_form.subject_teacher.myschool_user.auth_user.username,
-            'subject':data.feedback_form.subject_teacher.subject.subject_name,
-            'status':data.feedback_form.feedback_form_status,
-            'question':data.feedback_question.question_text,
+            'username': data.feedback_form.subject_teacher.myschool_user.auth_user.username,
+            'subject': data.feedback_form.subject_teacher.subject.subject_name,
+            'status': data.feedback_form.feedback_form_status,
+            'question': data.feedback_question.question_text,
         }
         return render(request, 'feedback.html', context, data, r_c)
     else:
@@ -65,3 +65,4 @@ def teacher_feedback(request):
             rate[t.subject.subject_name] += int(x[0].feedback_rating)
             com[t.subject.subject_name].append(x[0].feedback_comments)
     return render(request, '', {'t_data': t_data, 'rate': rate, 'com': com})
+# endregion

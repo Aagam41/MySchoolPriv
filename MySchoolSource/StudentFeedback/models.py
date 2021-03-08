@@ -2,12 +2,11 @@ from django.db import models
 
 from aagam_packages.django.model_extensions import models as amdl
 
-from StudentPerformance.models import MapMySchoolUserSubject, TblSubject
+from StudentPerformance.models import MapMySchoolUserSubject, TblSubject, MapMySchoolUserStandardSection
 from MySchoolHome.models import MySchoolUser
 
 
-# Create your models here.
-
+# region Yash
 class FeedbackManager(models.Manager):
     def retrive_feedback_forms(self, rate, com, user_id):
         forms = self.model.objects.all()
@@ -24,8 +23,10 @@ class FeedbackManager(models.Manager):
             fb = Feedback.objects.filter(feedback_form_question=f)
             fbs.append(fb)
         return fbs
+# endregion
 
 
+# region Aagam Sheth
 class FeedbackForm(amdl.AagamBaseModel):
     feedback_form_id = models.AutoField(primary_key=True)
     subject_teacher = models.ForeignKey(MapMySchoolUserSubject, models.DO_NOTHING)
@@ -58,7 +59,7 @@ class FeedbackFormQuestion(amdl.AagamBaseModel):
 class Feedback(amdl.AagamBaseModel):
     feedback_id = models.AutoField(primary_key=True)
     feedback_form_question = models.ForeignKey('FeedbackFormQuestion', models.DO_NOTHING)
-    myschool_user = models.ForeignKey(MySchoolUser, models.DO_NOTHING)
+    map_myschool_user_standard_section = models.ForeignKey(MapMySchoolUserStandardSection, models.DO_NOTHING)
     feedback_rating = models.IntegerField()
     feedback_comments = models.TextField()
     feedback_date = models.DateTimeField(auto_now_add=True)
@@ -69,7 +70,7 @@ class Feedback(amdl.AagamBaseModel):
         db_table = 'feedback'
 
     def __str__(self):
-        return f'{self.myschool_user} : {self.feedback_form_question}'
+        return f'{self.map_myschool_user_standard_section} : {self.feedback_form_question}'
 
 
 class FeedbackQuestion(amdl.AagamBaseModel):
@@ -97,3 +98,4 @@ class FeedbackQuestionGroup(amdl.AagamBaseModel):
 
     def __str__(self):
         return self.question_group
+# endregion

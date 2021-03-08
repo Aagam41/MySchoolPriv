@@ -11,7 +11,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
 from MySchoolHome import forms
 from django.core import serializers
-from django.db.models import Sum, Max, Min, Q, Avg
+from django.db.models import Sum, Max, Min, Q, Avg, Count
 
 from MySchoolHome import models as msh
 from StudentPerformance import models as sp
@@ -19,8 +19,8 @@ from StudentPerformancePrediction import models as spp
 
 from MySchoolHome import views as mshv
 
-from StudentPerformancePrediction.MachineLearningModels import KNNmdl
-from StudentPerformancePrediction.MachineLearningModels import LinearRegression
+from StudentPerformancePrediction.AagamMachineLearningModels import KNNmdl
+from StudentPerformancePrediction.AagamMachineLearningModels import LinearRegression
 
 from aagam_packages.django.view_extensions import generic
 from aagam_packages.utils import utils
@@ -28,27 +28,27 @@ from aagam_packages.terminal_yoda.terminal_yoda import *
 from aagam_packages.terminal_yoda import terminal_utils
 
 
+# region Aagam Sheth
 def performance_panel(request, **kwargs):
     if request.user.groups.filter(name='Learner').exists():
-        get_performance_formative_grpah(request)
         return HttpResponse("<h1>Student</h1>")
     elif request.user.groups.filter(name='Educator').exists():
         educator_context = mshv.educator_navbar(request)
         standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
         section = request.GET.get('section', educator_context['section'].first()['section'])
+        subject = request.GET.get('tblsubject', educator_context['user_subject'].first().subject)
+
         learner = sp.MapMySchoolUserStandardSection.objects \
             .filter(standard=standard, section=section, status=True) \
             .values_list("myschool_user__pk")
         learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
 
-        passed = 0
-        failed = 0
+        graph = get_teacher_formative_graph(request, subject, learner)
         rau = 0
 
         context = {
             'learners': learner_detail,
-            'passed_students': passed,
-            'failed_students': failed,
+            'graph': graph,
             'rau': rau,
             'performance_type': kwargs.get('performance_type'),
             'navbar': educator_context,
@@ -62,8 +62,6 @@ def performance_panel(request, **kwargs):
             .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                     section=request.GET.get('section', navbar['section'].first()['section']), status=True)
 
-        passed = 0
-        failed = 0
         rau = 0
 
         context = {'page_context': {'title': "MySchool Principal Dashboard",
@@ -71,18 +69,47 @@ def performance_panel(request, **kwargs):
                    'performance_type': kwargs.get('performance_type'),
                    'subject_educators': subject_educator,
                    'learners': map_id,
-                   'passed_students': passed,
-                   'failed_students': failed,
                    'rau': rau,
                    'navbar': navbar}
         return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
 
 
+def get_teacher_formative_graph(request, subject, learner):
+    total_marks_obtained = \
+        sp.MapStudentPaperPatternEntry.objects.filter(map_myschool_user_standard_section__in=learner,
+                                                      paper_pattern_entry__paper_entry__subject=subject) \
+            .values('paper_pattern_entry__paper_entry__paper_entry_name', 'map_myschool_user_standard_section') \
+            .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry__paper_entry_name', ) \
+            .annotate(total_marks_obtained=Sum('marks_obtained'))
+
+    yoda_saberize_print(total_marks_obtained.query)
+
+    paper_type = total_marks_obtained.values('paper_pattern_entry__paper_entry__paper_type') \
+            .annotate(total=Count('paper_pattern_entry__paper_entry__paper_type'))
+    paper_wise_total_marks_obtained = dict()
+    for type1 in paper_type:
+        paper_wise_total_marks_obtained[type1['paper_pattern_entry__paper_entry__paper_type']] = \
+            total_marks_obtained.filter(
+                paper_pattern_entry__paper_entry__paper_type=type1['paper_pattern_entry__paper_entry__paper_type'])
+
+    context = {
+        'paper_wise': paper_wise_total_marks_obtained,
+        'paper_type': paper_type
+    }
+    return context
+# endregion
+
+
+# region Yash
 def get_performance_formative_grpah(request):
     navbar_context = mshv.student_navbar(request)
     current_my_school_user = sp.MapMySchoolUserStandardSection.objects.get(myschool_user__auth_user=request.user,
-                                                                           section=navbar_context['standard_section_current']['section'],
-                                                                           standard=navbar_context['standard_section_current']['standard'],
+                                                                           section=
+                                                                           navbar_context['standard_section_current'][
+                                                                               'section'],
+                                                                           standard=
+                                                                           navbar_context['standard_section_current'][
+                                                                               'standard'],
                                                                            status=True)
     a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
         .filter(map_myschool_user_standard_section=current_my_school_user).exclude(
@@ -113,9 +140,6 @@ def get_performance_formative_grpah(request):
         un = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='unit')
         uni = un.aggregate(Avg('marks_obtained'))
         pass
-
-
-
 
     #############################   R A U Graph    ###################################################################
     chapter = subjects.values_list(
@@ -334,3 +358,4 @@ def performance_final(request, **kwargs):
 
     else:
         return HttpResponse("<h1>Educator |!| Principal</h1>")
+# endregion

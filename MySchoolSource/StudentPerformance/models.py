@@ -5,6 +5,7 @@ from aagam_packages.django.model_extensions import models as amdl
 from MySchoolHome.models import MySchoolUser
 
 
+# region Aagam Sheth
 class TblSubject(amdl.AagamBaseModel):
     subject_id = models.AutoField(primary_key=True)
     subject_name = models.CharField(max_length=20)
@@ -23,7 +24,7 @@ class TblSubject(amdl.AagamBaseModel):
 
 class SubjectChapter(amdl.AagamBaseModel):
     subject_chapter_id = models.AutoField(primary_key=True)
-    subject = models.ForeignKey('TblSubject', models.DO_NOTHING)
+    subject = models.ForeignKey('TblSubject', on_delete=models.CASCADE)
     chapter_id = models.IntegerField()
     chapter_name = models.CharField(max_length=150)
     remembrance_credit = models.IntegerField()
@@ -142,3 +143,4 @@ class MapStudentPaperPatternEntry(amdl.AagamBaseModel):
 
     def __str__(self):
         return f'{self.paper_pattern_entry}'
+# endregion

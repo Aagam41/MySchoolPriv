@@ -47,7 +47,7 @@
 #         error_rate.append(np.mean(predicted != test_labels))
 #
 #         if best_accuracy < accuracy:
-#             with open("StudentPerformancePrediction/MachineLearningModels/mdl_k_nearest_neighbor.pickle", "wb") as knn_file:
+#             with open("StudentPerformancePrediction/AagamMachineLearningModels/mdl_k_nearest_neighbor.pickle", "wb") as knn_file:
 #                 pickle.dump(mdl_k_nearest_neighbor, knn_file)
 #             best_accuracy = accuracy
 #
@@ -63,7 +63,7 @@
 #
 #     is_debugger_attached = bool(__debug__)
 #     if is_debugger_attached:
-#         pickled_model = open("StudentPerformancePrediction/MachineLearningModels/mdl_k_nearest_neighbor.pickle", "rb")
+#         pickled_model = open("StudentPerformancePrediction/AagamMachineLearningModels/mdl_k_nearest_neighbor.pickle", "rb")
 #         mdl_k_nearest_neighbor = pickle.load(pickled_model)
 #
 #         predicted = mdl_k_nearest_neighbor.predict(test_features)
@@ -90,7 +90,7 @@
 #     feature_dataset = feature_dataset.reshape(1, -1)
 #     label_dataset = label_dataset.reshape(1, -1)
 #
-#     pickled_model = open("StudentPerformancePrediction/MachineLearningModels/mdl_k_nearest_neighbor.pickle", "rb")
+#     pickled_model = open("StudentPerformancePrediction/AagamMachineLearningModels/mdl_k_nearest_neighbor.pickle", "rb")
 #     mdl_k_nearest_neighbor = pickle.load(pickled_model)
 #
 #     names = ["Top", "Average"]

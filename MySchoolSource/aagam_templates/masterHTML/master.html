@@ -154,7 +154,7 @@
                             <li class="nav-item d-none d-md-block">
                                 <a class="nav-link" href="javascript:void(0)">
                                     <div class="customize-input">
-                                    {% if not request.user|has_group:"Principal" %}
+                                    {% if not request.user|has_group:"Principal" and not request.get_full_path|contains:"/student/" %}
                                         <select name="tblsubject"
                                             class="custom-select form-control bg-white custom-radius custom-shadow border-0">
                                             {% if request.user|has_group:"Learner" %}

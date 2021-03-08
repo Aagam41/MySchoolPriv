@@ -5,9 +5,7 @@ from aagam_packages.django.model_extensions import models as amdl
 from MySchoolHome.models import MySchoolUser
 
 
-# Create your models here.
-
-
+# region Aagam Sheth
 class StudentEfficacy(amdl.AagamBaseModel):
     student_efficacy_id = models.AutoField(primary_key=True)
     father_education = models.IntegerField()
@@ -46,3 +44,4 @@ class PredictionData(amdl.AagamBaseModel):
 
     def __str__(self):
         return str(self.predictions)
+# endregion

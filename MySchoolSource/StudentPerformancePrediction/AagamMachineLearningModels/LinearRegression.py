@@ -51,7 +51,7 @@ def train_linear_regression_model():
         accuracy = mdl_linear_regression.score(test_features, test_labels)
 
         if best_accuracy < accuracy:
-            with open("StudentPerformancePrediction/MachineLearningModels/mdl_linear_regression.pickle", "wb") as regression_file:
+            with open("StudentPerformancePrediction/AagamMachineLearningModels/mdl_linear_regression.pickle", "wb") as regression_file:
                 pickle.dump(mdl_linear_regression, regression_file)
 
             best_accuracy = accuracy
@@ -60,7 +60,7 @@ def train_linear_regression_model():
 
     is_debugger_attached = bool(__debug__)
     if is_debugger_attached:
-        pickled_model = open("StudentPerformancePrediction/MachineLearningModels/mdl_linear_regression.pickle", "rb")
+        pickled_model = open("StudentPerformancePrediction/AagamMachineLearningModels/mdl_linear_regression.pickle", "rb")
         mdl_linear_regression = pickle.load(pickled_model)
 
         predicted_labels = mdl_linear_regression.predict(test_features)
@@ -92,7 +92,7 @@ def fetch_prediction_data(user):
 
     feature_dataset = np.array(features)
 
-    pickled_model = open("StudentPerformancePrediction/MachineLearningModels/mdl_linear_regression.pickle", "rb")
+    pickled_model = open("StudentPerformancePrediction/AagamMachineLearningModels/mdl_linear_regression.pickle", "rb")
     mdl_linear_regression = pickle.load(pickled_model)
 
     predicted = mdl_linear_regression.predict(feature_dataset)

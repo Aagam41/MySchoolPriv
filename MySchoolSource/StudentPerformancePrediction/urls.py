@@ -7,7 +7,8 @@ from aagam_packages.django.view_extensions import generic
 app_name = "StudentPerformancePrediction"
 
 
+# region Aagam Sheth
 urlpatterns = [
     path('student/prediction/<int:id>/', views.student_prediction, name="student_prediction")
 ]
-
+# endregion

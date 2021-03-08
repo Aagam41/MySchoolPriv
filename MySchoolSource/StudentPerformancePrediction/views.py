@@ -7,12 +7,10 @@ from StudentPerformance.models import PaperType
 from MySchoolHome.models import MySchoolUser
 
 from MySchoolHome import views
-from .MachineLearningModels import LinearRegression
+from .AagamMachineLearningModels import LinearRegression
 
 
-# Create your views here.
-
-
+# region Aagam Sheth
 def student_prediction(request, **kwargs):
     if request.user.groups.filter(name='Learner').exists():
         if request.user.pk != kwargs.get("id"):
@@ -145,3 +143,4 @@ def save_predictions(pk, past_marks, past_marks1, group, predictions):
         pred_data.save()
     except PredictionData.MultipleObjectsReturned:
         pass
+# endregion

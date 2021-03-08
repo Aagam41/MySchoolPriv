@@ -253,3 +253,8 @@ def get_attr(value, arg):
 @register.filter(name='has_group')
 def has_group(user, group_name):
     return user.groups.filter(name=group_name).exists()
+
+
+@register.filter(name='contains')
+def has_group(path, search_string):
+    return path.__contains__(search_string)
