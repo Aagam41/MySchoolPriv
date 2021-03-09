@@ -163,9 +163,12 @@ def graph_teacher_dashboard(user_id):
     sec = 'C'
     data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
         filter(map_myschool_user_standard_section__myschool_user=user_id,
-               paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Assignment")
+               paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Unit Test")
     marks = data.filter(
-        paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub)
+        paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub,
+        map_myschool_user_standard_section__standard=std,
+        map_myschool_user_standard_section__section=sec,
+    )
     am = list(marks.values_list('marks_obtained', flat=True))
     actual_marks = sum(am)
     dic = {
@@ -176,10 +179,15 @@ def graph_teacher_dashboard(user_id):
 
 def Overall_class_performance(paperType):
     sub = "Mathematics 9709"
+    std = 9
+    sec = 'C'
     data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
         filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains=paperType)
     marks = data.filter(
-        paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub)
+        paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub,
+        map_myschool_user_standard_section__standard=std,
+        map_myschool_user_standard_section__section=sec,
+    )
     actual_marks = marks.aggregate(Avg('marks_obtained'))
     return actual_marks
 
@@ -191,7 +199,8 @@ def get_educator_dashboard():
     tp = data.filter(marks_obtained__gt=21).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
     pp = data.filter(marks_obtained__gt=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
     lp = data.filter(marks_obtained__lte=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    userId = list(sp.MapStudentPaperPatternEntry.objects.values_list('map_myschool_user_standard_section__myschool_user', flat=True).distinct())
+    userId = list(sp.MapStudentPaperPatternEntry.objects.values_list('map_myschool_user_standard_section__myschool_user', flat=True).
+                  distinct())
     minMarks = {}
     for i in userId:
         minMarks.update(graph_teacher_dashboard(i))
