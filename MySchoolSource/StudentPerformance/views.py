@@ -11,6 +11,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
 from MySchoolHome import forms
 from django.core import serializers
+from django.db.models import Sum, Max, Min, Q, Avg, Count
 
 from MySchoolHome import models as msh
 from StudentPerformance import models as sp
@@ -18,8 +19,8 @@ from StudentPerformancePrediction import models as spp
 
 from MySchoolHome import views as mshv
 
-from StudentPerformancePrediction.MachineLearningModels import KNNmdl
-from StudentPerformancePrediction.MachineLearningModels import LinearRegression
+from StudentPerformancePrediction.AagamMachineLearningModels import KNNmdl
+from StudentPerformancePrediction.AagamMachineLearningModels import LinearRegression
 
 from aagam_packages.django.view_extensions import generic
 from aagam_packages.utils import utils
@@ -27,10 +28,7 @@ from aagam_packages.terminal_yoda.terminal_yoda import *
 from aagam_packages.terminal_yoda import terminal_utils
 
 
-# Create your views here.
-
-# Aagam Sheth
-
+# region Aagam Sheth
 def performance_panel(request, **kwargs):
     if request.user.groups.filter(name='Learner').exists():
         navbar = mshv.student_navbar(request)
@@ -51,20 +49,31 @@ def performance_panel(request, **kwargs):
         educator_context = mshv.educator_navbar(request)
         standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
         section = request.GET.get('section', educator_context['section'].first()['section'])
-        learner = sp.MapMySchoolUserStandardSection.objects\
-            .filter(standard=standard, section=section, status=True)\
-            .values_list("myschool_user__pk")
-        learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
+        subject = request.GET.get('tblsubject', educator_context['user_subject'].first().subject)
 
-        passed = 0
-        failed = 0
+        learner = sp.MapMySchoolUserStandardSection.objects \
+            .filter(standard=standard, section=section, status=True)
+        learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner.values('myschool_user__pk'))
+
+        yoda_saberize_print(standard)
+        yoda_saberize_print(section)
+        yoda_saberize_print(subject)
+        yoda_saberize_print(learner, YodaSaberColor.HOTPINK)
+        yoda_saberize_print(learner.query, YodaSaberColor.GOLD)
+
+        graph = None
+
+        if not kwargs.get('performance_type') == 'prediction':
+            graph = get_teacher_assessment_performer_level_count_graph(request,
+                                                                       subject,
+                                                                       learner,
+                                                                       kwargs.get('performance_type'))
         rau = 0
         user = "educator"
 
         context = {
             'learners': learner_detail,
-            'passed_students': passed,
-            'failed_students': failed,
+            'graph': graph,
             'rau': rau,
             'performance_type': kwargs.get('performance_type'),
             'navbar': educator_context,
@@ -82,9 +91,17 @@ def performance_panel(request, **kwargs):
         map_id = sp.MapMySchoolUserStandardSection.objects \
             .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                     section=request.GET.get('section', navbar['section'].first()['section']), status=True)
+        subject = \
+            sp.TblSubject.objects.filter(standard=request.GET.get('standard', navbar['standard'].first().standard))
 
-        passed = 0
-        failed = 0
+        graph = dict()
+
+        if not kwargs.get('performance_type') == 'prediction':
+            for sub in subject:
+                graph[sub] = get_teacher_assessment_performer_level_count_graph(request,
+                                                                                sub.subject_name,
+                                                                                map_id,
+                                                                                kwargs.get('performance_type'))
         rau = 0
         user = "principal"
 
@@ -93,16 +110,15 @@ def performance_panel(request, **kwargs):
                    'performance_type': kwargs.get('performance_type'),
                    'subject_educators': subject_educator,
                    'learners': map_id,
-                   'passed_students': passed,
-                   'failed_students': failed,
+                   'subject': subject,
+                   'graph': graph,
                    'rau': rau,
                    'navbar': navbar,
-                   'user_group': user,
-                   }
-        if kwargs.get('performance_type') == "formative":
-            return render(request, 'StudentPerformance/formative.html', context)
-        elif kwargs.get('performance_type') == "summative":
-            return render(request, 'StudentPerformance/summative.html', context)
+                   'user_group': user,}
+    if kwargs.get('performance_type') == "formative":
+        return render(request, 'StudentPerformance/formative.html', context)
+    elif kwargs.get('performance_type') == "summative":
+        return render(request, 'StudentPerformance/summative.html', context)
 
 
 def student_performance(request, **kwargs):
@@ -155,6 +171,373 @@ def student_performance(request, **kwargs):
 
 
 
+def get_performance_type(performance_type) -> bool:
+    if performance_type == 'formative':
+        return True
+    elif performance_type == 'summative':
+        return False
+    else:
+        raise AttributeError('performance_type should either be formative or summative')
+
+
+def get_teacher_assessment_performer_level_count_graph(request, subject, learner, performance_type):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects \
+        .filter(map_myschool_user_standard_section__in=learner,
+                paper_pattern_entry__paper_entry__subject__subject_name=subject,
+                paper_pattern_entry__paper_entry__paper_type__assessment_type=get_performance_type(performance_type)) \
+        .values('paper_pattern_entry__paper_entry', 'map_myschool_user_standard_section') \
+        .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry', ) \
+        .annotate(total_marks_obtained=Sum('marks_obtained'))
+
+    paper_type = sp.PaperType.objects.filter(assessment_type=get_performance_type(performance_type))
+
+    paper_wise_total_marks_obtained = dict()
+    cutoff_marks = dict()
+    top_count = dict()
+    mid_count = dict()
+    low_count = dict()
+
+    for paper in paper_type:
+        paper_wise_total_marks_obtained[paper.paper_type] = \
+            total_marks_obtained.filter(
+                paper_pattern_entry__paper_entry__paper_type=paper)
+
+        cutoff_marks[paper.paper_type] = int((paper.out_of / 100) * 33)
+
+        top_cutoff = (cutoff_marks[paper.paper_type] * 2) + (cutoff_marks[paper.paper_type] / 2)
+
+        top_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__gte=top_cutoff).count()
+        mid_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lt=top_cutoff,
+                    total_marks_obtained__gt=cutoff_marks[paper.paper_type]).count()
+        low_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lte=cutoff_marks[paper.paper_type]).count()
+
+    yoda_saberize_print(cutoff_marks)
+
+    context = {
+        'paper_wise': paper_wise_total_marks_obtained,
+        'cutoff_marks': cutoff_marks,
+        'top_count': top_count,
+        'mid_count': mid_count,
+        'low_count': low_count,
+    }
+
+    return context
+
+
+def get_principal_assessment_performer_level_count_graph(request, subject, learner, performance_type):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects \
+        .filter(map_myschool_user_standard_section__in=learner,
+                paper_pattern_entry__paper_entry__subject__subject_name=subject,
+                paper_pattern_entry__paper_entry__paper_type__assessment_type=get_performance_type(performance_type)) \
+        .values('paper_pattern_entry__paper_entry', 'map_myschool_user_standard_section') \
+        .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry', ) \
+        .annotate(total_marks_obtained=Sum('marks_obtained'))
+
+    paper_type = sp.PaperType.objects.filter(assessment_type=get_performance_type(performance_type))
+
+    paper_wise_total_marks_obtained = dict()
+    cutoff_marks = dict()
+    top_count = dict()
+    mid_count = dict()
+    low_count = dict()
+
+    for paper in paper_type:
+        paper_wise_total_marks_obtained[paper.paper_type] = \
+            total_marks_obtained.filter(
+                paper_pattern_entry__paper_entry__paper_type=paper)
+
+        cutoff_marks[paper.paper_type] = int((paper.out_of / 100) * 33)
+
+        top_cutoff = (cutoff_marks[paper.paper_type] * 2) + (cutoff_marks[paper.paper_type] / 2)
+
+        top_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__gte=top_cutoff).count()
+        mid_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lt=top_cutoff,
+                    total_marks_obtained__gt=cutoff_marks[paper.paper_type]).count()
+        low_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lte=cutoff_marks[paper.paper_type]).count()
+
+    yoda_saberize_print(cutoff_marks)
+
+    context = {
+        'paper_wise': paper_wise_total_marks_obtained,
+        'cutoff_marks': cutoff_marks,
+        'top_count': top_count,
+        'mid_count': mid_count,
+        'low_count': low_count,
+    }
+
+    return context
+
+
+# endregion
+
+
+# region Yash
+def get_performance_formative_grpah(request):
+    navbar_context = mshv.student_navbar(request)
+    current_my_school_user = sp.MapMySchoolUserStandardSection.objects.get(myschool_user__auth_user=request.user,
+                                                                           section=
+                                                                           navbar_context['standard_section_current'][
+                                                                               'section'],
+                                                                           standard=
+                                                                           navbar_context['standard_section_current'][
+                                                                               'standard'],
+                                                                           status=True)
+    a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
+        .filter(map_myschool_user_standard_section=current_my_school_user).exclude(
+        Q(paper_pattern_entry__paper_entry__paper_type__paper_type__icontains='mid')
+        & Q(paper_pattern_entry__paper_entry__paper_type__paper_type__icontains='final'))
+    yoda_saberize_print(a, YodaSaberColor.WHITE, YodaSaberColor.HOTPINK)
+    subjects = a.values_list(
+        'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+        flat=True).distinct()
+
+    ass = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='assignment')
+    assign = ass.aggregate(Avg('marks_obtained'))
+    pra = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='practical')
+    prac = pra.aggregate(Avg('marks_obtained'))
+    un = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='unit')
+    uni = un.aggregate(Avg('marks_obtained'))
+
+    subject_assignment = ass
+
+    for sub in subjects:
+        subject_assignment = ass.filter(paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub)
+        yoda_saberize_print(subject_assignment, YodaSaberColor.WHITE, YodaSaberColor.HOTPINK)
+
+        ass = subject_assignment.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='assignment')
+        assign = ass.aggregate(Avg('marks_obtained'))
+        pra = subject_assignment.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='practical')
+        prac = pra.aggregate(Avg('marks_obtained'))
+        un = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='unit')
+        uni = un.aggregate(Avg('marks_obtained'))
+        pass
+
+    #############################   R A U Graph    ###################################################################
+    chapter = subjects.values_list(
+        'paper_pattern_entry__chapter_topic__subject_chapter__chapter_name', flat=True).distinct()
+
+    for i in range(len(subjects)):
+        rm = chapter.filter(
+            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subjects[i],
+            paper_pattern_entry__rau_type='R')
+        r = rm.aggregate(Avg('marks_obtained'))
+        am = chapter.filter(
+            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subjects[i],
+            paper_pattern_entry__rau_type='R')
+        aa = am.aggregate(Avg('marks_obtained'))
+        um = chapter.filter(
+            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subjects[i],
+            paper_pattern_entry__rau_type='R')
+        u = um.aggregate(Avg('marks_obtained'))
+
+
+def performance_mid(request, **kwargs):
+    if request.user.groups.filter(name='Learner').exists():
+        student_navbar = mshv.student_navbar(request)
+        stud_id = sp.MapStudentPaperPatternEntry.objects. \
+            select_related('myschool_user', 'auth_user') \
+            .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
+        standard = request.GET.get('standard', student_navbar['standard'].first()['subject__standard'])
+        section = request.GET.get('section', student_navbar['section'].first()['section'])
+        subject = request.GET.get('subject', student_navbar['subject'].first()['subject'])
+
+        a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
+            .filter(myschool_user=13, paper_pattern_entry__paper_entry__paper_type__paper_type__contains="mid")
+
+        # .values('marks_obtained',
+        # 'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+        # \ 'paper_pattern_entry__paper_entry__paper_type__paper_type',
+        # 'paper_pattern_entry__paper_question__paper_question_text')
+
+        #############################   MID Performance Graph    ######################################
+
+        # subjects = a.values_list(
+        # 'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+        # flat=True).distinct()
+
+        # for i in range(len(subjects)):
+        # ...     print(subjects[i])
+
+        # for i in range(len(subjects)):
+        #     a = list(subjects.values_list('marks_obtained', flat=True))
+        #     k = sum(a)
+        #     print(k)
+
+        s = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
+            .filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains="mid")
+
+        ma = s.aggregate(Max('marks_obtained'))
+        mi = s.aggregate(Min('marks_obtained'))
+
+        ######################################################################################################################
+
+        #############################   MID R A U Graph    ###################################################################
+
+        subjects = a.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+            flat=True).distinct()
+
+        # for i in range(len(subjects)):
+        # ...     print(subjects[i])
+
+        for i in range(len(subjects)):
+            r = subjects.filter(paper_pattern_entry__rau_type='R')
+            rm = list(r.values_list('marks_obtained', flat=True))
+            rk = sum(rm)
+            a = subjects.filter(paper_pattern_entry__rau_type='A')
+            am = list(a.values_list('marks_obtained', flat=True))
+            ak = sum(am)
+            u = subjects.filter(paper_pattern_entry__rau_type='U')
+            um = list(u.values_list('marks_obtained', flat=True))
+            uk = sum(um)
+            print(subjects[i])
+            print(rk)
+            print(ak)
+            print(uk)
+
+        ######################################################################################################################
+
+        #############################   MID MARKS TABLE    ###################################################################
+
+        ab = a.filter(
+            paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name="Mathematics 9709")
+
+        sub = ab.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+            flat=True).distinct()
+
+        rr = ab.filter(paper_pattern_entry__paper_question__rau_type='R')
+        rm = list(rr.values_list('marks_obtained', flat=True))
+        r_mark = sum(rm)
+
+        aa = ab.filter(paper_pattern_entry__paper_question__rau_type='A')
+        am = list(aa.values_list('marks_obtained', flat=True))
+        a_mark = sum(am)
+
+        uu = ab.filter(paper_pattern_entry__paper_question__rau_type='U')
+        um = list(uu.values_list('marks_obtained', flat=True))
+        u_mark = sum(um)
+
+        total_mid = ab.aggregate(Sum('paper_pattern_entry__total_marks'))
+
+        obtained_mid = ab.aggregate(Sum('marks_obtained'))
+
+        ######################################################################################################################
+
+        # cursor = connection.cursor()
+        # cursor.execute(
+        #     ''' SELECT sum(marks_obtained), sum(total_marks) FROM map_myschool_user_paper_pattern_entry as m, paper_pattern_entry as a,myschool_user as b, paper_question as c, paper_entry as d, paper_type as t where m.paper_pattern_entry_id=a.paper_pattern_entry_id AND m.myschool_user_id=13 and paper_type = "mid_exam" ''')
+        # mid_total_marks = cursor.fetchall()
+
+    else:
+        return HttpResponse("<h1>Educator |!| Principal</h1>")
+
+
+def performance_final(request, **kwargs):
+    if request.user.groups.filter(name='Learner').exists():
+        student_navbar = mshv.student_navbar(request)
+        stud_id = sp.MapStudentPaperPatternEntry.objects. \
+            select_related('myschool_user', 'auth_user') \
+            .filter(myschool_user_id=18).values('myschool_user__auth_user__username')
+        standard = request.GET.get('standard', student_navbar['standard'].first()['subject__standard'])
+        section = request.GET.get('section', student_navbar['section'].first()['section'])
+        subject = request.GET.get('subject', student_navbar['subject'].first()['subject'])
+
+        a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
+            .filter(myschool_user=13, paper_pattern_entry__paper_entry__paper_type__paper_type__contains="final")
+
+        # .values('marks_obtained', 'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name', \
+        # 'paper_pattern_entry__paper_entry__paper_type__paper_type', 'paper_pattern_entry__paper_question__paper_question_text')
+
+        #############################   MID Performance Graph    ###################################################################
+
+        # subjects = a.values_list('paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name', flat=True).distinct()
+
+        # for i in range(len(subjects)):
+        # ...     print(subjects[i])
+
+        # for i in range(len(subjects)):
+        #     a = list(subjects.values_list('marks_obtained', flat=True))
+        #     k = sum(a)
+        #     print(k)
+
+        s = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
+            .filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains="mid")
+
+        ma = s.aggregate(Max('marks_obtained'))
+        mi = s.aggregate(Min('marks_obtained'))
+
+        ######################################################################################################################
+
+        #############################   MID R A U Graph    ###################################################################
+
+        subjects = a.values_list(
+            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
+            flat=True).distinct()
+
+        # for i in range(len(subjects)):
+        # ...     print(subjects[i])
+
+        for i in range(len(subjects)):
+            r = subjects.filter(paper_pattern_entry__rau_type='R')
+            rm = list(r.values_list('marks_obtained', flat=True))
+            rk = sum(rm)
+            a = subjects.filter(paper_pattern_entry__rau_type='A')
+            am = list(a.values_list('marks_obtained', flat=True))
+            ak = sum(am)
+            u = subjects.filter(paper_pattern_entry__rau_type='U')
+            um = list(u.values_list('marks_obtained', flat=True))
+            uk = sum(um)
+            print(subjects[i])
+            print(rk)
+            print(ak)
+            print(uk)
+
+        ######################################################################################################################
+
+        #############################   MID MARKS TABLE    ###################################################################
+
+        ab = a.filter(
+            paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name="Mathematics 9709")
+
+        sub = ab.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+            flat=True).distinct()
+
+        rr = ab.filter(paper_pattern_entry__paper_question__rau_type='R')
+        rm = list(rr.values_list('marks_obtained', flat=True))
+        r_mark = sum(rm)
+
+        aa = ab.filter(paper_pattern_entry__paper_question__rau_type='A')
+        am = list(aa.values_list('marks_obtained', flat=True))
+        a_mark = sum(am)
+
+        uu = ab.filter(paper_pattern_entry__paper_question__rau_type='U')
+        um = list(uu.values_list('marks_obtained', flat=True))
+        u_mark = sum(um)
+
+        total_mid = ab.aggregate(Sum('paper_pattern_entry__total_marks'))
+
+        obtained_mid = ab.aggregate(Sum('marks_obtained'))
+
+        ######################################################################################################################
+
+        # cursor = connection.cursor()
+        # cursor.execute(
+        #     ''' SELECT sum(marks_obtained), sum(total_marks) FROM map_myschool_user_paper_pattern_entry as m, paper_pattern_entry as a,myschool_user as b, paper_question as c, paper_entry as d, paper_type as t where m.paper_pattern_entry_id=a.paper_pattern_entry_id AND m.myschool_user_id=13 and paper_type = "mid_exam" ''')
+        # mid_total_marks = cursor.fetchall()
+
+    else:
+        return HttpResponse("<h1>Educator |!| Principal</h1>")
+# endregion
+
+
 # Bhavesh
 
 def class_detail(request):
@@ -185,4 +568,4 @@ def delete_class(request, standard_section_id):
         pi = sp.MapMySchoolUserStandardSection.objects.get(standard_section_id=standard_section_id)
         pi.delete()
         return HttpResponseRedirect('/class_detail.html')
-    
+

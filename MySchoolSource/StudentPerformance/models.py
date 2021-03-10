@@ -1,16 +1,11 @@
 from django.db import models
-import re
 
 from aagam_packages.django.model_extensions import models as amdl
 
 from MySchoolHome.models import MySchoolUser
 
 
-# TODO: Cascade Delete
-
-# Create your models here.
-
-
+# region Aagam Sheth
 class TblSubject(amdl.AagamBaseModel):
     subject_id = models.AutoField(primary_key=True)
     subject_name = models.CharField(max_length=20)
@@ -29,7 +24,7 @@ class TblSubject(amdl.AagamBaseModel):
 
 class SubjectChapter(amdl.AagamBaseModel):
     subject_chapter_id = models.AutoField(primary_key=True)
-    subject = models.ForeignKey('TblSubject', models.DO_NOTHING)
+    subject = models.ForeignKey('TblSubject', on_delete=models.CASCADE)
     chapter_id = models.IntegerField()
     chapter_name = models.CharField(max_length=150)
     remembrance_credit = models.IntegerField()
@@ -97,6 +92,7 @@ class MapMySchoolUserSubject(amdl.AagamBaseModel):
 class PaperType(amdl.AagamBaseModel):
     paper_type_id = models.AutoField(primary_key=True)
     paper_type = models.CharField(max_length=100)
+    assessment_type = models.BooleanField(default=True, help_text="True if is formative else False")
     out_of = models.IntegerField()
 
     class Meta:
@@ -148,3 +144,4 @@ class MapStudentPaperPatternEntry(amdl.AagamBaseModel):
 
     def __str__(self):
         return f'{self.paper_pattern_entry}'
+# endregion

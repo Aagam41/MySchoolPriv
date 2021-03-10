@@ -14,6 +14,8 @@ import os
 import sys
 import json
 
+from aagam_packages.terminal_yoda.terminal_yoda import yoda_saberize_print
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -31,9 +33,8 @@ DEBUG = bool(environ['MYSCHOOL_SETTINGS_DEBUG'] == "True")
 
 ALLOWED_HOSTS = []
 
-
+# region Aagam Sheth Logging
 # Logging
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -81,6 +82,7 @@ LOGGING = {
         }
     }
 }
+# endregion
 
 
 # Application definition
@@ -198,3 +200,4 @@ USE_TZ = True
 STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [f'{BASE_DIR}/static/']
+yoda_saberize_print(BASE_DIR)

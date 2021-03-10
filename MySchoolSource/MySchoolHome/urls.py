@@ -12,7 +12,7 @@ app_name = 'MySchoolHome'
 page_context = {'title': "MySchool Administration",
                 'footerCreatedBy': '<a href="https://aagamsheth.com"/>Aagam Sheth.</a>'}
 
-
+# region Aagam Sheth
 urlpatterns = [
     path('sitemap/', views.sitemap, name='sitemap'),
 ]
@@ -64,5 +64,4 @@ urlpatterns += [
     path('educator/', views.educator_dashboard, name='educator_dashboard'),
     path('principal/', views.principal_dashboard, name='principal_dashboard'),
 ]
-
-
+# endregion

@@ -8,24 +8,73 @@
     <div class="container-fluid ">
 
     {% if performance_type == "formative" or performance_type == "summative"  %}
-        <!-- column -->
-        <div class="col-md-12">
-            <div class="card bg-light mb-3 shadow">
-                <div class="card-body">
-                    <h1 class="card-title text-center font-weight-bold ">Passed Students : {{ passed_students }}</h1>
+        <script lang="JavaScript" type="text/javascript">
+            var charts = []
+            const colors = ["#6174d5", "#ff74d5", "#a604da", "#f21300", "#1f045a", "#aceca1", "#629460",
+                "#243119", "#985f99", "#595959", "#40798c", "#0b2027", "#70a9a1", "#eae151", "#2d2a32",
+                "#fcaa67", "#b0413e", "#548687", "#473335", "#f40076", "#1b98e0", "#006494", "#13293d",
+                "#247ba0", "#d81e5b", "#59c9a5", "#23395b", "#7c6c77", "#93b5c6", "#bd4f6c", "#f0a202",
+                "#0e1428", "#7b9e89", "#f18805", "#d1b1c8", "#b1b7d1", "#9b9fb5", "#8c7284", "#7a6174",
+                "#ef3054", "#1b2f33", "#28502e", "#47682c", "#8c7051", "#2de1c2", "#470024"]
+        </script>
+
+        <div class="row col-lg-12">
+            {% for data in graph.paper_wise %}
+                <!-- column -->
+                <div class="col-xl-6 col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="card-title">Formative Assessment : {{ data }}</h4>
+                            <div>
+                                <canvas id="chart-{{ data }}" height="100"></canvas>
+                                 <script lang="JavaScript" type="text/javascript">
+                                     charts.push (function () {
+                                        new Chart(document.getElementById("chart-{{ data }}"), {
+                                          type: 'pie',
+                                          data: {
+                                              datasets: [{
+                                                  data: [
+                                                      {{ graph.top_count|get_dic_item:data }},
+                                                      {{ graph.mid_count|get_dic_item:data }},
+                                                      {{ graph.low_count|get_dic_item:data }},
+                                                  ],
+                                                  backgroundColor: [
+                                                      colors[Math.floor(Math.random() * (colors.length))],
+                                                      colors[Math.floor(Math.random() * (colors.length))],
+                                                      colors[Math.floor(Math.random() * (colors.length))],
+                                                  ],
+                                                  label: '{{ data }}'
+                                              }],
+                                              labels: [
+                                                  'Top Performers - Above {% math graph.cutoff_marks|get_dic_item:data|mul:2 "add" graph.cutoff_marks|get_dic_item:data|div:2 %} marks',
+                                                  'Mid Performers - Above {% math graph.cutoff_marks|get_dic_item:data|mul:2 "sub" graph.cutoff_marks|get_dic_item:data %} marks and Below {% math graph.cutoff_marks|get_dic_item:data|mul:2 "add" graph.cutoff_marks|get_dic_item:data|div:2 %}',
+                                                  'Low Performers - Below {{ graph.cutoff_marks|get_dic_item:data }} marks'
+                                              ]
+                                          },
+                                          options: {
+                                            legend: { display: true },
+                                            title: {
+                                              display: true,
+                                              text: 'Grade obtained in Formative Assessments'
+                                            }
+                                          }
+                                        });
+                                    });
+                                 </script>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+                <!-- column -->
+            {% endfor %}
         </div>
-        <!-- column -->
-        <!-- column -->
-        <div class="col-md-12">
-            <div class="card bg-light mb-3 shadow">
-                <div class="card-body">
-                    <h1 class="card-title text-center font-weight-bold ">Failed Students : {{ failed_students }}</h1>
-                </div>
-            </div>
-        </div>
-        <!-- column -->
+        <script lang="JavaScript" type="text/javascript">
+            window.onload = function () {
+                for (i = 0; i < charts.length; i++) {
+                    charts[i]()
+                }
+            }
+        </script>
     {% endif %}
 
         <div class="card">

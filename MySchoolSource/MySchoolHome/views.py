@@ -11,13 +11,14 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
 from MySchoolHome import forms
 from django.core import serializers
+from django.db.models import Sum, Max, Min, Q, Avg
 
 from MySchoolHome import models as msh
 from StudentPerformance import models as sp
 from StudentPerformancePrediction import models as spp
 
-from StudentPerformancePrediction.MachineLearningModels import KNNmdl
-from StudentPerformancePrediction.MachineLearningModels import LinearRegression
+from StudentPerformancePrediction.AagamMachineLearningModels import KNNmdl
+from StudentPerformancePrediction.AagamMachineLearningModels import LinearRegression
 
 from aagam_packages.django.view_extensions import generic
 from aagam_packages.utils import utils
@@ -27,10 +28,11 @@ from aagam_packages.logger.log import log
 import itertools
 from django.db.models import Sum, Avg
 
-# Create your views here.
 
-# Aagam Sheth
+# region Aagam Sheth
 
+
+# region Aagam ModelObjectViews
 class MshModelListView(generic.ModelObjectListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -51,10 +53,13 @@ class MshModelUpdateView(generic.ModelObjectUpdateView):
             else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
+# endregion
 
 
 @login_required()
 def home(request):
+    yoda_saberize_print(request.get_full_path(), YodaSaberColor.BLACK, YodaSaberColor.LIGHTGOLDENRODYELLOW)
+
     if Group.objects.get(name='Learner') in request.user.groups.all():
         return redirect("MySchoolHome:student_dashboard")
     elif Group.objects.get(name='Educator') in request.user.groups.all():
@@ -65,6 +70,7 @@ def home(request):
         return HttpResponse(status=403)
 
 
+# region Role Navbars
 def student_navbar(request):
     map_id = sp.MapMySchoolUserStandardSection.objects. \
         select_related('myschool_user__auth_user') \
@@ -98,13 +104,20 @@ def principal_navbar():
     context = {'section': sections,
                'standard': standard}
     return context
+# endregion
 
 
+# region Role Dashboards
 @login_required()
 def student_dashboard(request):
     log.debug("Student Dashboard")
+    graph_data = get_student_dashboard_graph(request)
     context = {'page_context': {'title': "MySchool Student Dashboard", 'titleTag': 'MySchool'},
-               'navbar': student_navbar(request)}
+               'navbar': student_navbar(request),
+               'graph_data': graph_data
+               }
+    yoda_saberize_print(request.get_full_path().__contains__('/student/'), YodaSaberColor.BLACK,
+                        YodaSaberColor.LIGHTGOLDENRODYELLOW)
     return render(request, 'dashboard/student_dashboard.html', context)
 
 
@@ -135,15 +148,100 @@ def principal_dashboard(request):
                'learners': map_id,
                'navbar': navbar}
     return render(request, 'dashboard/principal_dashboard.html', context)
+# endregion
 
 
+# region Development Info
 def sitemap(request):
     python_lines = str(utils.count_lines("*.py"))
     html_lines = str(utils.count_lines("*.html"))
     text_lines = str(utils.count_lines("*.txt"))
     json_lines = str(utils.count_lines("*.json"))
-    context = {'py': python_lines, 'html': html_lines, 'txt': text_lines, 'json': json_lines}
-    return render(request, "MySchool_site_nav.html", context)
+    pickled_lines = str(utils.count_lines("*.pickle"))
+    total_lines = str(utils.count_lines("*.*"))
+    html_static_files_lines = str(utils.count_lines("*.*", "aagam_static"))
+    context = f'''
+    <html>
+        <head>
+            <title>Aagam Sheth Site Stats</title>
+        </head>
+        <body>
+            <h1>Python Lines : {python_lines} </h1>
+            <h1>HTML Lines : {html_lines} </h1>
+            <h1>Text Lines : {text_lines} </h1>
+            <h1>Json Lines : {json_lines} </h1>
+            <h1>Pickled Lines : {pickled_lines} </h1>
+            <h1>Total Lines : {int(total_lines) - int(html_static_files_lines) - int(pickled_lines)} </h1>
+            <h1>Total Lines including static files : {total_lines} </h1>
+        </body>
+    </html>
+    '''
+    return HttpResponse(context)
+# endregion
+
+
+# endregion
+
+
+# region Yash
+def get_student_dashboard_graph(request):
+    navbar_context = student_navbar(request)
+    standard = request.GET.get('standard', navbar_context['standard_section_current']['standard'])
+
+    current_my_school_user = \
+        sp.MapMySchoolUserStandardSection.objects.get(myschool_user__auth_user=request.user,
+                                                      standard=standard,
+                                                      status=True)
+    yoda_saberize_print(current_my_school_user, YodaSaberColor.HOTPINK)
+
+    stud = sp.MapStudentPaperPatternEntry.objects.all().filter(
+        map_myschool_user_standard_section=current_my_school_user).select_related('paper_pattern_entry')
+
+    r_s = stud.filter(paper_pattern_entry__rau_type='R').aggregate(Avg('marks_obtained'))
+    a_s = stud.filter(paper_pattern_entry__rau_type='A').aggregate(Avg('marks_obtained'))
+    u_s = stud.filter(paper_pattern_entry__rau_type='U').aggregate(Avg('marks_obtained'))
+
+    subjects = stud.values_list(
+        'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+        flat=True).distinct()
+
+    marks = ""
+    for i in range(len(subjects)):
+        marks = (subjects.filter(
+            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subjects[i])) \
+            .aggregate(Avg('marks_obtained'))
+
+    assignments = stud.filter(
+        paper_pattern_entry__paper_entry__paper_type__paper_type='Assignment').aggregate(Avg('marks_obtained'))
+    pra = stud.filter(
+        paper_pattern_entry__paper_entry__paper_type__paper_type='Practical').aggregate(Avg('marks_obtained'))
+    uni = stud.filter(
+        paper_pattern_entry__paper_entry__paper_type__paper_type='Unit').aggregate(Avg('marks_obtained'))
+    mid = stud.filter(
+        paper_pattern_entry__paper_entry__paper_type__paper_type='Mid').aggregate(Avg('marks_obtained'))
+    fin = stud.filter(
+        paper_pattern_entry__paper_entry__paper_type__paper_type='Final').aggregate(Avg('marks_obtained'))
+
+    context = {
+        'skill_graph': {
+            'r_s': r_s,
+            'a_s': a_s,
+            'u_s': u_s
+        },
+        'subjects': subjects,
+        'subject_marks': marks,
+        'subject_paper_marks': {
+            'assignments': assignments,
+            'practicals': pra,
+            'unit': uni,
+            'mid': mid,
+            'final': fin
+        }
+
+    }
+    return context
+# endregion
+
 
 
 # Bhavesh
@@ -155,6 +253,7 @@ def get_educator_graph_details():
     lower_performer = data.filter(marks_obtained__lte=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
     marks = data.values('marks_obtained', 'map_myschool_user_standard_section__myschool_user__auth_user__username').order_by('marks_obtained')
     return {'t': top_performer, 'p': potential_performer, 'l': lower_performer, 'marks': marks}
+
 
 
 def graph_teacher_dashboard(user_id):
