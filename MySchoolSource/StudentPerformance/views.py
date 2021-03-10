@@ -32,7 +32,7 @@ from aagam_packages.terminal_yoda import terminal_utils
 # Aagam Sheth
 
 def performance_panel(request, **kwargs):
-    if request.user.groups.filter(name='Learner').exists() and kwargs.get('performance_type')=="formative":
+    if request.user.groups.filter(name='Learner').exists():
         navbar = mshv.student_navbar(request)
         user = "learner"
 
@@ -41,20 +41,13 @@ def performance_panel(request, **kwargs):
             'navbar': navbar,
             'user_group': user,
         }
-        return render(request, 'StudentPerformance/formative.html', context)
 
-    elif request.user.groups.filter(name='Learner').exists() and kwargs.get('performance_type')=="summative":
-        navbar = mshv.student_navbar(request)
-        user = "learner"
+        if kwargs.get('performance_type') == "formative":
+            return render(request, 'StudentPerformance/formative.html', context)
+        elif kwargs.get('performance_type') == "summative":
+            return render(request, 'StudentPerformance/summative.html', context)
 
-        context = {
-            'performance_type': kwargs.get('performance_type'),
-            'navbar': navbar,
-            'user_group': user,
-        }
-        return render(request, 'StudentPerformance/summative.html', context)
-
-    elif request.user.groups.filter(name='Educator').exists() and kwargs.get('performance_type')=="formative":
+    elif request.user.groups.filter(name='Educator').exists():
         educator_context = mshv.educator_navbar(request)
         standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
         section = request.GET.get('section', educator_context['section'].first()['section'])
@@ -77,34 +70,12 @@ def performance_panel(request, **kwargs):
             'navbar': educator_context,
             'user_group': user,
         }
-        return render(request, 'StudentPerformance/formative.html', context)
+        if kwargs.get('performance_type') == "formative":
+            return render(request, 'StudentPerformance/formative.html', context)
+        elif kwargs.get('performance_type') == "summative":
+            return render(request, 'StudentPerformance/summative.html', context)
 
-    elif request.user.groups.filter(name='Educator').exists() and kwargs.get('performance_type')=="summative":
-        educator_context = mshv.educator_navbar(request)
-        standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
-        section = request.GET.get('section', educator_context['section'].first()['section'])
-        learner = sp.MapMySchoolUserStandardSection.objects\
-            .filter(standard=standard, section=section, status=True)\
-            .values_list("myschool_user__pk")
-        learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
-
-        passed = 0
-        failed = 0
-        rau = 0
-        user = "educator"
-
-        context = {
-            'learners': learner_detail,
-            'passed_students': passed,
-            'failed_students': failed,
-            'rau': rau,
-            'performance_type': kwargs.get('performance_type'),
-            'navbar': educator_context,
-            'user_group': user,
-        }
-        return render(request, 'StudentPerformance/summative.html', context)
-
-    elif request.user.groups.filter(name='Principal').exists() and kwargs.get('performance_type')=="formative":
+    elif request.user.groups.filter(name='Principal').exists():
         navbar = mshv.principal_navbar()
         subject_educator = sp.MapMySchoolUserSubject.objects.filter(
             subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
@@ -128,33 +99,11 @@ def performance_panel(request, **kwargs):
                    'navbar': navbar,
                    'user_group': user,
                    }
-        return render(request, 'StudentPerformance/formative.html', context)
+        if kwargs.get('performance_type') == "formative":
+            return render(request, 'StudentPerformance/formative.html', context)
+        elif kwargs.get('performance_type') == "summative":
+            return render(request, 'StudentPerformance/summative.html', context)
 
-    elif request.user.groups.filter(name='Principal').exists() and kwargs.get('performance_type')=="summative":
-        navbar = mshv.principal_navbar()
-        subject_educator = sp.MapMySchoolUserSubject.objects.filter(
-            subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
-        map_id = sp.MapMySchoolUserStandardSection.objects \
-            .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
-                    section=request.GET.get('section', navbar['section'].first()['section']), status=True)
-
-        passed = 0
-        failed = 0
-        rau = 0
-        user = "principal"
-
-        context = {'page_context': {'title': "MySchool Principal Dashboard",
-                                    'titleTag': 'MySchool'},
-                   'performance_type': kwargs.get('performance_type'),
-                   'subject_educators': subject_educator,
-                   'learners': map_id,
-                   'passed_students': passed,
-                   'failed_students': failed,
-                   'rau': rau,
-                   'navbar': navbar,
-                   'user_group': user,
-                   }
-        return render(request, 'StudentPerformance/summative.html', context)
 
 def student_performance(request, **kwargs):
     if request.user.groups.filter(name='Educator').exists():
