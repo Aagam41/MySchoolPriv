@@ -39,11 +39,22 @@ def performance_panel(request, **kwargs):
         subject = request.GET.get('tblsubject', educator_context['user_subject'].first().subject)
 
         learner = sp.MapMySchoolUserStandardSection.objects \
-            .filter(standard=standard, section=section, status=True) \
-            .values_list("myschool_user__pk")
-        learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
+            .filter(standard=standard, section=section, status=True)
+        learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner.values('myschool_user__pk'))
 
-        graph = get_teacher_formative_graph(request, subject, learner)
+        yoda_saberize_print(standard)
+        yoda_saberize_print(section)
+        yoda_saberize_print(subject)
+        yoda_saberize_print(learner, YodaSaberColor.HOTPINK)
+        yoda_saberize_print(learner.query, YodaSaberColor.GOLD)
+
+        graph = None
+
+        if not kwargs.get('performance_type') == 'prediction':
+            graph = get_teacher_assessment_performer_level_count_graph(request,
+                                                                       subject,
+                                                                       learner,
+                                                                       kwargs.get('performance_type'))
         rau = 0
 
         context = {
@@ -61,7 +72,17 @@ def performance_panel(request, **kwargs):
         map_id = sp.MapMySchoolUserStandardSection.objects \
             .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                     section=request.GET.get('section', navbar['section'].first()['section']), status=True)
+        subject = \
+            sp.TblSubject.objects.filter(standard=request.GET.get('standard', navbar['standard'].first().standard))
 
+        graph = dict()
+
+        if not kwargs.get('performance_type') == 'prediction':
+            for sub in subject:
+                graph[sub] = get_teacher_assessment_performer_level_count_graph(request,
+                                                                                sub.subject_name,
+                                                                                map_id,
+                                                                                kwargs.get('performance_type'))
         rau = 0
 
         context = {'page_context': {'title': "MySchool Principal Dashboard",
@@ -69,34 +90,116 @@ def performance_panel(request, **kwargs):
                    'performance_type': kwargs.get('performance_type'),
                    'subject_educators': subject_educator,
                    'learners': map_id,
+                   'subject': subject,
+                   'graph': graph,
                    'rau': rau,
                    'navbar': navbar}
         return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
 
 
-def get_teacher_formative_graph(request, subject, learner):
-    total_marks_obtained = \
-        sp.MapStudentPaperPatternEntry.objects.filter(map_myschool_user_standard_section__in=learner,
-                                                      paper_pattern_entry__paper_entry__subject=subject) \
-            .values('paper_pattern_entry__paper_entry__paper_entry_name', 'map_myschool_user_standard_section') \
-            .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry__paper_entry_name', ) \
-            .annotate(total_marks_obtained=Sum('marks_obtained'))
+def get_performance_type(performance_type) -> bool:
+    if performance_type == 'formative':
+        return True
+    elif performance_type == 'summative':
+        return False
+    else:
+        raise AttributeError('performance_type should either be formative or summative')
 
-    yoda_saberize_print(total_marks_obtained.query)
 
-    paper_type = total_marks_obtained.values('paper_pattern_entry__paper_entry__paper_type') \
-            .annotate(total=Count('paper_pattern_entry__paper_entry__paper_type'))
+def get_teacher_assessment_performer_level_count_graph(request, subject, learner, performance_type):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects \
+        .filter(map_myschool_user_standard_section__in=learner,
+                paper_pattern_entry__paper_entry__subject__subject_name=subject,
+                paper_pattern_entry__paper_entry__paper_type__assessment_type=get_performance_type(performance_type)) \
+        .values('paper_pattern_entry__paper_entry', 'map_myschool_user_standard_section') \
+        .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry', ) \
+        .annotate(total_marks_obtained=Sum('marks_obtained'))
+
+    paper_type = sp.PaperType.objects.filter(assessment_type=get_performance_type(performance_type))
+
     paper_wise_total_marks_obtained = dict()
-    for type1 in paper_type:
-        paper_wise_total_marks_obtained[type1['paper_pattern_entry__paper_entry__paper_type']] = \
+    cutoff_marks = dict()
+    top_count = dict()
+    mid_count = dict()
+    low_count = dict()
+
+    for paper in paper_type:
+        paper_wise_total_marks_obtained[paper.paper_type] = \
             total_marks_obtained.filter(
-                paper_pattern_entry__paper_entry__paper_type=type1['paper_pattern_entry__paper_entry__paper_type'])
+                paper_pattern_entry__paper_entry__paper_type=paper)
+
+        cutoff_marks[paper.paper_type] = int((paper.out_of / 100) * 33)
+
+        top_cutoff = (cutoff_marks[paper.paper_type] * 2) + (cutoff_marks[paper.paper_type] / 2)
+
+        top_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__gte=top_cutoff).count()
+        mid_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lt=top_cutoff,
+                    total_marks_obtained__gt=cutoff_marks[paper.paper_type]).count()
+        low_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lte=cutoff_marks[paper.paper_type]).count()
+
+    yoda_saberize_print(cutoff_marks)
 
     context = {
         'paper_wise': paper_wise_total_marks_obtained,
-        'paper_type': paper_type
+        'cutoff_marks': cutoff_marks,
+        'top_count': top_count,
+        'mid_count': mid_count,
+        'low_count': low_count,
     }
+
     return context
+
+
+def get_principal_assessment_performer_level_count_graph(request, subject, learner, performance_type):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects \
+        .filter(map_myschool_user_standard_section__in=learner,
+                paper_pattern_entry__paper_entry__subject__subject_name=subject,
+                paper_pattern_entry__paper_entry__paper_type__assessment_type=get_performance_type(performance_type)) \
+        .values('paper_pattern_entry__paper_entry', 'map_myschool_user_standard_section') \
+        .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry', ) \
+        .annotate(total_marks_obtained=Sum('marks_obtained'))
+
+    paper_type = sp.PaperType.objects.filter(assessment_type=get_performance_type(performance_type))
+
+    paper_wise_total_marks_obtained = dict()
+    cutoff_marks = dict()
+    top_count = dict()
+    mid_count = dict()
+    low_count = dict()
+
+    for paper in paper_type:
+        paper_wise_total_marks_obtained[paper.paper_type] = \
+            total_marks_obtained.filter(
+                paper_pattern_entry__paper_entry__paper_type=paper)
+
+        cutoff_marks[paper.paper_type] = int((paper.out_of / 100) * 33)
+
+        top_cutoff = (cutoff_marks[paper.paper_type] * 2) + (cutoff_marks[paper.paper_type] / 2)
+
+        top_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__gte=top_cutoff).count()
+        mid_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lt=top_cutoff,
+                    total_marks_obtained__gt=cutoff_marks[paper.paper_type]).count()
+        low_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lte=cutoff_marks[paper.paper_type]).count()
+
+    yoda_saberize_print(cutoff_marks)
+
+    context = {
+        'paper_wise': paper_wise_total_marks_obtained,
+        'cutoff_marks': cutoff_marks,
+        'top_count': top_count,
+        'mid_count': mid_count,
+        'low_count': low_count,
+    }
+
+    return context
+
+
 # endregion
 
 

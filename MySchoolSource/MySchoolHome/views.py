@@ -462,36 +462,3 @@ def get_student_dashboard_graph(request):
     }
     return context
 # endregion
-
-
-'''
-SELECT sum(marks_obtained), paper_entry.paper_entry_name
-
-FROM my_school.map_myschool_user_paper_pattern_entry 
-
-inner join paper_pattern_entry 
-ON map_myschool_user_paper_pattern_entry.paper_pattern_entry_id  = paper_pattern_entry.paper_pattern_entry_id
-
-inner join paper_entry 
-on paper_entry.paper_entry_id = paper_pattern_entry.paper_entry_id
-
-where map_myschool_user_standard_section_id = 77 and paper_entry.subject_id = 4
-group by paper_entry.paper_entry_name
-'''
-
-
-'''
-SELECT map_myschool_user_standard_section_id, sum(marks_obtained), sum(total_marks)
-
-FROM my_school.map_myschool_user_paper_pattern_entry 
-
-inner join paper_pattern_entry 
-ON map_myschool_user_paper_pattern_entry.paper_pattern_entry_id  = paper_pattern_entry.paper_pattern_entry_id
-
-inner join paper_entry 
-on paper_entry.paper_entry_id = paper_pattern_entry.paper_entry_id
-
-where paper_entry.subject_id = 1 and paper_entry.paper_entry_id = 17
-
-group by map_myschool_user_standard_section_id
-'''

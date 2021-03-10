@@ -258,3 +258,70 @@ def has_group(user, group_name):
 @register.filter(name='contains')
 def has_group(path, search_string):
     return path.__contains__(search_string)
+
+
+@register.simple_tag()
+def setvar(val=None):
+  return val
+
+
+@register.simple_tag()
+def math(operand1, operator, operand2):
+    add = ['add', 'addition', 'plus']
+    sub = ['sub', 'subtraction', 'minus']
+    mul = ['mul', 'multiplication', 'multiply']
+    div = ['div', 'division', 'divide']
+    mod = ['mod', 'rem', 'remainder', 'modulus']
+    pow = ['pow', 'power', 'raiseto', 'powerof', 'exponent', 'exponentiation']
+    log = ['log', 'logarithm']
+    if operator in add:
+        return operand1 + operand2
+    elif operator in sub:
+        return operand1 - operand2
+    elif operator in mul:
+        return operand1 * operand2
+    elif operator in div:
+        return operand1 / operand2
+    elif operator in mod:
+        return operand1 % operand2
+    elif operator in pow:
+        return operand1 ** operand2
+    elif operator in log:
+        return math.log(operand1, operand2)
+    else:
+        raise ArithmeticError(f'Couldn\'t find the operator {operator} in math function')
+
+
+@register.filter(name='add')
+def add(operand1, operand2):
+    return math(operand1, "add", operand2)
+
+
+@register.filter(name='sub')
+def sub(operand1, operand2):
+    return math(operand1, "sub", operand2)
+
+
+@register.filter(name='mul')
+def mul(operand1, operand2):
+    return math(operand1, "mul", operand2)
+
+
+@register.filter(name='div')
+def div(operand1, operand2):
+    return math(operand1, "div", operand2)
+
+
+@register.filter(name='mod')
+def mod(operand1, operand2):
+    return math(operand1, "mod", operand2)
+
+
+@register.filter(name='pow')
+def pow(operand1, operand2):
+    return math(operand1, "pow", operand2)
+
+
+@register.filter(name='log')
+def log(operand1, operand2):
+    return math(operand1, "log", operand2)

@@ -92,6 +92,7 @@ class MapMySchoolUserSubject(amdl.AagamBaseModel):
 class PaperType(amdl.AagamBaseModel):
     paper_type_id = models.AutoField(primary_key=True)
     paper_type = models.CharField(max_length=100)
+    assessment_type = models.BooleanField(default=True, help_text="True if is formative else False")
     out_of = models.IntegerField()
 
     class Meta:
