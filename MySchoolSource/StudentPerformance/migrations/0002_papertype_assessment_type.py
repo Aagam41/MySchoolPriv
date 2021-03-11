@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='papertype',
             name='assessment_type',
-            field=models.BooleanField(default=True, help_text='True if is formative else False'),
+            field=models.BooleanField(default=True, help_text='True if is Formative else False'),
         ),
     ]

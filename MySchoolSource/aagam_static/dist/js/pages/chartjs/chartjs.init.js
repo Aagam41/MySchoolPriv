@@ -39,12 +39,15 @@ $(function () {
 		  ]
 		},
 		options: {
-		  legend: { display: true },
-		  title: {
-			display: true,
-			text: 'Grade obtained in Formative Assessments'
-		  }
-		}
+          legend: {display: true},
+          title: {
+            display: true,
+            text: 'Grade obtained in Formative Assessments'
+          },
+          plugins: {
+            datalabels: {display: false}
+          }
+        }
 	});
 
 	//Radar chart
@@ -102,6 +105,9 @@ $(function () {
               return data.datasets[tooltipItem.datasetIndex].label + ": " + tooltipItem.yLabel;
             }
           }
+        },
+        plugins: {
+          datalabels: {display: false}
         }
       }
     });
@@ -172,6 +178,9 @@ $(function () {
               suggestedMax: 100
             }
           }]
+        },
+        plugins: {
+          datalabels: {display: false}
         }
       }
     });
@@ -260,7 +269,10 @@ $(function () {
             responsive: true,
             maintainAspectRatio: false,
             legend: { position: 'bottom' },
+          plugins: {
+            datalabels: {display: false}
           }
-        });
+        }
+    });
 
 });

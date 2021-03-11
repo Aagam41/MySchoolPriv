@@ -260,11 +260,11 @@
                                 aria-expanded="false"><i class="feather-icon icon-graduation"></i><span
                                     class="hide-menu"> Performance </span></a>
                             <ul aria-expanded="false" class="collapse  first-level base-level-line">
-                                <li class="sidebar-item"><a href="{% url 'StudentPerformance:student_performance' 'formative' %}" class="sidebar-link"><span
+                                <li class="sidebar-item"><a href="{% url 'StudentPerformance:student_performance' 'Formative' %}" class="sidebar-link"><span
                                             class="hide-menu"> Formative
                                         </span></a>
                                 </li>
-                                <li class="sidebar-item"><a href="{% url 'StudentPerformance:student_performance' 'summative' %}" class="sidebar-link"><span
+                                <li class="sidebar-item"><a href="{% url 'StudentPerformance:student_performance' 'Summative' %}" class="sidebar-link"><span
                                             class="hide-menu"> Summative
                                         </span></a>
                                 </li>
@@ -274,7 +274,7 @@
                                 {% if request.user|has_group:"Learner" %}
                                     href="{% url 'StudentPerformancePrediction:student_prediction' request.user.pk %}"
                                 {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                    href="{% url 'StudentPerformance:student_performance' 'prediction' %}"
+                                    href="{% url 'StudentPerformance:student_performance' 'Prediction' %}"
                                 {% endif %}
                                 aria-expanded="false"><i class="feather-icon icon-calender"></i><span
                                     class="hide-menu">Prediction</span></a></li>
@@ -399,6 +399,7 @@
     <!-- Chart JS -->
     <script src="{% static 'assets/libs/chart.js/dist/Chart.min.js' %}"></script>
     <script src="{% static 'dist/js/pages/chartjs/chartjs.init.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
 
     <!-- Custom JS -->
     <script lang="JavaScript" type="text/javascript">
