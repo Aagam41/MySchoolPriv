@@ -82,6 +82,8 @@ def performance_panel(request, **kwargs):
             return render(request, 'StudentPerformance/formative.html', context)
         elif kwargs.get('performance_type') == "Summative":
             return render(request, 'StudentPerformance/summative.html', context)
+        elif kwargs.get('performance_type') == "Prediction":
+            return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
 
     elif request.user.groups.filter(name='Principal').exists():
         navbar = mshv.principal_navbar()
@@ -125,11 +127,13 @@ def performance_panel(request, **kwargs):
                    'graph': graph,
                    'rau': rau,
                    'navbar': navbar,
-                   'user_group': user,}
+                   'user_group': user, }
     if kwargs.get('performance_type') == "Formative":
         return render(request, 'StudentPerformance/formative.html', context)
     elif kwargs.get('performance_type') == "Summative":
         return render(request, 'StudentPerformance/summative.html', context)
+    elif kwargs.get('performance_type') == "Prediction":
+        return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
 
 
 def student_performance(request, **kwargs):
@@ -137,8 +141,8 @@ def student_performance(request, **kwargs):
         educator_context = mshv.educator_navbar(request)
         standard = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
         section = request.GET.get('section', educator_context['section'].first()['section'])
-        learner = sp.MapMySchoolUserStandardSection.objects\
-            .filter(standard=standard, section=section, status=True)\
+        learner = sp.MapMySchoolUserStandardSection.objects \
+            .filter(standard=standard, section=section, status=True) \
             .values_list("myschool_user__pk")
         learner_detail = msh.MySchoolUser.objects.filter(myschool_user_id__in=learner)
 
@@ -595,10 +599,12 @@ def performance_final(request, **kwargs):
 
     else:
         return HttpResponse("<h1>Educator |!| Principal</h1>")
+
+
 # endregion
 
 
-# Bhavesh
+# region Bhavesh
 
 def class_detail(request):
     data = sp.MapMySchoolUserStandardSection.objects.all()
@@ -629,3 +635,4 @@ def delete_class(request, standard_section_id):
         pi.delete()
         return HttpResponseRedirect('/class_detail.html')
 
+# endregion
