@@ -30,6 +30,7 @@ SECRET_KEY = environ['MYSCHOOL_SETTINGS_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = bool(environ['MYSCHOOL_SETTINGS_DEBUG'] == "True")
+IS_DEVELOPMENT = bool(environ['MYSCHOOL_SETTINGS_DEVELOPMENT'] == "True")
 
 ALLOWED_HOSTS = []
 

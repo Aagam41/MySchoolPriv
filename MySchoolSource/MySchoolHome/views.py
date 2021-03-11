@@ -8,6 +8,8 @@ from django.shortcuts import render, redirect
 from django.http.response import HttpResponse
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
+
+from MySchool.settings import IS_DEVELOPMENT
 from MySchoolHome import forms
 from django.core import serializers
 from django.db.models import Sum, Max, Min, Q, Avg
@@ -50,6 +52,8 @@ class MshModelUpdateView(generic.ModelObjectUpdateView):
             else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
+
+
 # endregion
 
 
@@ -103,6 +107,8 @@ def principal_navbar():
     context = {'section': sections,
                'standard': standard}
     return context
+
+
 # endregion
 
 
@@ -137,12 +143,84 @@ def principal_dashboard(request):
         .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                 section=request.GET.get('section', navbar['section'].first()['section']), status=True)
 
+    subjects = sp.TblSubject.objects.filter(standard=request.GET.get('standard', navbar['standard'].first().standard))
+
+    scatter_rau = None
+    total_rau = None
+
+    if not IS_DEVELOPMENT or request.GET.get('standard', navbar['standard'].first().standard) in ['9', '10']:
+        total_rau = get_dashboard_total_rau_count_graph(request, subjects, map_id)
+
     context = {'page_context': {'title': "MySchool Principal Dashboard",
                                 'titleTag': 'MySchool'},
                'subject_educators': subject_educator,
                'learners': map_id,
-               'navbar': navbar}
+               'navbar': navbar,
+               'total_rau': total_rau,
+               }
     return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
+
+
+# endregion
+
+
+# region Dashboard Graph Functions
+def get_dashboard_total_rau_count_graph(request, subject, learner):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects.filter(
+        map_myschool_user_standard_section__in=learner,
+        paper_pattern_entry__paper_entry__subject__in=subject,
+    ).values('paper_pattern_entry__rau_type').annotate(total_marks_obtained=Avg('marks_obtained'),
+                                                       outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
+
+    yoda_saberize_print(total_marks_obtained, YodaSaberColor.RED, YodaSaberColor.CORNFLOWERBLUE)
+
+    r = total_marks_obtained.filter(paper_pattern_entry__rau_type='R')
+    a = total_marks_obtained.filter(paper_pattern_entry__rau_type='A')
+    u = total_marks_obtained.filter(paper_pattern_entry__rau_type='U')
+
+    r = (int(((dict(r[0])['total_marks_obtained']) /
+              (dict(r[0])['outoff_total_marks'])) * 100))
+    a = (int(((dict(a[0])['total_marks_obtained']) /
+              (dict(a[0])['outoff_total_marks'])) * 100))
+    u = (int(((dict(u[0])['total_marks_obtained']) /
+              (dict(u[0])['outoff_total_marks'])) * 100))
+
+    context = {
+        'r': r,
+        'a': a,
+        'u': u
+    }
+
+    return context
+
+
+def get_dashboard_scatter_rau_count_graph(request, subject, learner):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects.filter(
+        map_myschool_user_standard_section__in=learner,
+        paper_pattern_entry__paper_entry__subject__in=subject,
+    ).values('paper_pattern_entry__rau_type').annotate(total_marks_obtained=Avg('marks_obtained'),
+                                                       outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
+
+    yoda_saberize_print(total_marks_obtained, YodaSaberColor.RED, YodaSaberColor.CORNFLOWERBLUE)
+
+    r = total_marks_obtained.filter(paper_pattern_entry__rau_type='R')
+    a = total_marks_obtained.filter(paper_pattern_entry__rau_type='A')
+    u = total_marks_obtained.filter(paper_pattern_entry__rau_type='U')
+
+    r = (int(((dict(r[0])['total_marks_obtained']) /
+              (dict(r[0])['outoff_total_marks'])) * 100))
+    a = (int(((dict(a[0])['total_marks_obtained']) /
+              (dict(a[0])['outoff_total_marks'])) * 100))
+    u = (int(((dict(u[0])['total_marks_obtained']) /
+              (dict(u[0])['outoff_total_marks'])) * 100))
+
+    context = {
+        'r': r,
+        'a': a,
+        'u': u
+    }
+
+    return context
 # endregion
 
 
@@ -401,4 +479,4 @@ def load_database(request):
 # endregion
 
 
-# endregion
+# endregion Aagam Sheth
