@@ -40,9 +40,9 @@ def performance_panel(request, **kwargs):
             'user_group': user,
         }
 
-        if kwargs.get('performance_type') == "formative":
+        if kwargs.get('performance_type') == "Formative":
             return render(request, 'StudentPerformance/formative.html', context)
-        elif kwargs.get('performance_type') == "summative":
+        elif kwargs.get('performance_type') == "Summative":
             return render(request, 'StudentPerformance/summative.html', context)
 
     elif request.user.groups.filter(name='Educator').exists():
@@ -78,9 +78,9 @@ def performance_panel(request, **kwargs):
             'navbar': educator_context,
             'user_group': user,
         }
-        if kwargs.get('performance_type') == "formative":
+        if kwargs.get('performance_type') == "Formative":
             return render(request, 'StudentPerformance/formative.html', context)
-        elif kwargs.get('performance_type') == "summative":
+        elif kwargs.get('performance_type') == "Summative":
             return render(request, 'StudentPerformance/summative.html', context)
 
     elif request.user.groups.filter(name='Principal').exists():
@@ -115,7 +115,7 @@ def performance_panel(request, **kwargs):
                                                               sub.subject_name,
                                                               map_id,
                                                               kwargs.get('performance_type'))
-
+        user = "principal"
         context = {'page_context': {'title': "MySchool Principal Dashboard",
                                     'titleTag': 'MySchool'},
                    'performance_type': kwargs.get('performance_type'),
@@ -126,9 +126,9 @@ def performance_panel(request, **kwargs):
                    'rau': rau,
                    'navbar': navbar,
                    'user_group': user,}
-    if kwargs.get('performance_type') == "formative":
+    if kwargs.get('performance_type') == "Formative":
         return render(request, 'StudentPerformance/formative.html', context)
-    elif kwargs.get('performance_type') == "summative":
+    elif kwargs.get('performance_type') == "Summative":
         return render(request, 'StudentPerformance/summative.html', context)
 
 
@@ -305,6 +305,7 @@ def get_teacher_formative_chapter_wise_rau_count_graph(request, subject, learner
     }
 
     return context
+
 
 def get_teacher_summative_rau_count_graph(request, subject, learner, performance_type):
     total_marks_obtained = sp.MapStudentPaperPatternEntry.objects.filter(

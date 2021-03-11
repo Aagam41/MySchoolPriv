@@ -158,18 +158,18 @@
 
                             {% if request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
                                 <a class="nav__link {% block performance %} {% endblock %}"
-                                href="{% url 'StudentPerformance:stu_performance' 'formative' %}">
+                                href="{% url 'StudentPerformance:stu_performance' 'Formative' %}">
                                     <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                                     <span class="nav__name">Student Performance</span>
                                 </a>
                             {% endif %}
 
 
-                            <a href="{% url 'StudentPerformance:student_performance' 'formative' %}" class="nav__link {% block Formative %} {% endblock %}">
+                            <a href="{% url 'StudentPerformance:student_performance' 'Formative' %}" class="nav__link {% block Formative %} {% endblock %}">
                                 <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name">Formative</span>
                             </a>
-                            <a href="{% url 'StudentPerformance:student_performance' 'summative' %}" class="nav__link {% block Summative %} {% endblock %}">
+                            <a href="{% url 'StudentPerformance:student_performance' 'Summative' %}" class="nav__link {% block Summative %} {% endblock %}">
                                 <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name">Summative</span>
                             </a>

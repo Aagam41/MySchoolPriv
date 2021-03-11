@@ -105,8 +105,19 @@
                     </script>
                 </div>
             </div>
+
+
+
+
+
         {% elif user_group == "educator" %}
-            {% if performance_type == "formative" or performance_type == "summative"  %}
+
+
+
+            <div class="container-fluid">
+
+
+    {% if performance_type == "formative" or performance_type == "summative"  %}
         <script lang="JavaScript" type="text/javascript">
             var charts = []
             const colors = ["#6174d5", "#ff74d5", "#a604da", "#f21300", "#1f045a", "#aceca1", "#629460",
@@ -138,9 +149,9 @@
                                                       {{ graph.low_count|get_dic_item:data }},
                                                   ],
                                                   backgroundColor: [
-                                                      colors[1],
-                                                      colors[4],
-                                                      colors[4],
+                                                      colors[Math.floor(Math.random() * (colors.length))],
+                                                      colors[Math.floor(Math.random() * (colors.length))],
+                                                      colors[Math.floor(Math.random() * (colors.length))],
                                                   ],
                                                   label: '{{ data }}'
                                               }],
@@ -176,176 +187,13 @@
         </script>
     {% endif %}
 
-            <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-                <div class="card-body">
-                    <h6>Chapter Vise Subject Performance</h6>
-                    <canvas id="barchart2" arial-label="chart" role="img" width="500" height="150"></canvas>
-                    <script>var ctx = document.getElementById("barchart2").getContext("2d")
-                        var bar=new Chart(ctx, {
-                            type: "bar",
-                            data: {
-                                labels: ["chapter1","chapter2","chapter3","chapter4","chapter5","chapter6","chapter7","chapter8","chapter9","chapter10"],
-                                datasets: [
-                                {
-                                    label :"Reading Performance",
-                                    data:[45,80,67,78,65,45,45,87,67,23],
-                                    backgroundColor:["#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF"]
-                                    },
-                                {
-                                    label :"Application Performance",
-                                    data:[50,97,80,84,70,67,45,87,90,70],
-                                    backgroundColor:["#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF"]
-                                    },
-                                {
-                                    label :"Understanding Performance",
-                                    data:[40,56,45,23,46,34,44,48,40,23],
-                                    backgroundColor:["#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF"]
-                                    },
-
-                                ],
-                            },
-                            options: {
-                                scales: {
-                                    xAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }],
-                                    yAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }]
-                                }
-                            }
-                        });
-                    </script>
-                </div>
             </div>
 
 
         {% elif user_group == "principal" %}
 
-            {% if performance_type == "formative" or performance_type == "summative"  %}
-                <script lang="JavaScript" type="text/javascript">
-                    var charts = []
-                    const colors = ["#6174d5", "#ff74d5", "#a604da", "#f21300", "#1f045a", "#aceca1", "#629460",
-                        "#243119", "#985f99", "#595959", "#40798c", "#0b2027", "#70a9a1", "#eae151", "#2d2a32",
-                        "#fcaa67", "#b0413e", "#548687", "#473335", "#f40076", "#1b98e0", "#006494", "#13293d",
-                        "#247ba0", "#d81e5b", "#59c9a5", "#23395b", "#7c6c77", "#93b5c6", "#bd4f6c", "#f0a202",
-                        "#0e1428", "#7b9e89", "#f18805", "#d1b1c8", "#b1b7d1", "#9b9fb5", "#8c7284", "#7a6174",
-                        "#ef3054", "#1b2f33", "#28502e", "#47682c", "#8c7051", "#2de1c2", "#470024"]
-                </script>
 
-                <div class="row col-lg-12">
-                {% for sub in subject %}
-                    {% with graph|get_dic_item:sub as graph_paper_wise %}
-                        {% for data in graph_paper_wise.paper_wise %}
-                            <!-- column -->
-                            <div class="col-xl-6 col-lg-12">
-                                <div class="card">
-                                    <div class="card-body">
-                                        <h4 class="card-title">{{ sub }} Formative Assessment : {{ data }}</h4>
-                                        <div>
-                                            <canvas id="{{ sub }}-chart-{{ data }}" height="100"></canvas>
-                                             <script lang="JavaScript" type="text/javascript">
-                                                 charts.push (function () {
-                                                    new Chart(document.getElementById("{{ sub }}-chart-{{ data }}"), {
-                                                      type: 'pie',
-                                                      data: {
-                                                          datasets: [{
-                                                              data: [
-                                                                  {{ graph_paper_wise.top_count|get_dic_item:data }},
-                                                                  {{ graph_paper_wise.mid_count|get_dic_item:data }},
-                                                                  {{ graph_paper_wise.low_count|get_dic_item:data }},
-                                                              ],
-                                                              backgroundColor: [
-                                                                  colors[Math.floor(Math.random() * (colors.length))],
-                                                                  colors[Math.floor(Math.random() * (colors.length))],
-                                                                  colors[Math.floor(Math.random() * (colors.length))],
-                                                              ],
-                                                              label: '{{ data }}'
-                                                          }],
-                                                          labels: [
-                                                              'Top Performers - Above {% math graph_paper_wise.cutoff_marks|get_dic_item:data|mul:2 "add" graph_paper_wise.cutoff_marks|get_dic_item:data|div:2 %} marks',
-                                                              'Mid Performers - Above {% math graph_paper_wise.cutoff_marks|get_dic_item:data|mul:2 "sub" graph_paper_wise.cutoff_marks|get_dic_item:data %} marks and Below {% math graph_paper_wise.cutoff_marks|get_dic_item:data|mul:2 "add" graph_paper_wise.cutoff_marks|get_dic_item:data|div:2 %}',
-                                                              'Low Performers - Below {{ graph_paper_wise.cutoff_marks|get_dic_item:data }} marks'
-                                                          ]
-                                                      },
-                                                      options: {
-                                                        legend: { display: true },
-                                                        title: {
-                                                          display: true,
-                                                          text: 'Grade obtained in Formative Assessments'
-                                                        }
-                                                      }
-                                                    });
-                                                });
-                                             </script>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- column -->
-                        {% endfor %}
-                    {% endwith %}
-                {% endfor %}
-                </div>
-                <script lang="JavaScript" type="text/javascript">
-                    window.onload = function () {
-                        for (i = 0; i < charts.length; i++) {
-                            charts[i]()
-                        }
-                    }
-                </script>
-            {% endif %}
 
-              <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-                <div class="card-body">
-                    <h6>Chapter Vise Subject Performance</h6>
-                    <canvas id="barchart2" arial-label="chart" role="img" width="500" height="150"></canvas>
-                    <script>var ctx = document.getElementById("barchart2").getContext("2d")
-                        var bar=new Chart(ctx, {
-                            type: "bar",
-                            data: {
-                                labels: ["chapter1","chapter2","chapter3","chapter4","chapter5","chapter6","chapter7","chapter8","chapter9","chapter10"],
-                                datasets: [
-                                {
-                                    label :"Reading Performance",
-                                    data:[45,80,67,78,65,45,45,87,67,23],
-                                    backgroundColor:["#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF"]
-                                    },
-                                {
-                                    label :"Application Performance",
-                                    data:[50,97,80,84,70,67,45,87,90,70],
-                                    backgroundColor:["#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF"]
-                                    },
-                                {
-                                    label :"Understanding Performance",
-                                    data:[40,56,45,23,46,34,44,48,40,23],
-                                    backgroundColor:["#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF"]
-                                    },
-
-                                ],
-                            },
-                            options: {
-                                scales: {
-                                    xAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }],
-                                    yAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }]
-                                }
-                            }
-                        });
-                    </script>
-                </div>
-            </div>
         {% endif %}
 
     </center>
