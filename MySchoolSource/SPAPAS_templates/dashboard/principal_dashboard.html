@@ -1,5 +1,7 @@
 {% extends "masterHTML/master.html" %}
 
+{% load aagam_form_widgets_tweaks %}
+
 {% block dashboard %} active {% endblock %}
 
 {% block body %}
@@ -99,7 +101,7 @@
                     labels: ["Reading Skill","Total"],
                     datasets: [
                     {
-                    data: [20,80],
+                    data: [{{ rau.r }},{% math 100 'sub' rau.r %}],
                     backgroundColor:["#0099FF"],
                     borderColor: ["black","black"],
                     },
@@ -107,7 +109,7 @@
                      },
                     });
 	            </script>
-                     <br><h4><b>20% Student</b></h4>
+                     <br><h4><b>{{ rau.r }}% Student</b></h4>
 	        </div>
 	    </div>
     </div>
@@ -124,7 +126,7 @@
                     labels: ["Application Skill","Total"],
                     datasets: [
                     {
-                    data: [20,80],
+                    data: [{{ rau.a }},{% math 100 'sub' rau.a %}],
                     backgroundColor:["#0099FF"],
                     borderColor: ["black","black"],
                     },
@@ -132,7 +134,7 @@
                     },
                       });
                   </script>
-                           <br><h4><b>20% Student</b></h4>
+                           <br><h4><b>{{ rau.a }}% Student</b></h4>
 	        </div>
 	    </div>
     </div>
@@ -149,7 +151,7 @@
 			        labels: ["Understanding Skill","Total"],
 			        datasets: [
 			        {
-			        data: [20,80],
+			        data: [{{ rau.u }},{% math 100 'sub' rau.u %}],
 			        backgroundColor:["#0099FF"],
 			        borderColor: ["black","black"],
 			        },
@@ -157,7 +159,7 @@
 		            },
 	                });
 	               </script>
-                    <br><h4><b>20% Student</b></h4>
+                    <br><h4><b>{{ rau.u }}% Student</b></h4>
 	        </div>
     	</div>
     </div>

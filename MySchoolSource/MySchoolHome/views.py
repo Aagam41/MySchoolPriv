@@ -9,6 +9,8 @@ from django.http.response import HttpResponse
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
+
+from MySchool.settings import IS_DEVELOPMENT
 from MySchoolHome import forms
 from django.core import serializers
 from django.db.models import Sum, Max, Min, Q, Avg
@@ -53,6 +55,8 @@ class MshModelUpdateView(generic.ModelObjectUpdateView):
             else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
+
+
 # endregion
 
 
@@ -106,6 +110,8 @@ def principal_navbar():
     context = {'section': sections,
                'standard': standard}
     return context
+
+
 # endregion
 
 
@@ -144,12 +150,56 @@ def principal_dashboard(request):
         .filter(standard=request.GET.get('standard', navbar['standard'].first().standard),
                 section=request.GET.get('section', navbar['section'].first()['section']), status=True)
 
+    subject = sp.TblSubject.objects.filter(standard=request.GET.get('standard', navbar['standard'].first().standard))
+
+    rau = {'r': 0, 'a': 0, 'u': 0}
+
+    if (not IS_DEVELOPMENT) or (request.GET.get('standard', navbar['standard'].first().standard) in ['9', '10']):
+        rau = get_principal_dashboard_rau_count_graph(request, subject, map_id)
+        yoda_saberize_print(rau)
+
     context = {'page_context': {'title': "MySchool Principal Dashboard",
                                 'titleTag': 'MySchool'},
                'subject_educators': subject_educator,
                'learners': map_id,
-               'navbar': navbar}
+               'navbar': navbar,
+               'rau': rau}
     return render(request, 'dashboard/principal_dashboard.html', context)
+
+
+# endregion
+
+
+# region Dashboard Graph Functions
+def get_principal_dashboard_rau_count_graph(request, subject, learner):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects.filter(
+        map_myschool_user_standard_section__in=learner,
+        paper_pattern_entry__paper_entry__subject__in=subject,
+    ).values('paper_pattern_entry__rau_type').annotate(total_marks_obtained=Avg('marks_obtained'),
+                                                       outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
+
+    yoda_saberize_print(total_marks_obtained, YodaSaberColor.RED, YodaSaberColor.CORNFLOWERBLUE)
+
+    r = total_marks_obtained.filter(paper_pattern_entry__rau_type='R')
+    a = total_marks_obtained.filter(paper_pattern_entry__rau_type='A')
+    u = total_marks_obtained.filter(paper_pattern_entry__rau_type='U')
+
+    r = (int(((dict(r[0])['total_marks_obtained']) /
+              (dict(r[0])['outoff_total_marks'])) * 100))
+    a = (int(((dict(a[0])['total_marks_obtained']) /
+              (dict(a[0])['outoff_total_marks'])) * 100))
+    u = (int(((dict(u[0])['total_marks_obtained']) /
+              (dict(u[0])['outoff_total_marks'])) * 100))
+
+    context = {
+        'r': r,
+        'a': a,
+        'u': u
+    }
+
+    return context
+
+
 # endregion
 
 
@@ -179,6 +229,8 @@ def sitemap(request):
     </html>
     '''
     return HttpResponse(context)
+
+
 # endregion
 
 
@@ -242,27 +294,34 @@ def get_student_dashboard_graph(request):
 
     }
     return context
+
+
 # endregion
 
 
+# region Bhavesh
 
-# Bhavesh
 
 def get_educator_graph_details():
-    data = sp.MapStudentPaperPatternEntry.objects.select_related('map_myschool_user_standard_section__myschool_user__auth_user')
-    top_performer = data.filter(marks_obtained__gt=21).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    potential_performer = data.filter(marks_obtained__gt=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    lower_performer = data.filter(marks_obtained__lte=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    marks = data.values('marks_obtained', 'map_myschool_user_standard_section__myschool_user__auth_user__username').order_by('marks_obtained')
+    data = sp.MapStudentPaperPatternEntry.objects.select_related(
+        'map_myschool_user_standard_section__myschool_user__auth_user')
+    top_performer = data.filter(marks_obtained__gt=21).values(
+        'map_myschool_user_standard_section__myschool_user__auth_user__username')
+    potential_performer = data.filter(marks_obtained__gt=15).values(
+        'map_myschool_user_standard_section__myschool_user__auth_user__username')
+    lower_performer = data.filter(marks_obtained__lte=15).values(
+        'map_myschool_user_standard_section__myschool_user__auth_user__username')
+    marks = data.values('marks_obtained',
+                        'map_myschool_user_standard_section__myschool_user__auth_user__username').order_by(
+        'marks_obtained')
     return {'t': top_performer, 'p': potential_performer, 'l': lower_performer, 'marks': marks}
-
 
 
 def graph_teacher_dashboard(user_id):
     sub = "Mathematics 9709"
     std = 9
     sec = 'C'
-    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry'). \
         filter(map_myschool_user_standard_section__myschool_user=user_id,
                paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Unit Test")
     marks = data.filter(
@@ -282,7 +341,7 @@ def Overall_class_performance(paperType):
     sub = "Mathematics 9709"
     std = 9
     sec = 'C'
-    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
+    data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry'). \
         filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains=paperType)
     marks = data.filter(
         paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=sub,
@@ -296,12 +355,18 @@ def Overall_class_performance(paperType):
 def get_educator_dashboard():
     std = 9
     sec = 'C'
-    data = sp.MapStudentPaperPatternEntry.objects.select_related('map_myschool_user_standard_section__myschool_user__auth_user')
-    tp = data.filter(marks_obtained__gt=21).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    pp = data.filter(marks_obtained__gt=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    lp = data.filter(marks_obtained__lte=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
-    userId = list(sp.MapStudentPaperPatternEntry.objects.values_list('map_myschool_user_standard_section__myschool_user', flat=True).
-                  distinct())
+    data = sp.MapStudentPaperPatternEntry.objects.select_related(
+        'map_myschool_user_standard_section__myschool_user__auth_user')
+    tp = data.filter(marks_obtained__gt=21).values(
+        'map_myschool_user_standard_section__myschool_user__auth_user__username')
+    pp = data.filter(marks_obtained__gt=15).values(
+        'map_myschool_user_standard_section__myschool_user__auth_user__username')
+    lp = data.filter(marks_obtained__lte=15).values(
+        'map_myschool_user_standard_section__myschool_user__auth_user__username')
+    userId = list(
+        sp.MapStudentPaperPatternEntry.objects.values_list('map_myschool_user_standard_section__myschool_user',
+                                                           flat=True).
+            distinct())
     minMarks = {}
     for i in userId:
         minMarks.update(graph_teacher_dashboard(i))
@@ -324,11 +389,13 @@ def get_educator_dashboard():
     mid_sem = Overall_class_performance("Mid Unit Test")
     assignments = Overall_class_performance("Assignment")
     context = {
-               't': tp, 'p': pp, 'l': lp,
-               'user': sorted_user,
-               'values': sorted_values,
-               'Unit_Marks': unit_Marks,
-               'Mid_Marks': mid_sem,
-               'Assignment': assignments,
-               }
+        't': tp, 'p': pp, 'l': lp,
+        'user': sorted_user,
+        'values': sorted_values,
+        'Unit_Marks': unit_Marks,
+        'Mid_Marks': mid_sem,
+        'Assignment': assignments,
+    }
     return context
+
+# endregion
