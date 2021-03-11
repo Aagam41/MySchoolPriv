@@ -66,6 +66,8 @@ def home(request):
         return redirect("MySchoolHome:educator_dashboard")
     elif Group.objects.get(name='Principal') in request.user.groups.all():
         return redirect("MySchoolHome:principal_dashboard")
+    elif Group.objects.get(name='Staff') in request.user.groups.all():
+        return redirect("admin/")
     else:
         return HttpResponse(status=403)
 
