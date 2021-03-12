@@ -198,8 +198,9 @@ def get_dashboard_scatter_rau_count_graph(request, subject, learner):
     total_marks_obtained = sp.MapStudentPaperPatternEntry.objects.filter(
         map_myschool_user_standard_section__in=learner,
         paper_pattern_entry__paper_entry__subject__in=subject,
-    ).values('paper_pattern_entry__rau_type').annotate(total_marks_obtained=Avg('marks_obtained'),
-                                                       outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
+    ).values('paper_pattern_entry__rau_type', 'paper_pattern_entry__paper_entry__subject') \
+        .annotate(total_marks_obtained=Avg('marks_obtained'),
+                  outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
 
     yoda_saberize_print(total_marks_obtained, YodaSaberColor.RED, YodaSaberColor.CORNFLOWERBLUE)
 
@@ -221,6 +222,8 @@ def get_dashboard_scatter_rau_count_graph(request, subject, learner):
     }
 
     return context
+
+
 # endregion
 
 
