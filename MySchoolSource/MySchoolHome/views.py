@@ -4,6 +4,8 @@ import random
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.decorators import login_required, permission_required
+from django.db.models.functions import Concat
+from django.db.models import CharField, Value as V
 from django.shortcuts import render, redirect
 from django.http.response import HttpResponse
 from django.contrib.auth.models import User, Group
@@ -126,9 +128,24 @@ def student_dashboard(request):
 
 @login_required()
 def educator_dashboard(request):
+    navbar = educator_navbar(request)
+
+    map_id = sp.MapMySchoolUserStandardSection.objects \
+        .filter(standard=request.GET.get('standard', navbar['standard'].first()['subject__standard']),
+                section=request.GET.get('section', navbar['section'].first()['section']), status=True)
+
+    graph = get_teacher_assessment_performer_level_count_graph(
+        request,
+        request.GET.get('tblsubject', navbar['user_subject'].first().subject),
+        map_id,
+        True
+    )
+
     context = {'page_context': {'title': "MySchool Educator Dashboard",
                                 'titleTag': 'MySchool'},
-               'navbar': educator_navbar(request)}
+               'navbar': educator_navbar(request),
+               'graph': graph,
+               }
     return render(request, 'dashboard/educator_dashboard.html', context)
 
 
@@ -219,6 +236,58 @@ def get_dashboard_scatter_rau_count_graph(request, subject, learner):
         'r': r,
         'a': a,
         'u': u
+    }
+
+    return context
+
+
+def get_teacher_assessment_performer_level_count_graph(request, subject, learner, performance_type):
+    yoda_saberize_print("Entered Function", YodaSaberColor.RED)
+
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects \
+        .filter(map_myschool_user_standard_section__in=learner,
+                paper_pattern_entry__paper_entry__subject__subject_name=subject,
+                paper_pattern_entry__paper_entry__paper_type__assessment_type=performance_type) \
+        .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+        .annotate(total_marks_obtained=Sum('marks_obtained'), full_name=Concat(
+        'map_myschool_user_standard_section__myschool_user__auth_user__first_name', V(' '),
+        'map_myschool_user_standard_section__myschool_user__auth_user__last_name'))\
+        .order_by('paper_pattern_entry__paper_entry__paper_type__paper_type_id', 'total_marks_obtained')
+
+    yoda_saberize_print(total_marks_obtained.query)
+    yoda_saberize_print(total_marks_obtained, YodaSaberColor.PALEVIOLETRED, YodaSaberColor.WHEAT)
+
+    paper_type = sp.PaperType.objects.filter(assessment_type=performance_type)
+
+    paper_wise_total_marks_obtained = dict()
+    cutoff_marks = dict()
+    top_count = dict()
+    mid_count = dict()
+    low_count = dict()
+
+    for paper in paper_type:
+        paper_wise_total_marks_obtained[paper.paper_type] = \
+            total_marks_obtained.filter(
+                paper_pattern_entry__paper_entry__paper_type=paper)
+
+        cut_off = int((int(paper_wise_total_marks_obtained[paper.paper_type].count()) / 100) * 33)
+
+        top_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type].reverse()[:cut_off]
+        mid_count[paper.paper_type] = \
+            paper_wise_total_marks_obtained[paper.paper_type].reverse()[cut_off + 1:(cut_off * 2) - 1]
+        low_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type][:cut_off - 1]
+
+    yoda_saberize_print(top_count, YodaSaberColor.PURPLE)
+    yoda_saberize_print(mid_count, YodaSaberColor.HOTPINK)
+    yoda_saberize_print(low_count, YodaSaberColor.BURLYWOOD)
+
+    context = {
+        'paper_wise': paper_wise_total_marks_obtained,
+        'paper_type': paper_type,
+        'cutoff_marks': cutoff_marks,
+        'top_count': top_count,
+        'mid_count': mid_count,
+        'low_count': low_count,
     }
 
     return context

@@ -1,4 +1,5 @@
 {% extends "masterHTML/master.html" %}
+{% load aagam_form_widgets_tweaks %}
 
 {% block content %}
             <!-- ============================================================== -->
@@ -62,6 +63,116 @@
                         </div>
                     </div>
                     <!-- column -->
+                </div>
+                <!-- *************************************************************** -->
+                <!-- End Sales Charts Section -->
+                <!-- *************************************************************** -->
+
+                <!-- *************************************************************** -->
+                <!-- Start Sales Charts Section -->
+                <!-- *************************************************************** -->
+                <div class="row">
+                    {% for paper in graph.paper_type  %}
+                        <!-- column -->
+                        <div class="col-12">
+                            <div class="card bg-secondary">
+                                <div class="card-body">
+                                    <h1 class="card-title text-center text-white">{{ paper.paper_type }}</h1>
+                                </div>
+                            </div>
+                       </div>
+                       <!-- column -->
+
+                        <!-- column -->
+                       <div class="col-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Potential Performer</h4>
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">Student Name</th>
+                                                    <th scope="col">Marks</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for stud in graph.mid_count|get_dic_item:paper.paper_type %}
+                                                    <tr>
+                                                        <td scope="row">{{ forloop.counter }}</td>
+                                                        <td>{{ stud.full_name }}</td>
+                                                        <td>{{ stud.total_marks_obtained }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                       </div>
+                       <!-- column -->
+
+                       <!-- column -->
+                       <div class="col-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Low Performer</h4>
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">Student Name</th>
+                                                    <th scope="col">Marks</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for stud in graph.low_count|get_dic_item:paper.paper_type %}
+                                                    <tr>
+                                                        <td scope="row">{{ forloop.counter }}</td>
+                                                        <td>{{ stud.full_name }}</td>
+                                                        <td>{{ stud.total_marks_obtained }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                       </div>
+                       <!-- column -->
+
+                       <!-- column -->
+                       <div class="col-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Top Performer</h4>
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">Student Name</th>
+                                                    <th scope="col">Marks</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for stud in graph.top_count|get_dic_item:paper.paper_type %}
+                                                    <tr>
+                                                        <td scope="row">{{ forloop.counter }}</td>
+                                                        <td>{{ stud.full_name }}</td>
+                                                        <td>{{ stud.total_marks_obtained }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                       </div>
+                       <!-- column -->
+                    {% endfor %}
                 </div>
                 <!-- *************************************************************** -->
                 <!-- End Sales Charts Section -->
