@@ -12,7 +12,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
 
-from MySchool.settings import IS_DEVELOPMENT
+#from MySchool.settings import IS_DEVELOPMENT
 from MySchoolHome import forms
 from django.core import serializers
 from django.db.models import Sum, Max, Min, Q, Avg
@@ -32,7 +32,6 @@ from aagam_packages.terminal_yoda import terminal_utils
 from aagam_packages.logger.log import log
 import itertools
 from django.db.models import Sum, Avg
-
 
 # region Aagam Sheth
 
@@ -459,6 +458,7 @@ def get_educator_dashboard():
                'Assignment': assignments,
                }
     return context
+
 
 # endregion
 

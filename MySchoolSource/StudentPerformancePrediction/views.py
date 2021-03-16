@@ -3,6 +3,8 @@ from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
 from MySchoolHome import views as mshv
 from . import models
+from MySchoolHome.views import student_navbar
+from MySchoolHome import models as msh
 
 from StudentPerformance.views import get_performance_type
 from aagam_packages.terminal_yoda.terminal_yoda import yoda_saberize_print, YodaSaberColor
@@ -254,11 +256,11 @@ def get_summative_rau_marks(subject, learner, performance_type):
 
 # endregion
 
-# Bhavesh
-
+# region Bhavesh
 def get_prediction_data(request):
     pre_data = models.StudentEfficacy.objects.select_related('student_id__auth_user')
-    prediction = pre_data.values('student_id__auth_user__username', 'predictions', 'student_id__auth_user__first_name','student_id__auth_user__last_name')
+    prediction = pre_data.values('student_id__auth_user__username', 'predictions', 'student_id__auth_user__first_name',
+                                 'student_id__auth_user__last_name')
     marks = pre_data.filter(predictions__gt=75).values('predictions').count()
     pmarks = pre_data.filter(predictions__gt=45, predictions__lt=75).values('predictions').count()
     lmarks = pre_data.filter(predictions__gt=23, predictions__lt=45).values('predictions').count()
@@ -268,7 +270,19 @@ def get_prediction_data(request):
 
 
 def student_prediction(request):
-    return render(request, 'stu_prediction.html')
+    b = float(get_predicted_marks(request.user)/100)
+    context = {
+        'b': b,
+        'navbar': student_navbar(request),
+        'user_group': "learner",
+    }
+    return render(request, 'StudentPerformancePrediction/prediction.html', context)
+
+
+def get_predicted_marks(id):
+    predcited_marks = LinearRegression.fetch_prediction_data(spp.MySchoolUser.objects.get(auth_user=id))
+    print(predcited_marks)
+    return predcited_marks
 
 
 def student_data_prediction(request):
@@ -295,3 +309,7 @@ def student_data_prediction(request):
         return render(request, 'add_class.html')
     else:
         return render(request, 'prediction_data.html')
+# endregion
+
+
+

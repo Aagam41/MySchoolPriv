@@ -21,6 +21,7 @@
     <script src="{% static 'js/popper.min.js' %}"></script>
     <script src="{% static 'js/bootstrap.min.js' %}"></script>
     <script src="{% static 'js/Chart.js' %}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-circle-progress/1.2.2/circle-progress.min.js"></script>
 </head>
 
 <!-- Navbar --->
@@ -196,11 +197,12 @@
                             </div>
 
                             <a class="nav__link {% block prediction %} {% endblock %} "
-                             {% if request.user|has_group:"Learner" %}
-                                        href="{% url 'StudentPerformancePrediction:student_prediction' request.user.pk %}"
+                                {% if request.user|has_group:"Learner" %}
+                               href="{% url 'StudentPerformancePrediction:student_prediction' %}"
+
                                     {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                        href="{% url 'StudentPerformance:student_performance' 'Prediction'  %}"
-                                    {% endif %}>
+                                        href="{% url 'StudentPerformance:student_performance' 'Prediction'  %}
+                                    {% endif %}
                                 <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Prediction Details</span>
                             </a>
@@ -337,12 +339,5 @@
   <script src="{% static 'js/jquery.min.js' %}"></script>
   <script src="{% static 'js/popper.min.js' %}"></script>
   <script src="{% static 'js/bootstrap.min.js' %}"></script>
-  <script>
-    window.TrackJS &&
-      TrackJS.install({
-        token: "ee6fab19c5a04ac1a32a645abde4613a",
-        application: "black-dashboard-free"
-      });
-  </script>
 </body>
 </html>
