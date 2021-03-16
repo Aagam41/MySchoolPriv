@@ -1,9 +1,16 @@
+from django.db.models import Avg, Sum
 from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
 
+from StudentPerformance.views import get_performance_type
+from aagam_packages.terminal_yoda.terminal_yoda import yoda_saberize_print, YodaSaberColor
 from .models import StudentEfficacy
 from .models import PredictionData
-from StudentPerformance.models import PaperType
+from StudentPerformance.models import PaperType, MapStudentPaperPatternEntry
+from StudentPerformance.models import PaperEntry
+from StudentPerformance.models import TblSubject
+from StudentPerformance.models import PaperPatternEntry
+from StudentPerformance.models import MapMySchoolUserStandardSection
 from MySchoolHome.models import MySchoolUser
 
 from MySchoolHome import views
@@ -18,7 +25,7 @@ def student_prediction(request, **kwargs):
 
     learner_data = MySchoolUser.objects.get(auth_user=kwargs.get("id"))
 
-    prediction_data = StudentEfficacy.objects.get(student=MySchoolUser.objects.get(auth_user=kwargs.get("id")))
+    prediction_data = StudentEfficacy.objects.get(student=learner_data)
 
     father_education = ""
     internet_facility = ""
@@ -89,6 +96,17 @@ def student_prediction(request, **kwargs):
     elif prediction_data.health == 5:
         health = "At the Pink of Health"
 
+    last_marks = 0
+
+    map_id_current = MapMySchoolUserStandardSection.objects.filter(myschool_user=learner_data, status=True) \
+                         .order_by('standard').reverse()[:1]
+    marks_per_subject = dict()
+    for sub in TblSubject.objects.filter(standard=map_id_current.first().standard):
+        marks_per_subject[sub.subject_name] = get_summative_rau_marks(sub, map_id_current, 'Summative')
+        last_marks += marks_per_subject[sub.subject_name]
+
+    last_marks = int((last_marks / (marks_per_subject.__len__())))
+
     predicted_marks = LinearRegression.fetch_prediction_data(MySchoolUser.objects.get(auth_user=kwargs.get('id')))
 
     total_marks = PaperType.objects.get(paper_type="Final Exam")
@@ -100,9 +118,9 @@ def student_prediction(request, **kwargs):
         else 'Average Performance' if 35 < predicted_marks < 75 \
         else 'Top Performer'
 
-    p = 0
-    p1 = 2
-    save_predictions(prediction_data.pk, p, p1, group, predicted_marks)
+    past_marks = prediction_data.past_marks
+    past_marks1 = prediction_data.past_marks1
+    save_predictions(prediction_data.pk, past_marks, past_marks1, group, predicted_marks)
 
     context = {'page_context': {'title': "MySchool Student Prediction", 'titleTag': 'Student Prediction'},
                'navbar': views.student_navbar(request) if request.user.groups.filter(name='Learner').exists() \
@@ -121,6 +139,7 @@ def student_prediction(request, **kwargs):
                    'absences': absences,
                    'class_engagement': class_engagement,
                    'health': health,
+                   'last_marks': last_marks,
                    'predicted_marks': predicted_marks,
                    'total_marks': total_marks,
                    'percentage': percentage,
@@ -130,9 +149,7 @@ def student_prediction(request, **kwargs):
 
 
 def save_predictions(pk, past_marks, past_marks1, group, predictions):
-    try:
-        PredictionData.objects.get(pk=pk)
-    except PredictionData.DoesNotExist:
+    def save_pred_data():
         pred_data = PredictionData(
             pk=pk,
             past_marks=past_marks,
@@ -141,6 +158,96 @@ def save_predictions(pk, past_marks, past_marks1, group, predictions):
             predictions=predictions
         )
         pred_data.save()
+
+    try:
+        if PredictionData.objects.get(pk=pk):
+            PredictionData.objects.get(pk=pk).delete()
+            save_pred_data()
+        else:
+            save_pred_data()
+    except PredictionData.DoesNotExist:
+        save_pred_data()
     except PredictionData.MultipleObjectsReturned:
-        pass
+        PredictionData.objects.get(pk=pk).delete()
+        save_pred_data()
+
+
+def staff_update_past_marks(request):
+    past_marks = dict()
+    past_marks1 = dict()
+
+    data = dict()
+    for stud in StudentEfficacy.objects.all():
+        print("----------------- Stud Query ---------------------")
+        yoda_saberize_print(stud.student, YodaSaberColor.REBECCAPURPLE)
+        print("--------------- End Stud Query --------------------")
+
+        map_id_current = MapMySchoolUserStandardSection.objects.filter(myschool_user=stud.student, status=True) \
+                             .order_by('standard').reverse()[:1]
+        map_id_previous = MapMySchoolUserStandardSection.objects.filter(myschool_user=stud.student, status=True) \
+                              .order_by('standard').reverse()[1:2]
+
+        print("----------------- First Query ---------------------")
+        yoda_saberize_print(map_id_current, YodaSaberColor.REBECCAPURPLE)
+        yoda_saberize_print(map_id_previous, YodaSaberColor.BLUEVIOLET)
+        print("--------------- End First Query --------------------")
+
+        total_marks_percentage = 0
+        total_marks_percentage1 = 0
+
+        marks_per_subject = dict()
+        for sub in TblSubject.objects.filter(standard=map_id_current.first().standard):
+            marks_per_subject[sub.subject_name] = get_summative_rau_marks(sub, map_id_current, 'Summative')
+            total_marks_percentage += marks_per_subject[sub.subject_name]
+
+        marks_per_subject1 = dict()
+        if map_id_previous.exists():
+            for sub in TblSubject.objects.filter(standard=map_id_previous.first().standard):
+                marks_per_subject1[sub.subject_name] = get_summative_rau_marks(sub, map_id_previous, 'Summative')
+                total_marks_percentage1 += marks_per_subject1[sub.subject_name]
+        else:
+            total_marks_percentage1 = 0
+
+        total_marks_percentage = int((total_marks_percentage / (marks_per_subject.__len__())))
+
+        if total_marks_percentage1 != 0:
+            total_marks_percentage1 = int((total_marks_percentage1 / (marks_per_subject1.__len__())))
+
+        yoda_saberize_print(total_marks_percentage, YodaSaberColor.PEACHPUFF)
+        yoda_saberize_print(total_marks_percentage1, YodaSaberColor.MEDIUMPURPLE)
+
+        StudentEfficacy.objects.filter(student_efficacy_id=stud.pk).update(past_marks=total_marks_percentage, past_marks1=total_marks_percentage1)
+
+        data[stud.student.pk] = {
+            'stud': stud.student,
+            'past_marks': total_marks_percentage,
+            'past_marks1': total_marks_percentage1,
+        }
+
+    context = {
+        'data': data,
+    }
+
+    yoda_saberize_print(data, YodaSaberColor.GREEN)
+
+    return render(request, 'StudentPerformancePrediction/staff_prediction_update_marks.html', context)
+
+
+def get_summative_rau_marks(subject, learner, performance_type):
+    total_marks_obtained = MapStudentPaperPatternEntry.objects.filter(
+        map_myschool_user_standard_section=learner,
+        paper_pattern_entry__paper_entry__subject=subject,
+        paper_pattern_entry__paper_entry__paper_type__assessment_type=get_performance_type(performance_type),
+        paper_pattern_entry__paper_entry__paper_type__paper_type='Final Exam'
+    ).values('paper_pattern_entry__paper_entry__subject') \
+        .annotate(total_marks_obtained=Sum('marks_obtained'),
+                  outoff_total_marks=Sum('paper_pattern_entry__total_marks'))
+
+    yoda_saberize_print(total_marks_obtained)
+
+    marks_obtained = (int(((dict(total_marks_obtained[0])['total_marks_obtained']) /
+                           (dict(total_marks_obtained[0])['outoff_total_marks'])) * 100))
+
+    return marks_obtained
+
 # endregion

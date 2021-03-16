@@ -1,0 +1,64 @@
+{% extends "masterHTML/master.html" %}
+
+{% load aagam_form_widgets_tweaks %}
+
+{% block content %}
+            <!-- ============================================================== -->
+            <!-- Container fluid  -->
+            <!-- ============================================================== -->
+            <div class="container-fluid">
+
+                <!-- *************************************************************** -->
+                <!-- Start Sales Charts Section -->
+                <!-- *************************************************************** -->
+                <div class="row h-100">
+                    <div class="col-12">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table id="zero_config" class="table table-striped table-bordered no-wrap">
+                                        <thead>
+                                            <tr>
+                                                <th>MySchool User ID</th>
+                                                <th>First Name</th>
+                                                <th>Last Name</th>
+                                                <th>Past Marks - Current Year</th>
+                                                <th>Past Marks - Previous Year</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for learner in data %}
+                                                {% with data|get_dic_item:learner as student %}
+                                                <tr>
+                                                    <td>{{ student.stud.pk }}</td>
+                                                    <td>{{ student.stud.auth_user.first_name }}</td>
+                                                    <td>{{ student.stud.auth_user.last_name }}</td>
+                                                    <td>{{ student.past_marks }}</td>
+                                                    <td>{{ student.past_marks1 }}</td>
+                                                </tr>
+                                                {% endwith %}
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>MySchool User ID</th>
+                                                <th>First Name</th>
+                                                <th>Last Name</th>
+                                                <th>Past Marks - Current Year</th>
+                                                <th>Past Marks - Previous Year</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- *************************************************************** -->
+                <!-- End Sales Charts Section -->
+                <!-- *************************************************************** -->
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Container fluid  -->
+            <!-- ============================================================== -->
+{% endblock content %}

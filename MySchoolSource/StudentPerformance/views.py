@@ -260,6 +260,8 @@ def get_teacher_summative_rau_count_graph(request, subject, learner, performance
                  (dict(u[0])['outoff_total_marks'])) * 100))
            ]
 
+    yoda_saberize_print(rau, YodaSaberColor.AQUA, YodaSaberColor.MISTYROSE)
+
     return rau
 
 
