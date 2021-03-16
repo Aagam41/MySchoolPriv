@@ -1,0 +1,46 @@
+{% extends "masterHTML/master.html" %}
+
+{% load aagam_form_widgets_tweaks %}
+
+{% block body %}
+    <div class="container-fluid ">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="zero_config" class="table table-striped table-bordered no-wrap">
+                        <thead>
+                            <tr>
+                                    <th>ID</th>
+                                    <th>ID</th>
+                                    <th>ID</th>
+                                    <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for model in object %}
+                                <tr>
+                                        <td>{{ model|get_attr:"id" }}</td>
+                                        <td>{{ model|get_attr:"username" }}</td>
+                                        <td>{{ model|get_attr:"first_name" }}</td>
+                                        <td>
+                                            <a href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'user' model|get_attr:"id" %}" class="btn btn-warning btn-sm">Edit</a>
+                                            <a href="{% url 'MySchoolHome:modelobject_delete_view' 'auth' 'user' model|get_attr:"id"  %}" class="btn btn-danger btn-sm">Delete</a>
+                                        </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+
+                                    <th>ID</th>
+                                    <th>ID</th>
+                                    <th>ID</th>
+                                <th>Actions</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
