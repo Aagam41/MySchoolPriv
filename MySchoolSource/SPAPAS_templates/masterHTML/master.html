@@ -198,12 +198,11 @@
 
                             <a class="nav__link {% block prediction %} {% endblock %} "
                                 {% if request.user|has_group:"Learner" %}
-                               href="{% url 'StudentPerformancePrediction:student_prediction' %}"
-
-                                    {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                        href="{% url 'StudentPerformance:student_performance' 'Prediction'  %}
-                                    {% endif %}
-                                <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
+                                    href="{% url 'StudentPerformancePrediction:student_prediction_bhavesh' %}"
+                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                                    href="{% url 'StudentPerformance:student_performance' 'Prediction'  %}"
+                                {% endif %}
+                                ><ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Prediction Details</span>
                             </a>
                             <div class="nav__link collapse">

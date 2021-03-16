@@ -9,12 +9,13 @@ app_name = "StudentPerformancePrediction"
 
 # region Aagam Sheth
 urlpatterns = [
-   # path('student/prediction/<int:id>/', views.aagam_student_prediction, name="student_prediction"),
+    path('student/prediction/<int:id>/', views.aagam_student_prediction, name="student_prediction"),
     path('staff/prediction/update-marks', views.staff_update_past_marks, name="staff_prediction_update_marks")
 ]
 # endregion
-#Bhavesh
+
+# Bhavesh
 urlpatterns += [
-    path('student/prediction', views.student_prediction, name="student_prediction"),
+    path('student-prediction/', views.student_prediction, name="student_prediction_bhavesh"),
 
 ]

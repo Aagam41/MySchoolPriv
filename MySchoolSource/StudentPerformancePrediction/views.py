@@ -280,7 +280,7 @@ def student_prediction(request):
 
 
 def get_predicted_marks(id):
-    predcited_marks = LinearRegression.fetch_prediction_data(spp.MySchoolUser.objects.get(auth_user=id))
+    predcited_marks = LinearRegression.fetch_prediction_data(MySchoolUser.objects.get(auth_user=id))
     print(predcited_marks)
     return predcited_marks
 
@@ -295,7 +295,7 @@ def student_data_prediction(request):
         free_time = request.POST["Free_Time"]
         extra_curricular_activities = request.POST["Extra_Curricular_activites"]
         health = request.POST["Health"]
-        data = spp.StudentEfficacy(father_education=father_education,
+        data = StudentEfficacy(father_education=father_education,
                                    internet_facility=internet_facility,
                                    study_time=study_time,
                                    paid_tuition=paid_tuition,
