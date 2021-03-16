@@ -26,7 +26,7 @@ def get_dataset_for_linear():
                                          'paid_tuition', 'past_failures', 'free_time',
                                          'extra_curricular_activities',
                                          'absences', 'past_marks', 'past_marks1', 'class_engagement', 'health')
-    labels = efficacy_data.values_list('predictons')
+    labels = efficacy_data.values_list('predictions')
 
     np_features = np.array(features)
     np_labels = np.array(labels)

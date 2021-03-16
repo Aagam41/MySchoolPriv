@@ -128,12 +128,12 @@ def performance_panel(request, **kwargs):
                    'rau': rau,
                    'navbar': navbar,
                    'user_group': user, }
-    if kwargs.get('performance_type') == "Formative":
-        return render(request, 'StudentPerformance/formative.html', context)
-    elif kwargs.get('performance_type') == "Summative":
-        return render(request, 'StudentPerformance/summative.html', context)
-    elif kwargs.get('performance_type') == "Prediction":
-        return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
+        if kwargs.get('performance_type') == "Formative":
+            return render(request, 'StudentPerformance/formative.html', context)
+        elif kwargs.get('performance_type') == "Summative":
+            return render(request, 'StudentPerformance/summative.html', context)
+        elif kwargs.get('performance_type') == "Prediction":
+            return render(request, 'StudentPerformance/principal_panel_teacher_student_list.html', context)
 
 
 def student_performance(request, **kwargs):
@@ -334,6 +334,8 @@ def get_teacher_summative_rau_count_graph(request, subject, learner, performance
            (int(((dict(u[0])['total_marks_obtained']) /
                  (dict(u[0])['outoff_total_marks'])) * 100))
            ]
+
+    yoda_saberize_print(rau, YodaSaberColor.AQUA, YodaSaberColor.MISTYROSE)
 
     return rau
 

@@ -36,12 +36,12 @@
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title">Last Standard Score</h4>
-                                <h2>400 / 500</h2>
+                                <h2>{{ prediction.last_marks }} / 100</h2>
                                 <div>
                                   <div class="progress">
                                     <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated"
-                                    role="progressbar" aria-valuenow="75" aria-valuemin="0"
-                                    aria-valuemax="100" style="width: 75%"></div>
+                                    role="progressbar" aria-valuenow="{{ prediction.last_marks }}" aria-valuemin="0"
+                                    aria-valuemax="100" style="width: {{ prediction.last_marks }}%"></div>
                                   </div>
                                 </div>
                             </div>
