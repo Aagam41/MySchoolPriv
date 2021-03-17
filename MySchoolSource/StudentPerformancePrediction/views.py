@@ -271,7 +271,7 @@ def get_prediction_data(request):
 
 def student_prediction(request):
     b = float(get_predicted_marks(request.user)/100)
-    learner = StudentEfficacy.objects.get(student=request.user.id)
+    learner = StudentEfficacy.objects.get(MySchoolUser.objects.get(auth_user=request.user.id))
     context = {
         'b': b,
         'navbar': student_navbar(request),

@@ -1,4 +1,6 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.messages.views import SuccessMessageMixin
 from django.http import Http404, HttpResponse
 from django.apps import apps
 from django.template.exceptions import TemplateDoesNotExist
@@ -99,13 +101,14 @@ class ModelObjectListView(PermissionRequiredMixin, LoginRequiredMixin, ListView)
         return permission_required_label
 
 
-class ModelObjectCreateView(PermissionRequiredMixin, LoginRequiredMixin, CreateView):
+class ModelObjectCreateView(SuccessMessageMixin, PermissionRequiredMixin, LoginRequiredMixin, CreateView):
     context_object_name = 'object'
     app_label = ""
     model_label = ""
     fields_label = ""
     template_label = ""
     success_label = ""
+    success_message = f"%(object)s successfully updated!!!"
 
     def dispatch(self, request, *args, **kwargs):
         self.app_label = kwargs.get('app_label', None)
@@ -162,6 +165,12 @@ class ModelObjectCreateView(PermissionRequiredMixin, LoginRequiredMixin, CreateV
             self.fields = field_label
         return 0
 
+    def get_success_message(self, cleaned_data):
+        return self.success_message % dict(
+            cleaned_data,
+            object=self.get_object(),
+        )
+
     def get_permissions_required_label(self, permission=None, permission_type=None):
         if permission is not None:
             permission_required_label = permission
@@ -184,13 +193,14 @@ class ModelObjectCreateView(PermissionRequiredMixin, LoginRequiredMixin, CreateV
         return permission_required_label
 
 
-class ModelObjectUpdateView(PermissionRequiredMixin, LoginRequiredMixin, UpdateView):
+class ModelObjectUpdateView(SuccessMessageMixin, PermissionRequiredMixin, LoginRequiredMixin, UpdateView):
     context_object_name = 'object'
     app_label = ""
     model_label = ""
     fields_label = ""
     template_label = ""
     success_label = ""
+    success_message = f"%(object)s successfully updated!!!"
 
     def dispatch(self, request, *args, **kwargs):
         self.app_label = kwargs.get('app_label', None)
@@ -260,6 +270,12 @@ class ModelObjectUpdateView(PermissionRequiredMixin, LoginRequiredMixin, UpdateV
             success_url = reverse('MySchoolHome:modelobject_list_view', kwargs={'app_label':self.app_label, 'model_label':self.model_label})
         return success_url
 
+    def get_success_message(self, cleaned_data):
+        return self.success_message % dict(
+            cleaned_data,
+            object=self.get_object(),
+        )
+
     def get_permissions_required_label(self, permission=None, permission_type=None):
         if permission is not None:
             permission_required_label = permission
@@ -298,7 +314,7 @@ class ModelObjectDeleteView(PermissionRequiredMixin, LoginRequiredMixin, DeleteV
         self.template_name = self.get_template_name_label()
 
         self.success_label = kwargs.get('success_label', None)
-        self.success_url = reverse_lazy(self.get_success_url_label())
+        self.success_url = self.get_success_url_label()
 
         self.permission_required = self.get_permissions_required_label()
         try:
@@ -326,9 +342,9 @@ class ModelObjectDeleteView(PermissionRequiredMixin, LoginRequiredMixin, DeleteV
         if self.success_label == "0":
             success_url = f'{self.app_label}/{self.model_label}_success_url.html'
         elif self.success_label:
-            success_url = self.success_label
+            success_url = reverse('MySchoolHome:modelobject_list_view', kwargs={'app_label':self.app_label, 'model_label':self.model_label,  'template_label':self.success_label})
         else:
-            success_url = 'modelobject_success_url.html'
+            success_url = reverse('MySchoolHome:modelobject_list_view', kwargs={'app_label':self.app_label, 'model_label':self.model_label})
         return success_url
 
     def get_permissions_required_label(self, permission=None, permission_type=None):
@@ -351,3 +367,8 @@ class ModelObjectDeleteView(PermissionRequiredMixin, LoginRequiredMixin, DeleteV
             else:
                 return HttpResponse(status=403)
         return permission_required_label
+
+    def delete(self, request, *args, **kwargs):
+        obj = self.get_object()
+        messages.success(self.request, f"{obj} successfully deleted!!!")
+        return super(ModelObjectDeleteView, self).delete(request, *args, **kwargs)

@@ -4,6 +4,7 @@
 
 {% block body %}
     <div class="container-fluid ">
+
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
@@ -23,8 +24,8 @@
                                         <td>{{ model|get_attr:"username" }}</td>
                                         <td>{{ model|get_attr:"first_name" }}</td>
                                         <td>
-                                            <a href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'user' model|get_attr:"id" %}" class="btn btn-warning btn-sm">Edit</a>
-                                            <a href="{% url 'MySchoolHome:modelobject_delete_view' 'auth' 'user' model|get_attr:"id"  %}" class="btn btn-danger btn-sm">Delete</a>
+                                            <a href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'user' model|get_attr:'id' %}" class="btn btn-warning btn-sm">Edit</a>
+                                            <a href="{% url 'MySchoolHome:modelobject_delete_view' 'auth' 'user' model|get_attr:'id' "modelobject_confirm_delete" 'custom_HTML-list'  %}" class="btn btn-danger btn-sm">Delete</a>
                                         </td>
                                 </tr>
                             {% endfor %}
