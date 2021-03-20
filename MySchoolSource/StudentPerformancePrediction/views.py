@@ -5,7 +5,7 @@ from MySchoolHome import views as mshv
 from . import models
 from MySchoolHome.views import student_navbar
 from MySchoolHome import models as msh
-
+from StudentPerformancePrediction import models as spp
 from StudentPerformance.views import get_performance_type
 from aagam_packages.terminal_yoda.terminal_yoda import yoda_saberize_print, YodaSaberColor
 from .models import StudentEfficacy
@@ -269,10 +269,19 @@ def get_prediction_data(request):
     return render(request, 'teac_prediction.html', {'pm': prediction, 'd': d})
 
 
-def student_prediction(request):
-    b = float(get_predicted_marks(request.user)/100)
+def get_bhavesh_student_prediction(request):
+    predicted_marks = get_predicted_marks(request.user)
+    b = float(predicted_marks/100)
+    group = ""
+    if predicted_marks >= 80:
+        group = "Top"
+    elif predicted_marks >= 50 and predicted_marks < 80:
+        group ="Average"
+    elif predicted_marks < 50:
+        group ="Low"
     learner = StudentEfficacy.objects.get(student=MySchoolUser.objects.get(auth_user=request.user.id))
     context = {
+        'group': group,
         'b': b,
         'navbar': student_navbar(request),
         'user_group': "learner",
