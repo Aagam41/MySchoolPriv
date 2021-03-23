@@ -13,7 +13,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
 
 #from MySchool.settings import IS_DEVELOPMENT
-from MySchool.settings import IS_DEVELOPMENT
+#from MySchool.settings import IS_DEVELOPMENT
 from MySchoolHome import forms
 from django.core import serializers
 from django.db.models import Sum, Max, Min, Q, Avg

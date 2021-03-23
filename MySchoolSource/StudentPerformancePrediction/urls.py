@@ -16,6 +16,6 @@ urlpatterns = [
 
 # Bhavesh
 urlpatterns += [
-    path('student-prediction/', views.student_prediction, name="student_prediction_bhavesh"),
+    path('student-prediction/', views.get_bhavesh_student_prediction, name="student_prediction_bhavesh"),
 
 ]
