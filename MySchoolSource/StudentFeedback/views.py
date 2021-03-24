@@ -42,7 +42,8 @@ def add_feedback(request):
     return render(request, 'StudentFeedback/add_feedback.html')
 
 
-
+#All the functions have issue and context is also not passed
+#Also add the html code at MySchoolSource\SPAPAS_templates\StudentFeedback\feedback.html and add feedback form at MySchoolSource\SPAPAS_templates\StudentFeedback\add_feedback.html
 def form_list(request):
     if request.method == "POST":
         data = FeedbackFormQuestion.yash_objects.retrive_feedback_forms()
