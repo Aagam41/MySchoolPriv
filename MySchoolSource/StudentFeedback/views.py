@@ -44,21 +44,22 @@ def add_feedback(request):
 
 #All the functions have issue and context is also not passed
 #Also add the html code at MySchoolSource\SPAPAS_templates\StudentFeedback\feedback.html and add feedback form at MySchoolSource\SPAPAS_templates\StudentFeedback\add_feedback.html
+
 def form_list(request):
     if request.method == "POST":
         data = FeedbackFormQuestion.yash_objects.retrive_feedback_forms()
         rate = request.POST['rate']
         com = request.POST['com']
-        try:
-            user_id = '1'
-            r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
-        except:
-            print('Some Error occured')
+        # try:
+        user_id = '1'
+        r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
+        # except:
+        # print('Some Error occured')
         context = {
-            'username':data.feedback_form.subject_teacher.myschool_user.auth_user.username,
-            'subject':data.feedback_form.subject_teacher.subject.subject_name,
-            'status':data.feedback_form.feedback_form_status,
-            'question':data.feedback_question.question_text,
+            'username': data.feedback_form.subject_teacher.myschool_user.auth_user.username,
+            'subject': data.feedback_form.subject_teacher.subject.subject_name,
+            'status': data.feedback_form.feedback_form_status,
+            'question': data.feedback_question.question_text,
         }
         return render(request, 'feedback.html', context, data, r_c)
     else:
