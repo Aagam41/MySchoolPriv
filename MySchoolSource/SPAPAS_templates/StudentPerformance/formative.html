@@ -16,7 +16,8 @@
                         var bar=new Chart(ctx, {
                             type: "line",
                             data: {
-                                labels: ["subject1","subject2","subject3","subject4","subject5","subject6","subject7","subject8","subject9","subject10"],
+                                labels: {{ yash_graph.sub_graph.i_sub|safe }},
+                                {{% for type1 in sub_graph.i: %}}
                                 datasets: [
                                 {
                                     label :"Unit Test Marks",
