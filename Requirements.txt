@@ -81,7 +81,7 @@ python-dateutil==2.8.1
 pytz==2020.4
 pywin32==300
 pywinpty==0.5.7
-PyYAML==5.3.1
+PyYAML==5.4
 pyzmq==22.0.3
 regex==2020.11.13
 requests==2.24.0
