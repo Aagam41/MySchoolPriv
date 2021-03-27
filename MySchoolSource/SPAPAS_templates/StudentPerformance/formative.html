@@ -8,17 +8,12 @@
 
     <center>
         {% if user_group == "learner" %}
-            <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+            <div class="card bg-light mb-3 shadow " style="max-width: 1240px; border-radius: 25px;">
                 <div class="card-body">
                     <h6>Overall Performance Based On Formative Assessment</h6>
                     <canvas id="bar" aria-label="chart" role="img" width="500" height="150"></canvas>
                     <script>
-                         const colors = ["#666174d5", "#66ff74d5", "#66a604da", "#66f21300", "#661f045a", "#66aceca1", "#66629460",
-                "#66243119", "#66985f99", "#66595959", "#6640798c", "#660b2027", "#6670a9a1", "#66eae151", "#662d2a32",
-                "#66fcaa67", "#66b0413e", "#66548687", "#66473335", "#66f40076", "#661b98e0", "#66006494", "#6613293d",
-                "#66247ba0", "#66d81e5b", "#6659c9a5", "#6623395b", "#667c6c77", "#6693b5c6", "#66bd4f6c", "#66f0a202",
-                "#660e1428", "#667b9e89", "#66f18805", "#66d1b1c8", "#66b1b7d1", "#669b9fb5", "#668c7284", "#667a6174",
-                "#66ef3054", "#661b2f33", "#6628502e", "#6647682c", "#668c7051", "#662de1c2", "#66470024"]
+                         const colors = ["#0099FF33", "#9933FF33", "#FF99FF33"]
                         var ctx = document.getElementById("bar").getContext("2d");
                     var bar = new Chart(ctx, {
                         type: "line",
@@ -29,8 +24,8 @@
                                     {
                                         label: "{{ marks_type|safe }}",
                                         data: {{ yash_graph.marks_list|get_dic_item:marks_type|safe}},
-                                        backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                        borderColor: colors[Math.floor(Math.random() * (colors.length))],
+                                        backgroundColor: colors[{{ forloop.counter0 }}],
+                                        borderColor: colors[{{ forloop.counter0 }}],
                                         borderWidth: 1
                                     },
                                 {% endfor %}
@@ -55,7 +50,7 @@
                 </div>
             </div>
 
-            <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+            <div class="card bg-light mb-3 shadow " style="max-width: 1240px; border-radius: 25px;">
                 <div class="card-body">
                     <h6>Chapter Vise Subject Performance</h6>
                     <canvas id="barchart" arial-label="chart" role="img" width="500" height="150"></canvas>
