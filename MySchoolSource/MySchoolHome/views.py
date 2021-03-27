@@ -348,7 +348,10 @@ def get_student_dashboard_graph(request):
         paper_pattern_entry__paper_entry__paper_type__paper_type='Mid').aggregate(Avg('marks_obtained'))
     fin = stud.filter(
         paper_pattern_entry__paper_entry__paper_type__paper_type='Final').aggregate(Avg('marks_obtained'))
-
+    #total marks of r a u pending add it in context and html
+    #html is at MySchoolSource\SPAPAS_templates\dashboard\student_dashboard.html
+    #subject_paper_marks is not working same file line number 57
+    #for loops are not availabel for both the bar graphs of dashboard
     context = {
         'skill_graph': {
             'r_s': r_s,
