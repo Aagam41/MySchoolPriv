@@ -54,7 +54,7 @@
 			datasets: [
 			{
 			label :"Class Overall Performance",
-			data: [{{graph_data.subject_paper_marks.unit.marks_obtained__avg}},{{graph_data.subject_paper_marks.assignments.marks_obtained__avg}},{{graph_data.subject_paper_marks.practicals.marks_obtained__avg}},{{graph_data.subject_paper_marks.mid.marks_obtained__avg}},{{graph_data.subject_paper_marks.final.marks_obtained__avg}}],
+			data: [{{ yash_dashboard.uni|safe }},{{ yash_dashboard.ass|safe }},{{ yash_dashboard.pra|safe }},{{ yash_dashboard.mid|safe }},{{ yash_dashboard.fin|safe }}],
 			backgroundColor:["#0000FF"],
 			borderColor: ["black"],
 			},

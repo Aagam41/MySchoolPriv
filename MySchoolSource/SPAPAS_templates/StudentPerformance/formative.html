@@ -58,23 +58,35 @@
                         var bar=new Chart(ctx, {
                             type: "bar",
                             data: {
-                                labels: ["chapter1","chapter2","chapter3","chapter4","chapter5","chapter6","chapter7","chapter8","chapter9","chapter10"],
+                                labels: {{ yash_graph.chapter_list|safe }},
                                 datasets: [
+                                {% for graph_r in yash_graph.r_marks %}
                                 {
                                     label :"Reading Performance",
-                                    data:[45,80,67,78,65,45,45,87,67,23],
-                                    backgroundColor:["#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF"],
+                                    data:{{ yash_graph.r_marks|get_dic_item:graph_r|safe }},
+                                    backgroundColor: ["#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF"],
+                                    borderColor: colors[{{ forloop.counter0 }}],
+                                    borderWidth: 1
                                 },
+                                {% endfor %}
+                                {% for graph_a in yash_graph.a_marks %}
                                 {
-                                    label :"Application Performance",
-                                    data:[50,97,80,84,70,67,45,87,90,70],
-                                    backgroundColor:["#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF"],
+                                    label :"Reading Performance",
+                                    data:{{ yash_graph.a_marks|get_dic_item:graph_a|safe }},
+                                    backgroundColor: ["#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF"],
+                                    borderColor: colors[{{ forloop.counter0 }}],
+                                    borderWidth: 1
                                 },
+                                {% endfor %}
+                                {% for graph_u in yash_graph.u_marks %}
                                 {
-                                    label :"Understanding Performance",
-                                    data:[40,56,45,23,46,34,44,48,40,23],
-                                    backgroundColor:["#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF"],
+                                    label :"Reading Performance",
+                                    data:{{ yash_graph.u_marks|get_dic_item:graph_u|safe }},
+                                    backgroundColor: ["#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF"],
+                                    borderColor: colors[{{ forloop.counter0 }}],
+                                    borderWidth: 1
                                 },
+                                {% endfor %}
                                 ],
                             },
                             options: {
