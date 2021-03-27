@@ -11,52 +11,46 @@
             <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
                 <div class="card-body">
                     <h6>Overall Performance Based On Formative Assessment</h6>
-                    <canvas id="bar" arial-label="chart" role="img" width="500" height="150"></canvas>
-                    <script>var ctx = document.getElementById("bar").getContext("2d")
-                        var bar=new Chart(ctx, {
-                            type: "line",
-                            data: {
-                                labels: {{ yash_graph.sub_graph.i_sub|safe }},
-                                {{% for type1 in sub_graph.i: %}}
-                                datasets: [
-                                {
-                                    label :"Unit Test Marks",
-                                    data:[45,80,67,78,65,45,50,87,67,23],
-                                    backgroundColor:['rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)'],
-                                    borderColor:['rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)'],
-                                    borderWidth: 1
-                                },
-                                {
-                                    label :"Assignment Marks",
-                                    data:[50,97,80,84,70,67,45,87,90,70],
-                                    backgroundColor:['rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)'],
-                                    borderColor:['rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)'],
-                                    borderWidth: 1
-                                },
-                                {
-                                    label :"Practicals Marks",
-                                    data:[40,56,45,23,46,34,67,48,40,23],
-                                    backgroundColor:['rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)'],
-                                    borderColor:['rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)'],
-                                    borderWidth: 1
-                                },
-                                ],
-                            },
-                            options: {
-                                scales: {
-                                    xAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }],
-                                    yAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }]
-                                }
+                    <canvas id="bar" aria-label="chart" role="img" width="500" height="150"></canvas>
+                    <script>
+                         const colors = ["#666174d5", "#66ff74d5", "#66a604da", "#66f21300", "#661f045a", "#66aceca1", "#66629460",
+                "#66243119", "#66985f99", "#66595959", "#6640798c", "#660b2027", "#6670a9a1", "#66eae151", "#662d2a32",
+                "#66fcaa67", "#66b0413e", "#66548687", "#66473335", "#66f40076", "#661b98e0", "#66006494", "#6613293d",
+                "#66247ba0", "#66d81e5b", "#6659c9a5", "#6623395b", "#667c6c77", "#6693b5c6", "#66bd4f6c", "#66f0a202",
+                "#660e1428", "#667b9e89", "#66f18805", "#66d1b1c8", "#66b1b7d1", "#669b9fb5", "#668c7284", "#667a6174",
+                "#66ef3054", "#661b2f33", "#6628502e", "#6647682c", "#668c7051", "#662de1c2", "#66470024"]
+                        var ctx = document.getElementById("bar").getContext("2d");
+                    var bar = new Chart(ctx, {
+                        type: "line",
+                        data: {
+                            labels: {{ yash_graph.subject_list|safe }},
+                            datasets: [
+                                {% for marks_type in yash_graph.marks_list %}
+                                    {
+                                        label: "{{ marks_type|safe }}",
+                                        data: {{ yash_graph.marks_list|get_dic_item:marks_type|safe}},
+                                        backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
+                                        borderColor: colors[Math.floor(Math.random() * (colors.length))],
+                                        borderWidth: 1
+                                    },
+                                {% endfor %}
+                            ],
+                        },
+                        options: {
+                            scales: {
+                                xAxes: [{
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }],
+                                yAxes: [{
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }]
                             }
-                        });
+                        }
+                    });
                     </script>
                 </div>
             </div>
