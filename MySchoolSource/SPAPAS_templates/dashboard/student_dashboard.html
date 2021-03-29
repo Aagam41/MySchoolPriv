@@ -52,9 +52,10 @@
 			data: {
 			labels: ["Unit tests","Assignments","Practicals","Mid Sem","Final Exam"],
 			datasets: [
+
 			{
 			label :"Class Overall Performance",
-			data: [{{ yash_dashboard.uni|safe }},{{ yash_dashboard.ass|safe }},{{ yash_dashboard.pra|safe }},{{ yash_dashboard.mid|safe }},{{ yash_dashboard.fin|safe }}],
+			data: [{{ yash_dashboard.uni_marks|safe }},{{ yash_dashboard.ass_marks|safe }},{{ yash_dashboard.pra_marks|safe }},{{ yash_dashboard.mid_marks|safe }},{{ yash_dashboard.fin_marks|safe }}],
 			backgroundColor:["#0000FF"],
 			borderColor: ["black"],
 			},
@@ -77,7 +78,7 @@
 			labels: ["Reading Skill","Total"],
 			datasets: [
 			{
-			data: [{{graph_data.skill_graph.r_s.marks_obtained__avg}},80],
+			data: [{{ yash_dashboard.r_s.marks_obtained__avg}},{{ yash_dashboard.r_t.paper_pattern_entry__total_marks__avg}}],
 			backgroundColor:["#0099FF"],
 			borderColor: ["black","black"],
 			},
