@@ -16,7 +16,7 @@
                     <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
                         <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
                             <div class="card-body" >
-                                <h2>Subject Name</h2>
+                                <h2>{{ feed.subject }}</h2>
                                 <br>
                                 <h2>Teacher Name</h2>
                             </div>
@@ -31,7 +31,7 @@
         <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
         <div class="card-body">
             <b><h4>Educator Performance </h4>
-                <h6>Based On Feedback Gathered And Performances Of Students</h6></b><br>
+                <h6>Based On Feedback Gathered And PerformSances Of tudents</h6></b><br>
             <canvas id="myChart" arial-label="chart" role="img" width="400" height="150"></canvas>
         <script>var ctx = document.getElementById("myChart").getContext("2d")
             var myChart=new Chart(ctx, {

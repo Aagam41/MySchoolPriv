@@ -8,17 +8,23 @@ from django.http import JsonResponse
 from django.db.models import Avg
 from django.shortcuts import render
 from MySchoolHome import views as mshv
+from django.db.models import Sum, Max, Min, Q, Avg
 
 
 
 # Create your views here.
+from aagam_packages.terminal_yoda.terminal_yoda import YodaSaberColor, yoda_saberize_print
+
+
 def feedback_panel(request):
     if request.user.groups.filter(name='Learner').exists():
         navbar = mshv.student_navbar(request)
         user = "learner"
+        feedback_student = form_list(request)
         context = {
             'navbar': navbar,
             'user_group': user,
+            'feed': feedback_student,
         }
         return render(request, 'StudentFeedback/feedback.html', context)
     elif request.user.groups.filter(name='Educator').exists():
@@ -42,8 +48,6 @@ def add_feedback(request):
     return render(request, 'StudentFeedback/add_feedback.html')
 
 
-#All the functions have issue and context is also not passed
-#Also add the html code at MySchoolSource\SPAPAS_templates\StudentFeedback\feedback.html and add feedback form at MySchoolSource\SPAPAS_templates\StudentFeedback\add_feedback.html
 
 def form_list(request):
     if request.method == "POST":
@@ -51,8 +55,10 @@ def form_list(request):
         rate = request.POST['rate']
         com = request.POST['com']
         # try:
-        user_id = '1'
+        user_id = mshv.MySchoolUser.objects.get(auth_user=request.user)
         r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
+        sub = data.values('feedback_form__subject_teacher__subject__subject_name')
+        yoda_saberize_print(sub, YodaSaberColor.RED)
         # except:
         # print('Some Error occured')
         context = {
@@ -60,10 +66,12 @@ def form_list(request):
             'subject': data.feedback_form.subject_teacher.subject.subject_name,
             'status': data.feedback_form.feedback_form_status,
             'question': data.feedback_question.question_text,
+            'data': data,
+            'r_c': r_c,
         }
-        return render(request, 'feedback.html', context, data, r_c)
+        return context # render(request, 'SPAPAS_template/StudentFeedback/feedback.html', context, data, r_c)
     else:
-        return render(request, 'feedback.html')
+        pass
 '''
 {% for d in data %}
 {% if d.feedback_form.feedback_form_status %}
@@ -101,21 +109,83 @@ def teacher_feedback(request):
             com[t.subject.subject_name].append(x[0].feedback_comments)
     return render(request, '', {'t_data': t_data, 'rate': rate, 'com': com})
 
+
+def Student_Feedback(request):
+    student_navbar = mshv.student_navbar(request)
+    user_id = mshv.MySchoolUser.objects.get(auth_user=request.user)
+    standard = request.GET.get('standard', student_navbar['standard_section_current']['standard'])
+    subject_nav = request.GET.get('tblsubject', student_navbar['subject'].first())
+    if request.user.groups.filter(name='Learner').exists():
+        a = Feedback.objects.select_related('FeedbackFormQuestion').\
+            filter(map_myschool_user_standard_section__myschool_user=user_id,
+                   map_myschool_user_standard_section__standard__standard=standard,
+                   feedback_form__subject_teacher__subject__subject_name=subject_nav,
+                   feedback_form__feedback_form_status=True)
+        subject_name = a.values_list('feedback_form__subject_teacher__subject__subject_name', flat=True).distinct()
+        teacher_name = a.filter(feedback_form__subject_teacher__myschool_user__auth_user__is_staff=True).\
+            values_list('feedback_form__subject_teacher__myschool_user__auth_user__first_name',
+                        'feedback_form__subject_teacher__myschool_user__auth_user__last_name').distinct()
+        form_question = a.values_list('feedback_question__question_text', flat=True).distinct()
+        question_credit = a.values_list('feedback_question__feedback_question_credit', flat=True)
+        question_group = a.values_list('feedback_question__question_group__question_group', flat=True)
+        question_description = a.values_list('feedback_question__question_group__description', flat=True)
+        if request.method == "POST":
+            rate = request.POST['rate']
+            com = request.POST['com']
+            r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
+            r_c.save()
+        context = {
+            'subject': subject_name,
+            'teacher_name': teacher_name,
+            'form_question': form_question,
+            'question_group': question_group,
+            'question_credit': question_credit,
+            'question_description': question_description
+        }
+    return context
+
 def teacher_alternate(request):
     educator_navbar = mshv.educator_navbar(request)
     user_id = MySchoolUser.objects.get(request.user).values('myschool_user_id')
     standard = request.GET.get('standard', educator_navbar['standard'].first()['subject__standard'])
-    section = request.GET.get('section', educator_navbar['section'].first()['section'])
-    a = Feedback.objects.select_related('map_myschool_user_standard_section') \
+    # section = request.GET.get('section', educator_navbar['section'].first()['section'])
+    subject = request.GET.get('tblsubject', educator_navbar['subject'].first())
+    a = Feedback.objects.select_related('FeedbackFormQuestion') \
         .filter(map_myschool_user_standard_section__myschool_user=user_id,
                 map_myschool_user_standard_section__standard__standard=standard,
-                map_myschool_user_standard_section__section=section)
+                feedback_form__subject_teacher__subject__subject_name=subject)
     rating = []
     com = []
     for i in range(a):
         rating += int(i[0].feedback_rating)
         com.append(i[0].feedback_comments)
-    return render(request, '', {'rating': rating, 'com': com})
+
+    subjects = [i['feedback_form__subject_teacher__subject__subject_name'] for i in
+                a.values('feedback_form__subject_teacher__subject__subject_name').distinct()]
+
+    r_t = {}
+    sub_r = {}
+    com = []
+
+    for i in subjects:
+        r_t[i] = a.filter(feedback_form__subject_teacher__subject__subject_name=i) \
+            .values('feedback_question__question_group__question_group') \
+            .annotate(rating=Sum('feedback_rating'),
+                      total=Sum('feedback_question__feedback_question_credit'))
+        com[i].append('feedback_comments')
+        for j in r_t[i]:
+            marks_in_percentage = float((j['marks'] / j['total']) * 100)
+            if j['feedback_question__question_group__question_group'] in sub_r:
+                sub_r[j['feedback_question__question_group__question_group']].append(
+                    marks_in_percentage)
+            else:
+                sub_r[j['feedback_question__question_group__question_group']] = [
+                    marks_in_percentage]
+    context = {
+        'sub_r': sub_r,
+        'r_t': r_t,
+    }
+    return context
 
 def feedback_principal(request):
     f = Feedback.yash_objects.all()

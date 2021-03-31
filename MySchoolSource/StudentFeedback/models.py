@@ -10,7 +10,7 @@ from MySchoolHome.models import MySchoolUser
 class FeedbackManager(models.Manager):
     def retrive_feedback_forms(self, rate, com, user_id):
         forms = self.model.objects.all()
-        r_c = self.model(feedback_rating=rate, feedback_comments=com, myschool_user=user_id)
+        r_c = self.model(feedback_rating=rate, feedback_comments=com, map_myschool_user_standard_section__myschool_user=user_id)
         return forms, r_c
 
     def map_teacher_subject(self, sub):
@@ -77,6 +77,8 @@ class FeedbackQuestion(amdl.AagamBaseModel):
     feedback_question_id = models.AutoField(primary_key=True)
     question_text = models.TextField()
     feedback_question_credit = models.IntegerField()
+    # question_group = models.TextField()
+    # description = models.TextField()
     question_group = models.ForeignKey('FeedbackQuestionGroup', models.DO_NOTHING)
 
     yash_objects = FeedbackManager()
