@@ -16,7 +16,7 @@
                     <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
                         <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
                             <div class="card-body" >
-                                <h2>{{ feed.subject }}</h2>
+                                <h2>{{ feed.sub|get_dic_item:feedback_form__subject_teacher__subject__subject_name }}</h2>
                                 <br>
                                 <h2>Teacher Name</h2>
                             </div>
