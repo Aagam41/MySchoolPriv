@@ -23,6 +23,17 @@ class FeedbackManager(models.Manager):
             fb = Feedback.objects.filter(feedback_form_question=f)
             fbs.append(fb)
         return fbs
+
+
+    def teacher_feed(self, question_g):
+        a = FeedbackQuestionGroup.objects.get(question_group=question_g)
+        b = FeedbackFormQuestion.objects.get(question_group=a)
+        fbs = []
+        for f in b:
+            fb = Feedback.objects.filter(feedback_form_question=f)
+            fbs.append(fb)
+        return fbs
+
 # endregion
 
 
@@ -94,6 +105,8 @@ class FeedbackQuestionGroup(amdl.AagamBaseModel):
     feedback_question_group_id = models.AutoField(primary_key=True)
     question_group = models.TextField()
     description = models.TextField()
+
+    yash_objects = FeedbackManager()
 
     class Meta:
         db_table = 'feedback_question_group'

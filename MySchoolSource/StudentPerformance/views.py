@@ -599,7 +599,7 @@ def performance_formative(request):
         marks_list = dict()
         for chapter in chap:
             subject_list.append(chapter)
-            # yoda_saberize_print(subject_list, YodaSaberColor.ALICEBLUE)
+
             sub_graph[chapter] = a.filter(
                 paper_pattern_entry__chapter_topic__subject_chapter__chapter_name=chapter) \
                 .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
