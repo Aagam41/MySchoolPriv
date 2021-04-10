@@ -1,5 +1,5 @@
 {% extends 'masterHTML/master.html' %}
-
+{% load aagam_form_widgets_tweaks %}
 {% block feedback %} active {% endblock %}
 
 {% block body %}
@@ -12,18 +12,18 @@
             {% csrf_token %}
 
             <div class="row">
-                {% for i in feed.subjects %}
+                {% for i, j in feed.res.items %}
                 <!-- For loop will come here to show all the subject -->
 
 
                 <div class="col-sm-4">
                     <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-                        <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
+                        <button name="system" value={{ i }}  onclick="location.href=/add_feedback?{{ i }}:{{ j }}" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
                             <div class="card-body" >
 
                                 <h2>{{ i|safe }}</h2>
                                 <br>
-                                <h2>{{ feed.teacher_name }}</h2>
+                                <h2>{{ j|safe }}</h2>
                             </div>
                         </button>
                     </div>
@@ -46,13 +46,15 @@
             var myChart=new Chart(ctx, {
                 type: "doughnut",
                 data: {
-                labels: ["Communication Skill","Teaching Skill","Subject Understanding"],
+                labels: {{ feed_tech.types|safe }},
                 datasets: [
+                {% for rate in feed_tech.final_rating %}
                 {
-                data: [20,25,15],
-                backgroundColor:["#0099FF","#9933FF","#FF99FF"],
-                borderColor: ["black","black","black"],
+                data: {{ feed_tech.final_rating|get_dic_item:rate|safe}},
+                backgroundColor: colors[{{ forloop.counter0 }}],
+                borderColor: colors[{{ forloop.counter0 }}],
                 },
+                {% endfor %}
             ],
             },
         });
@@ -70,9 +72,11 @@
                 <th scope="col"><h4><b>Educator Feedback </b></h4><br></th>
                 </thead>
                 <tbody>
+                {% for i in feed_tech.comments %}
                 <tr>
-                    <td scope="row" colspan="2">Shah Nishil</td>
+                    <td scope="row" colspan="2"> {{ i }} </td>
                 </tr>
+                {% endfor %}
                 </tbody>
             </table>
                 </div>

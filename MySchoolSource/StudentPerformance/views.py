@@ -610,7 +610,7 @@ def performance_formative(request):
                                   sub_graph[chapter]]
 
             for i in sub_graph[chapter]:
-                marks_in_percentage = float((i['marks'] / i['total']) * 100)
+                marks_in_percentage = round(float((i['marks'] / i['total']) * 100))
                 if i['paper_pattern_entry__paper_entry__paper_type__paper_type'] in marks_list:
                     marks_list[i['paper_pattern_entry__paper_entry__paper_type__paper_type']].append(
                         marks_in_percentage)
