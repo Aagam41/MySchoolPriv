@@ -149,7 +149,7 @@
                         </thead>
                         <tbody>
                         <tr>
-                            <td scope="row">{{ yash_mid.sub }}</td>
+                            <td scope="row">{% for i in yash_mid.sub %}{{ i }}{% endfor %}</td>
                             <td scope="row">{{ yash_mid.r_mark }}</td>
                             <td scope="row">{{ yash_mid.a_mark }}</td>
                             <td scope="row">{{ yash_mid.u_mark }}</td>
@@ -302,7 +302,7 @@
                         </thead>
                         <tbody>
                         <tr>
-                            <td scope="row">{{ yash_final.sub }}</td>
+                            <td scope="row">{% for i in yash_final.sub %}{{ i }}{% endfor %}</td>
                             <td scope="row">{{ yash_final.r_mark }}</td>
                             <td scope="row">{{ yash_final.a_mark }}</td>
                             <td scope="row">{{ yash_final.u_mark }}</td>

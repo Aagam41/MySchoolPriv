@@ -46,17 +46,17 @@
             var myChart=new Chart(ctx, {
                 type: "doughnut",
                 data: {
-                labels: {{ feed_tech.types|safe }},
-                datasets: [
-                {% for rate in feed_tech.final_rating %}
-                {
-                data: {{ feed_tech.final_rating|get_dic_item:rate|safe}},
-                backgroundColor: colors[{{ forloop.counter0 }}],
-                borderColor: colors[{{ forloop.counter0 }}],
+                    labels: {% for i in feed_tech.types %} {{i | safe}} {% endfor %},
+                        datasets: [
+                        {% for rate in feed_tech.final_rating %}
+                                {
+                                data: {{feed_tech.final_rating|get_dic_item:rate|safe}},
+                                backgroundColor: colors[{{ forloop.counter0 }}],
+                                borderColor: colors[{{ forloop.counter0 }}],
+                                },
+                        {% endfor %}
+                        ],
                 },
-                {% endfor %}
-            ],
-            },
         });
         </script>
         </div>
@@ -74,7 +74,7 @@
                 <tbody>
                 {% for i in feed_tech.comments %}
                 <tr>
-                    <td scope="row" colspan="2"> {{ i }} </td>
+                    <td scope="row" colspan="2"> {{i}} </td>
                 </tr>
                 {% endfor %}
                 </tbody>
