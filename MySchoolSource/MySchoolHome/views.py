@@ -74,7 +74,8 @@ def home(request):
     elif Group.objects.get(name='Principal') in request.user.groups.all():
         return redirect("MySchoolHome:principal_dashboard")
     elif Group.objects.get(name='Staff') in request.user.groups.all():
-        return redirect("admin/")
+        #return redirect("admin/")
+        return redirect("MySchoolHome:staff_dashboard")
     else:
         return HttpResponse(status=403)
 
@@ -187,6 +188,9 @@ def principal_dashboard(request):
                'rau': rau}
     return render(request, 'dashboard/principal_dashboard.html', context)
 
+@login_required()
+def staff_dashboard(request):
+    return render(request, 'dashboard/staff_dashboard.html')
 
 # endregion
 
@@ -544,4 +548,8 @@ def get_princ_dashboard(request):
                'Assignment': assignments,
                }
     return context
+# endregion
+# region Brijesh Sukhadiya,Nishil Shah
+def add_assignment(request):
+    return render(request, 'MySchoolHome/add_assignment.html')
 # endregion

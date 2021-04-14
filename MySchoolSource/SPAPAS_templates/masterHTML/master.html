@@ -114,7 +114,7 @@
           </div>
       </form>
       {% else %}
-            <h1>MySchool Administration</h1>
+            <!-- Staff Navbar -->
       {% endif %}
 
     <form class="form-inline my-2 my-lg-0">
@@ -218,7 +218,7 @@
                                     <a href="#" class="collapse__sublink">Members</a>
                                 </ul>
                             </div>
-                            <a href="#" class="nav__link">
+                            <a href="{% url 'MySchoolHome:add_assignment' %}" class="nav__link">
                                 <ion-icon name="settings-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name">Add Assignment</span>
                             </a>
@@ -227,15 +227,20 @@
                     {% else %}
 
                         <div class="nav__list">
-                        <a href="/user_detail" class="nav__link {% block user %} {% endblock %}">
+                        <a href="{% url 'MySchoolHome:home' %}" class="nav__link {% block staff %} {% endblock %}">
+                            <ion-icon name="home-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Dashboard</span>
+                        </a>
+
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'MySchoolHome' 'myschooluser' %}" class="nav__link {% block user %} {% endblock %}">
                             <ion-icon name="home-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">User Details</span>
                         </a>
-                        <a href="/add_assignment" class="nav__link {% block assignment %} {% endblock %}">
+                        <a href="{% url 'MySchoolHome:add_assignment' %}" class="nav__link {% block assignment %} {% endblock %}">
                             <ion-icon name="home-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Add Assignment</span>
                         </a>
-                        <a href="/add_attendence" class="nav__link {% block attendence %} {% endblock %}">
+                        <a href="/hefrhe" class="nav__link {% block attendence %} {% endblock %}">
                             <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Add Attendence</span>
                         </a>

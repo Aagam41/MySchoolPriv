@@ -63,5 +63,11 @@ urlpatterns += [
     path('student/', views.student_dashboard, name='student_dashboard'),
     path('educator/', views.educator_dashboard, name='educator_dashboard'),
     path('principal/', views.principal_dashboard, name='principal_dashboard'),
+    path('staff/', views.staff_dashboard, name='staff_dashboard'),
+]
+# endregion
+# region Brijesh Sukhadiya,Nishil Shah
+urlpatterns += [
+    path('add_assignment/', views.add_assignment, name='add_assignment'),
 ]
 # endregion
