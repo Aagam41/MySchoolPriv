@@ -16,6 +16,8 @@
                           <h4 class="text-center alert alert-info">
                           {% for i in subject %}    Feedback of {{ i|safe }}    {% endfor %}
                           </h4>
+                        {% for key, value_list in all.items %}
+                        {% for value in value_list %}
                             <form  method="POST">
                                 <table class="table table-hover">
                                     <thead>
@@ -24,8 +26,7 @@
                                         <th scope="col">Comments</th>
                                     </thead>
                                     <tbody>
-                                    {% for key, value_list in all.items %}
-                                    {% for value in value_list %}
+
                                         <tr>
                                             <td scope="row"> {{ value }}  </td>
                                             <td scope="row">
@@ -43,15 +44,17 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                    {% endfor %}
-                                    {% endfor %}
+
                                     </tbody>
                                 </table>
                                 <a href="#" class="btn btn-primary" data-toggle="button" aria-pressed="false" style="align-items: left;">
                                     Submit
                                 </a>
+
                             </form>
+                        {% endfor %} {% endfor %}
                     </div>
+
                 </div>
         </center>
 

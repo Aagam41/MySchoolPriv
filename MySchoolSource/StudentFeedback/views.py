@@ -98,10 +98,25 @@ def add_feedback(request):
 
             # for k in sub[i]:
             #     if request.method == "POST":
+            #         rate = request.POST.get('feedback_rating')
+            #         com = request.POST.get('feedback_comments')
+            #         try:
+            #             add_feed = Feedback.objects.create(map_myschool_user_standard_section__myschool_user=user_id, feedback_rating=rate, feedback_comments=com)
+            #             add_feed.save()
+            #             # print.success(request, "  Feedback Sent..... :-)  ")
+            #             print("yes")
+            #             return render(request, 'StudentFeedback/add_feedback.html')
+            #         except:
+            #             print("no")
+            #         # r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
+            #         # r_c.save()
+
+            # for k in sub[i]:
+            #     if request.method == "POST":
             #         rate = request.POST['rate']
             #         com = request.POST['com']
             #         r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
-            #         r_c.save()
+
 
         context = {
             'form_question': form_question,
