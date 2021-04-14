@@ -257,6 +257,8 @@ def get_summative_rau_marks(subject, learner, performance_type):
 # endregion
 
 # region Bhavesh
+
+
 def get_prediction_data(request):
     pre_data = models.StudentEfficacy.objects.select_related('student_id__auth_user')
     prediction = pre_data.values('student_id__auth_user__username', 'predictions', 'student_id__auth_user__first_name',

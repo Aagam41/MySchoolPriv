@@ -96,20 +96,7 @@ def add_feedback(request):
                     questions[j['feedback_form__subject_teacher__subject__subject_name']] = [j['feed_que']]
 
 
-            # for k in sub[i]:
-            #     if request.method == "POST":
-            #         rate = request.POST.get('feedback_rating')
-            #         com = request.POST.get('feedback_comments')
-            #         try:
-            #             add_feed = Feedback.objects.create(map_myschool_user_standard_section__myschool_user=user_id, feedback_rating=rate, feedback_comments=com)
-            #             add_feed.save()
-            #             # print.success(request, "  Feedback Sent..... :-)  ")
-            #             print("yes")
-            #             return render(request, 'StudentFeedback/add_feedback.html')
-            #         except:
-            #             print("no")
-            #         # r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
-            #         # r_c.save()
+
 
             # for k in sub[i]:
             #     if request.method == "POST":
@@ -129,6 +116,22 @@ def add_feedback(request):
         }
         return render(request, 'StudentFeedback/add_feedback.html', context)
 
+#
+# def add(request):
+#         if request.method == "POST":
+#             rate = request.POST.get('feedback_rating')
+#             com = request.POST.get('feedback_comments')
+#             hjdcjhsv= question ???
+#             try:
+#                 add_feed = Feedback.objects.create(map_myschool_user_standard_section__myschool_user=user_id,
+#                                                    feedback_rating=rate, feedback_comments=com, question = ???)
+#                 add_feed.save()
+#                 print("yes")
+#                 return render(request, 'StudentFeedback/add_feedback.html')
+#             except:
+#                 print("no")
+#             # r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
+#             # r_c.save()
 
 def form_list(request):
     if request.method == "POST":

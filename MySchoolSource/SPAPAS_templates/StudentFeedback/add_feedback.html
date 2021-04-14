@@ -16,9 +16,9 @@
                           <h4 class="text-center alert alert-info">
                           {% for i in subject %}    Feedback of {{ i|safe }}    {% endfor %}
                           </h4>
+                            <form  method="POST">
                         {% for key, value_list in all.items %}
                         {% for value in value_list %}
-                            <form  method="POST">
                                 <table class="table table-hover">
                                     <thead>
                                         <th scope="col">Questions</th>
@@ -28,14 +28,15 @@
                                     <tbody>
 
                                         <tr>
-                                            <td scope="row"> {{ value }}  </td>
+                                            <td scope="row"> {{ value }} </td>
+
                                             <td scope="row">
                                                 <fieldset class="rating">
-                                                    <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="Rocks!">5 stars</label>
-                                                    <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="Pretty good">4 stars</label>
-                                                    <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="Meh">3 stars</label>
-                                                    <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="Kinda bad">2 stars</label>
-                                                    <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="Sucks big time">1 star</label>
+                                                    <input type="radio" id="star5{{ forloop.counter0 }}" name="rating{{ forloop.counter0 }}" value="5" /><label for="star5{{ forloop.counter0 }}" title="Rocks!">5 stars</label>
+                                                    <input type="radio" id="star4{{ forloop.counter0 }}" name="rating{{ forloop.counter0 }}" value="4" /><label for="star4{{ forloop.counter0 }}" title="Pretty good">4 stars</label>
+                                                    <input type="radio" id="star3{{ forloop.counter0 }}" name="rating{{ forloop.counter0 }}" value="3" /><label for="star3{{ forloop.counter0 }}" title="Meh">3 stars</label>
+                                                    <input type="radio" id="star2{{ forloop.counter0 }}" name="rating{{ forloop.counter0 }}" value="2" /><label for="star2{{ forloop.counter0 }}" title="Kinda bad">2 stars</label>
+                                                    <input type="radio" id="star1{{ forloop.counter0 }}" name="rating{{ forloop.counter0 }}" value="1" /><label for="star1{{ forloop.counter0 }}" title="Sucks big time">1 star</label>
                                                 </fieldset>
                                             </td>
                                             <td scope="row">
@@ -47,12 +48,13 @@
 
                                     </tbody>
                                 </table>
-                                <a href="#" class="btn btn-primary" data-toggle="button" aria-pressed="false" style="align-items: left;">
+                        {% endfor %} {% endfor %}
+                                <a href="{% url 'StudentFeedback:add_feedback' %}" class="btn btn-primary" data-toggle="button" aria-pressed="false">
                                     Submit
                                 </a>
 
+
                             </form>
-                        {% endfor %} {% endfor %}
                     </div>
 
                 </div>
@@ -62,12 +64,5 @@
         <script src="{% static 'js/jquery.min.js' %}"></script>
         <script src="{% static 'js/popper.min.js' %}"></script>
         <script src="{% static 'js/bootstrap.min.js' %}"></script>
-        <script>
-          window.TrackJS &&
-            TrackJS.install({
-              token: "ee6fab19c5a04ac1a32a645abde4613a",
-              application: "black-dashboard-free"
-            });
-        </script>
     </body>
 </html>
