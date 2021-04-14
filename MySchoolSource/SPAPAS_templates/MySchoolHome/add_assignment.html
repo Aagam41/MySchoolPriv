@@ -10,8 +10,7 @@
             <div class="row">
                 <div class="col">
                     <h3>Paper Type</h3>
-                        <form method="POST" action="/admin/">
-                            {% csrf_token %}
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'papertype' %}">
                             <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px">
                                 <div class="card-body" >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" fill="currentColor" class="bi bi-house-fill" viewBox="0 0 16 16">
@@ -20,12 +19,11 @@
                                     </svg>
                                 </div>
                             </button>
-                        </form>
+                        </a>
                 </div>
                 <div class="col">
                     <h3>Paper Entry</h3>
-                        <form method="POST" action="/admin/">
-                            {% csrf_token %}
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'paperentry' %}">
                             <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px">
                                 <div class="card-body" >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" fill="currentColor" class="bi bi-house-fill" viewBox="0 0 16 16">
@@ -34,15 +32,13 @@
                                     </svg>
                                 </div>
                             </button>
-                        </form>
+                        </a>
                 </div>
             </div>
-             <div class="row"></div>
              <div class="row">
                 <div class="col">
                     <h3>Paper Pattern Entry</h3>
-                        <form method="POST" action="/admin/">
-                            {% csrf_token %}
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'paperpatternentry' %}">
                             <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px">
                                 <div class="card-body" >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" fill="currentColor" class="bi bi-house-fill" viewBox="0 0 16 16">
@@ -51,12 +47,11 @@
                                     </svg>
                                 </div>
                             </button>
-                        </form>
+                        </a>
                 </div>
                 <div class="col">
                     <h3>Map Student Paper Pattern Entry</h3>
-                        <form method="POST" action="/admin/">
-                            {% csrf_token %}
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'mapstudentpaperpatternentry' %}">
                             <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px">
                                 <div class="card-body" >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" fill="currentColor" class="bi bi-house-fill" viewBox="0 0 16 16">
@@ -65,7 +60,7 @@
                                     </svg>
                                 </div>
                             </button>
-                        </form>
+                        </a>
                 </div>
             </div>
 </center>

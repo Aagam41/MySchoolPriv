@@ -240,9 +240,9 @@
                             <ion-icon name="home-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Add Assignment</span>
                         </a>
-                        <a href="/hefrhe" class="nav__link {% block attendence %} {% endblock %}">
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformancePrediction' 'studentefficacy' %}" class="nav__link {% block attendence %} {% endblock %}">
                             <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
-                            <span class="nav__name">Add Attendence</span>
+                            <span class="nav__name">Add Efficacy Data</span>
                         </a>
 
                         <div  class="nav__link collapse">
@@ -258,7 +258,7 @@
                             </ul>
                         </div>
 
-                        <a href="/subject_detail" class="nav__link {% block subject %} {% endblock %}">
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'tblsubject' %}" class="nav__link {% block subject %} {% endblock %}">
                             <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Subject Details</span>
                         </a>
@@ -274,7 +274,7 @@
                                 <a href="#" class="collapse__sublink">Members</a>
                             </ul>
                         </div>
-                        <a href="/class_detail" class="nav__link {% block class %} {% endblock %}">
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'tblstandard' %}" class="nav__link {% block class %} {% endblock %}">
                             <ion-icon name="settings-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Class Details</span>
                         </a>
