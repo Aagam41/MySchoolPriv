@@ -1,6 +1,8 @@
 import re
 import types
 from copy import copy
+from urllib.parse import urlencode
+
 from django.template import Library, Node, TemplateSyntaxError
 
 register = Library()

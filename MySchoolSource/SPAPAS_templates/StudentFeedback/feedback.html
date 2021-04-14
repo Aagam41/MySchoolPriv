@@ -1,5 +1,5 @@
 {% extends 'masterHTML/master.html' %}
-
+{% load aagam_form_widgets_tweaks %}
 {% block feedback %} active {% endblock %}
 
 {% block body %}
@@ -10,20 +10,29 @@
         <h1 class="text-center alert alert-info" >Select Subject To Give Feedback</h1>
         <form method="POST" action="{% url 'StudentFeedback:add_feedback' %}">  <!-- Action will not come it is for testing perpose-->
             {% csrf_token %}
+
             <div class="row">
+                {% for i, j in feed.res.items %}
                 <!-- For loop will come here to show all the subject -->
+
+
                 <div class="col-sm-4">
                     <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-                        <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
+                        <button name="system" value={{ i }}  onclick="location.href=/add_feedback?{{ i }}:{{ j }}" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
                             <div class="card-body" >
-                                <h2>Subject Name</h2>
+
+                                <h2>{{ i|safe }}</h2>
                                 <br>
-                                <h2>Teacher Name</h2>
+                                <h2>{{ j|safe }}</h2>
                             </div>
                         </button>
                     </div>
                 </div>
+
+                {% endfor %}
             </div>
+
+
         </form>
 
     {% elif user_group == "educator" and user_group == "principal"  %}
@@ -31,21 +40,23 @@
         <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
         <div class="card-body">
             <b><h4>Educator Performance </h4>
-                <h6>Based On Feedback Gathered And Performances Of Students</h6></b><br>
+                <h6>Based On Feedback Gathered And PerformSances Of tudents</h6></b><br>
             <canvas id="myChart" arial-label="chart" role="img" width="400" height="150"></canvas>
         <script>var ctx = document.getElementById("myChart").getContext("2d")
             var myChart=new Chart(ctx, {
                 type: "doughnut",
                 data: {
-                labels: ["Communication Skill","Teaching Skill","Subject Understanding"],
-                datasets: [
-                {
-                data: [20,25,15],
-                backgroundColor:["#0099FF","#9933FF","#FF99FF"],
-                borderColor: ["black","black","black"],
+                    labels: {% for i in feed_tech.types %} {{i | safe}} {% endfor %},
+                        datasets: [
+                        {% for rate in feed_tech.final_rating %}
+                                {
+                                data: {{feed_tech.final_rating|get_dic_item:rate|safe}},
+                                backgroundColor: colors[{{ forloop.counter0 }}],
+                                borderColor: colors[{{ forloop.counter0 }}],
+                                },
+                        {% endfor %}
+                        ],
                 },
-            ],
-            },
         });
         </script>
         </div>
@@ -61,9 +72,11 @@
                 <th scope="col"><h4><b>Educator Feedback </b></h4><br></th>
                 </thead>
                 <tbody>
+                {% for i in feed_tech.comments %}
                 <tr>
-                    <td scope="row" colspan="2">Shah Nishil</td>
+                    <td scope="row" colspan="2"> {{i}} </td>
                 </tr>
+                {% endfor %}
                 </tbody>
             </table>
                 </div>

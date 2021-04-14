@@ -8,59 +8,49 @@
 
     <center>
         {% if user_group == "learner" %}
-            <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+            <div class="card bg-light mb-3 shadow " style="max-width: 1240px; border-radius: 25px;">
                 <div class="card-body">
                     <h6>Overall Performance Based On Formative Assessment</h6>
-                    <canvas id="bar" arial-label="chart" role="img" width="500" height="150"></canvas>
-                    <script>var ctx = document.getElementById("bar").getContext("2d")
-                        var bar=new Chart(ctx, {
-                            type: "line",
-                            data: {
-                                labels: ["subject1","subject2","subject3","subject4","subject5","subject6","subject7","subject8","subject9","subject10"],
-                                datasets: [
-                                {
-                                    label :"Unit Test Marks",
-                                    data:[45,80,67,78,65,45,50,87,67,23],
-                                    backgroundColor:['rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)','rgba(0, 153, 255, 0.2)'],
-                                    borderColor:['rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)','rgba(0, 153, 255, 1)'],
-                                    borderWidth: 1
-                                },
-                                {
-                                    label :"Assignment Marks",
-                                    data:[50,97,80,84,70,67,45,87,90,70],
-                                    backgroundColor:['rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)','rgba(153, 51, 255, 0.2)'],
-                                    borderColor:['rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)','rgba(153, 51, 255, 1)'],
-                                    borderWidth: 1
-                                },
-                                {
-                                    label :"Practicals Marks",
-                                    data:[40,56,45,23,46,34,67,48,40,23],
-                                    backgroundColor:['rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)','rgba(255, 153, 255, 0.2)'],
-                                    borderColor:['rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)','rgba(255, 153, 255, 1)'],
-                                    borderWidth: 1
-                                },
-                                ],
-                            },
-                            options: {
-                                scales: {
-                                    xAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }],
-                                    yAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }]
-                                }
+                    <canvas id="bar" aria-label="chart" role="img" width="500" height="150"></canvas>
+                    <script>
+                         const colors = ["#0099FF33", "#9933FF33", "#FF99FF33"]
+                        var ctx = document.getElementById("bar").getContext("2d");
+                    var bar = new Chart(ctx, {
+                        type: "line",
+                        data: {
+                            labels: {{ yash_graph.subject_list|safe }},
+                            datasets: [
+                                {% for marks_type in yash_graph.marks_list %}
+                                    {
+                                        label: "{{ marks_type|safe }}",
+                                        data: {{ yash_graph.marks_list|get_dic_item:marks_type|safe}},
+                                        backgroundColor: colors[{{ forloop.counter0 }}],
+                                        borderColor: colors[{{ forloop.counter0 }}],
+                                        borderWidth: 1
+                                    },
+                                {% endfor %}
+                            ],
+                        },
+                        options: {
+                            scales: {
+                                xAxes: [{
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }],
+                                yAxes: [{
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }]
                             }
-                        });
+                        }
+                    });
                     </script>
                 </div>
             </div>
 
-            <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+            <div class="card bg-light mb-3 shadow " style="max-width: 1240px; border-radius: 25px;">
                 <div class="card-body">
                     <h6>Chapter Vise Subject Performance</h6>
                     <canvas id="barchart" arial-label="chart" role="img" width="500" height="150"></canvas>
@@ -68,23 +58,35 @@
                         var bar=new Chart(ctx, {
                             type: "bar",
                             data: {
-                                labels: ["chapter1","chapter2","chapter3","chapter4","chapter5","chapter6","chapter7","chapter8","chapter9","chapter10"],
+                                labels: {{ yash_graph.chapter_list|safe }},
                                 datasets: [
+                                {% for graph_r in yash_graph.r_marks %}
                                 {
                                     label :"Reading Performance",
-                                    data:[45,80,67,78,65,45,45,87,67,23],
-                                    backgroundColor:["#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF"],
+                                    data:{{ yash_graph.r_marks|get_dic_item:graph_r|safe }},
+                                    backgroundColor: ["#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF"],
+                                    borderColor: colors[{{ forloop.counter0 }}],
+                                    borderWidth: 1
                                 },
+                                {% endfor %}
+                                {% for graph_a in yash_graph.a_marks %}
                                 {
-                                    label :"Application Performance",
-                                    data:[50,97,80,84,70,67,45,87,90,70],
-                                    backgroundColor:["#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF"],
+                                    label :"Reading Performance",
+                                    data:{{ yash_graph.a_marks|get_dic_item:graph_a|safe }},
+                                    backgroundColor: ["#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF","#0099FF"],
+                                    borderColor: colors[{{ forloop.counter0 }}],
+                                    borderWidth: 1
                                 },
+                                {% endfor %}
+                                {% for graph_u in yash_graph.u_marks %}
                                 {
-                                    label :"Understanding Performance",
-                                    data:[40,56,45,23,46,34,44,48,40,23],
-                                    backgroundColor:["#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF","#FF99FF"],
+                                    label :"Reading Performance",
+                                    data:{{ yash_graph.u_marks|get_dic_item:graph_u|safe }},
+                                    backgroundColor: ["#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF","#9933FF"],
+                                    borderColor: colors[{{ forloop.counter0 }}],
+                                    borderWidth: 1
                                 },
+                                {% endfor %}
                                 ],
                             },
                             options: {

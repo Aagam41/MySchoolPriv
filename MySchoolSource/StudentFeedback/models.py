@@ -8,9 +8,9 @@ from MySchoolHome.models import MySchoolUser
 
 # region Yash
 class FeedbackManager(models.Manager):
-    def retrive_feedback_forms(self, rate, com, user_id):
+    def retrive_feedback_forms(self, rate, com):
         forms = self.model.objects.all()
-        r_c = self.model(feedback_rating=rate, feedback_comments=com, myschool_user=user_id)
+        r_c = self.model(feedback_rating=rate, feedback_comments=com)
         return forms, r_c
 
     def map_teacher_subject(self, sub):
@@ -23,6 +23,17 @@ class FeedbackManager(models.Manager):
             fb = Feedback.objects.filter(feedback_form_question=f)
             fbs.append(fb)
         return fbs
+
+
+    def teacher_feed(self, question_g):
+        a = FeedbackQuestionGroup.objects.get(question_group=question_g)
+        b = FeedbackFormQuestion.objects.get(question_group=a)
+        fbs = []
+        for f in b:
+            fb = Feedback.objects.filter(feedback_form_question=f)
+            fbs.append(fb)
+        return fbs
+
 # endregion
 
 
@@ -77,6 +88,8 @@ class FeedbackQuestion(amdl.AagamBaseModel):
     feedback_question_id = models.AutoField(primary_key=True)
     question_text = models.TextField()
     feedback_question_credit = models.IntegerField()
+    # question_group = models.TextField()
+    # description = models.TextField()
     question_group = models.ForeignKey('FeedbackQuestionGroup', models.DO_NOTHING)
 
     yash_objects = FeedbackManager()
@@ -92,6 +105,8 @@ class FeedbackQuestionGroup(amdl.AagamBaseModel):
     feedback_question_group_id = models.AutoField(primary_key=True)
     question_group = models.TextField()
     description = models.TextField()
+
+    yash_objects = FeedbackManager()
 
     class Meta:
         db_table = 'feedback_question_group'

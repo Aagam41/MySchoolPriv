@@ -34,10 +34,20 @@ def performance_panel(request, **kwargs):
         navbar = mshv.student_navbar(request)
         user = "learner"
 
+        yash_graph = performance_formative(request)
+        # yash_dashboard = student_dashboard(request)
+        yash_mid = performance_mid(request)
+        yash_final = performance_final(request)
+        # yoda_saberize_print(yash_dashboard,YodaSaberColor.RED)
+
         context = {
             'performance_type': kwargs.get('performance_type'),
             'navbar': navbar,
             'user_group': user,
+            'yash_graph': yash_graph,
+            'yash_mid': yash_mid,
+            'yash_final': yash_final,
+            'yash_dashboard': yash_dashboard
         }
 
         if kwargs.get('performance_type') == "Formative":
@@ -249,7 +259,7 @@ def get_teacher_formative_chapter_wise_rau_count_graph(request, subject, learner
         .annotate(total_marks_obtained=Avg('marks_obtained'),
                   outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
 
-    yoda_saberize_print(total_marks_obtained)
+    # yoda_saberize_print(total_marks_obtained)
 
     chapter_list = list()
     chapter_wise_r = dict()
@@ -286,9 +296,9 @@ def get_teacher_formative_chapter_wise_rau_count_graph(request, subject, learner
             .annotate(total_marks_obtained=Avg('marks_obtained'),
                       outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
 
-        yoda_saberize_print(chapter_wise_r, YodaSaberColor.RED)
-        yoda_saberize_print(chapter_wise_a, YodaSaberColor.DARKGREEN)
-        yoda_saberize_print(chapter_wise_u, YodaSaberColor.CADETBLUE)
+        # yoda_saberize_print(chapter_wise_r, YodaSaberColor.RED)
+        # yoda_saberize_print(chapter_wise_a, YodaSaberColor.DARKGREEN)
+        # yoda_saberize_print(chapter_wise_u, YodaSaberColor.CADETBLUE)
 
         chapter_wise_r_list.append(int(((dict(chapter_wise_r[chapter_list[-1]][0])['total_marks_obtained']) /
                                         (dict(chapter_wise_r[chapter_list[-1]][0])['outoff_total_marks'])) * 100))
@@ -297,9 +307,9 @@ def get_teacher_formative_chapter_wise_rau_count_graph(request, subject, learner
         chapter_wise_u_list.append(int(((dict(chapter_wise_u[chapter_list[-1]][0])['total_marks_obtained']) /
                                         (dict(chapter_wise_u[chapter_list[-1]][0])['outoff_total_marks'])) * 100))
 
-    yoda_saberize_print(chapter_wise_r_list, YodaSaberColor.DARKCYAN)
-    yoda_saberize_print(chapter_wise_a_list, YodaSaberColor.LAVENDER)
-    yoda_saberize_print(chapter_wise_u_list, YodaSaberColor.MEDIUMPURPLE)
+    # yoda_saberize_print(chapter_wise_r_list, YodaSaberColor.DARKCYAN)
+    # yoda_saberize_print(chapter_wise_a_list, YodaSaberColor.LAVENDER)
+    # yoda_saberize_print(chapter_wise_u_list, YodaSaberColor.MEDIUMPURPLE)
 
     context = {
         'chapter_list': chapter_list,
@@ -321,7 +331,7 @@ def get_teacher_summative_rau_count_graph(request, subject, learner, performance
         .annotate(total_marks_obtained=Avg('marks_obtained'),
                   outoff_total_marks=Avg('paper_pattern_entry__total_marks'))
 
-    yoda_saberize_print(total_marks_obtained)
+    # yoda_saberize_print(total_marks_obtained)
 
     r = total_marks_obtained.filter(paper_pattern_entry__rau_type='R')
     a = total_marks_obtained.filter(paper_pattern_entry__rau_type='A')
@@ -335,7 +345,7 @@ def get_teacher_summative_rau_count_graph(request, subject, learner, performance
                  (dict(u[0])['outoff_total_marks'])) * 100))
            ]
 
-    yoda_saberize_print(rau, YodaSaberColor.AQUA, YodaSaberColor.MISTYROSE)
+    # yoda_saberize_print(rau, YodaSaberColor.AQUA, YodaSaberColor.MISTYROSE)
 
     return rau
 
@@ -344,413 +354,653 @@ def get_teacher_summative_rau_count_graph(request, subject, learner, performance
 
 
 # region Yash
-def student_dashboard(request):
+def yash_dashboard(request):
     student_navbar = mshv.student_navbar(request)
-    user_id = msh.MySchoolUser.objects.get(request.user).values('myschool_user_id')
-            # select_related('myschool_user', 'auth_user') \
-            # .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
-    standard = request.GET.get('standard', student_navbar['standard'].first()['subject__standard'])
-    section = request.GET.get('section', student_navbar['section'].first()['section'])
-    subject = request.GET.get('subject', student_navbar['subject'].first()['subject'])
+    user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+    standard = request.GET.get('standard', student_navbar['standard_section_current']['standard'])
+    subject_nav = request.GET.get('tblsubject', student_navbar['subject'].first())
     if request.user.groups.filter(name='Learner').exists():
+        stud = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
+            .filter(map_myschool_user_standard_section__myschool_user=user_id,
+                    map_myschool_user_standard_section__standard__standard=standard,
+                    map_myschool_user_standard_section__status=True)
 
-        stud = sp.MapStudentPaperPatternEntry.objects.all().filter(map_myschool_user_standard_section__myschool_user=user_id,
-                                                                   map_myschool_user_standard_section__standard__standard=standard,
-                                                                   map_myschool_user_standard_section__section=section)\
-                                                            .select_related('paper_pattern_entry')
+        r_s = stud.filter(paper_pattern_entry__rau_type='R').aggregate(marks=Sum('marks_obtained'))
+        print(r_s)
+        r_t = stud.filter(paper_pattern_entry__rau_type='R').aggregate(total=
+            Sum('paper_pattern_entry__total_marks'))
+        r_e = round(r_s['marks']/r_t['total']*100)
+        r_p = round(r_e, 2)
+        a_s = stud.filter(paper_pattern_entry__rau_type='A').aggregate(marks=Sum('marks_obtained'))
+        a_t = stud.filter(paper_pattern_entry__rau_type='A').aggregate(total=
+                                                                       Sum('paper_pattern_entry__total_marks'))
+        a_e = round(a_s['marks'] / a_t['total'] * 100)
+        a_p = round(a_e, 2)
+        u_s = stud.filter(paper_pattern_entry__rau_type='U').aggregate(marks=Sum('marks_obtained'))
+        u_t = stud.filter(paper_pattern_entry__rau_type='U').aggregate(total=
+                                                                       Sum('paper_pattern_entry__total_marks'))
+        u_e = round(u_s['marks'] / u_t['total'] * 100)
+        u_p = round(u_e, 2)
 
-        r_s = stud.filter(paper_pattern_entry__paper_question__rau_type='R').aggregate(Avg('marks_obtained'))
-        a_s = stud.filter(paper_pattern_entry__paper_question__rau_type='A').aggregate(Avg('marks_obtained'))
-        u_s = stud.filter(paper_pattern_entry__paper_question__rau_type='U').aggregate(Avg('marks_obtained'))
+        ass = dict()
+        uni = dict()
+        mid = dict()
+        fin = dict()
+        pra = dict()
+        pra_marks = dict()
+        ass_marks = dict()
+        uni_marks = dict()
+        mid_marks = dict()
+        fin_marks = dict()
+        paper_names = list()
 
-        subjects = stud.values_list(
-            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-            flat=True).distinct()
+        marks_list = dict()
 
+        all_types = dict()
 
+        types = [i['paper_pattern_entry__paper_entry__paper_type__paper_type'] for i in
+                   stud.filter(paper_pattern_entry__paper_entry__subject__subject_name=subject_nav).values(
+                       'paper_pattern_entry__paper_entry__paper_type__paper_type').distinct()]
 
-        ass = stud.filter(
-            paper_pattern_entry__paper_entry__paper_type__paper_type='Assignment').aggregate(Avg('marks_obtained'))
-        pra = stud.filter(
-            paper_pattern_entry__paper_entry__paper_type__paper_type='Practical').aggregate(Avg('marks_obtained'))
-        uni = stud.filter(
-            paper_pattern_entry__paper_entry__paper_type__paper_type='Unit').aggregate(Avg('marks_obtained'))
-        mid = stud.filter(
-            paper_pattern_entry__paper_entry__paper_type__paper_type='Mid').aggregate(Avg('marks_obtained'))
-        fin = stud.filter(
-            paper_pattern_entry__paper_entry__paper_type__paper_type='Final').aggregate(Avg('marks_obtained'))
+        for i in types:
+            ass = stud.filter(paper_pattern_entry__paper_entry__paper_type__paper_type="Assignment") \
+                              .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                              .annotate(marks=Avg('marks_obtained'), total=Avg('paper_pattern_entry__total_marks'))
+            for j in ass:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                ass_marks[j['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+                yoda_saberize_print(ass_marks, YodaSaberColor.INDIGO)
 
-        # for i in range(len(subjects)):
-        #     marks = (subjects.filter(
-        #         paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i]))\
-        #     .aggregate(Avg('marks_obtained'))
+        for i in types:
+            pra = stud.filter(paper_pattern_entry__paper_entry__paper_type__paper_type="Practical") \
+                              .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                              .annotate(marks=Avg('marks_obtained'), total=Avg('paper_pattern_entry__total_marks'))
+            for j in pra:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                pra_marks[j['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+
+        for i in types:
+            uni = stud.filter(paper_pattern_entry__paper_entry__paper_type__paper_type="Unit Test") \
+                              .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                              .annotate(marks=Avg('marks_obtained'), total=Avg('paper_pattern_entry__total_marks'))
+            for j in uni:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                uni_marks[j['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+
+        for i in types:
+            mid = stud.filter(paper_pattern_entry__paper_entry__paper_type__paper_type="Mid Exam") \
+                              .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                              .annotate(marks=Avg('marks_obtained'), total=Avg('paper_pattern_entry__total_marks'))
+            for j in mid:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                mid_marks[j['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+
+        for i in types:
+            fin = stud.filter(paper_pattern_entry__paper_entry__paper_type__paper_type="Final Exam") \
+                              .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                              .annotate(marks=Avg('marks_obtained'), total=Avg('paper_pattern_entry__total_marks'))
+            for j in fin:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                fin_marks[j['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+
+        for names in types:
+            paper_names.append(names)
+            all_types[names] = stud.filter(paper_pattern_entry__paper_entry__paper_type__paper_type=names) \
+                                        .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                                        .annotate(marks=Avg('marks_obtained'), total=Avg('paper_pattern_entry__total_marks'))
+
+            for i in all_types[names]:
+                marks_in_percentage = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__paper_entry__paper_type__paper_type'] in marks_list:
+                    marks_list[i['paper_pattern_entry__paper_entry__paper_type__paper_type']].append(
+                    marks_in_percentage)
+                else:
+                    marks_list[i['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+
+        it = iter(paper_names)
+        paper_dict = dict(zip(it, it))
+
+        print(paper_dict)
+
+        subjects = [i['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name'] for i in
+                 stud.values('paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name').distinct()]
+
+        print(subjects)
+        sub_marks = {}
+        marks = {}
+        sub_m = {}
+
+        for i in subjects:
+            marks[i] = stud.filter(paper_pattern_entry__paper_entry__paper_type__assessment_type=True,
+                paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=i) \
+                .values('paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name')\
+                .annotate(marks=Sum('marks_obtained'),
+                          total=Sum('paper_pattern_entry__total_marks'))
+            for j in marks[i]:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                if j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name'] in sub_m:
+                    sub_m[j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name']].append(
+                        marks_in_percentage)
+                else:
+                    sub_m[j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name']] = [marks_in_percentage]
+
+        print(sub_m)
+        print(marks)
 
         context = {
-            'r_s': r_s,
-            'a_s': a_s,
-            'u_s': u_s,
-            'ass': ass,
-            'pra': pra,
-            'uni': uni,
-            'mid': mid,
-            'fin': fin,
-            'subjects': subjects
+            'r_s': r_s, 'r_t': r_t, 'r_p': r_p,
+            'a_s': a_s, 'a_t': a_t, 'a_p': a_p,
+            'u_s': u_s, 'u_t': u_t, 'u_p': u_p,
+            'ass': ass, 'ass_t': ass_marks,
+            'pra': pra, 'pra_t': pra_marks,
+            'uni': uni, 'uni_t': uni_marks,
+            'mid': mid, 'mid_t': mid_marks,
+            'fin': fin, 'fin_t': fin_marks,
+            'marks_list': marks_list, 'paper_dict': paper_dict, 'paper_names': paper_names,
+            'subjects': subjects, 'sub_marks': sub_marks, 'sub_m': sub_m
         }
-        return render(request, '', context)
+        return context
 
-def performance_formative(request, **kwargs):
+
+def performance_formative(request):
     student_navbar = mshv.student_navbar(request)
-    user_id = msh.MySchoolUser.objects.get(request.user).values('myschool_user_id')
-        # select_related('myschool_user', 'auth_user') \
-        # .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
-    standard = request.GET.get('standard', student_navbar['standard'].first()['subject__standard'])
-    section = request.GET.get('section', student_navbar['section'].first()['section'])
-    subject = request.GET.get('subject', student_navbar['subject'].first()['subject'])
+    user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+    standard = request.GET.get('standard', student_navbar['standard_section_current']['standard'])
+    subject_nav = request.GET.get('tblsubject', student_navbar['subject'].first())
     if request.user.groups.filter(name='Learner').exists():
         a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
             .filter(map_myschool_user_standard_section__myschool_user=user_id,
                     map_myschool_user_standard_section__standard__standard=standard,
-                    map_myschool_user_standard_section__section=section)\
-            .exclude(Q(paper_pattern_entry__paper_entry__paper_type__paper_type__icontains='mid')
-                     & Q(paper_pattern_entry__paper_entry__paper_type__paper_type__icontains='final'))
+                    map_myschool_user_standard_section__status=True,
+                    paper_pattern_entry__paper_entry__paper_type__assessment_type=True)
         subjects = a.values_list(
-            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
             flat=True).distinct()
-        # for i in range(len(subjects)):
-        #     a = subjects
-        ass = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='assignment')
-        #   assign = ass.aggregate(Avg('marks_obtained'))
-        pra = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='practical')
-        #   prac = pra.aggregate(Avg('marks_obtained'))
-        un = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='unit')
-        #   uni = un.aggregate(Avg('marks_obtained'))
 
-        ##################################################################################################################
+        ass = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='Assignment')
+        pra = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='Practical')
+        uni = a.filter(paper_pattern_entry__paper_entry__paper_type__paper_type='Unit')
 
-        #############################   R A U Graph    ###################################################################
+        chapter = [chap['paper_pattern_entry__chapter_topic__subject_chapter__chapter_name'] for chap in a.filter(paper_pattern_entry__paper_entry__subject__subject_name=subject_nav).values('paper_pattern_entry__chapter_topic__subject_chapter__chapter_name').distinct()]
 
-        c = a.values_list('paper_pattern_entry__paper_question__chapter_topic__subject_chapter__chapter_name', flat=True).distinct()
-        student_navbar = mshv.student_navbar(request)
-        sub = request.GET.get('subject', student_navbar['subject'].first()['subject'])
-        chapter = subjects.filter(
-            paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name='Mathematics 9709') \
-            .values_list('paper_pattern_entry__paper_question__chapter_topic__subject_chapter__chapter_name',
-                         flat=True) \
-            .distinct()
-        for i in range(len(subjects)):
-            rm = chapter.filter(
-                paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i],
-                paper_pattern_entry__paper_question__rau_type='R')
-            r = rm.aggregate(Avg('marks_obtained'))
-            am = chapter.filter(
-                paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i],
-                paper_pattern_entry__paper_question__rau_type='A')
-            aa = am.aggregate(Avg('marks_obtained'))
-            um = chapter.filter(
-                paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i],
-                paper_pattern_entry__paper_question__rau_type='U')
-            u = um.aggregate(Avg('marks_obtained'))
+        r_graph = dict()
+        r_list = dict()
+        r_marks = dict()
+        a_graph = dict()
+        a_list = dict()
+        a_marks = dict()
+        u_graph = dict()
+        u_list = dict()
+        u_marks = dict()
 
-        #   for i in range(len(subjects)):
-        #       assignment=assign.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subject[i]).aggregate(Avg('marks_obtained'))
-        #       practical=prac.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subject[i]).aggregate(Avg('marks_obtained'))
-        #       unit=uni.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subject[i]).aggregate(Avg('marks_obtained'))
+        chapter_list = list()
+
+        for subject in chapter:
+            chapter_list.append(subject)
+
+            r_graph[subject] = a.filter(paper_pattern_entry__rau_type='R',
+                          paper_pattern_entry__chapter_topic__subject_chapter__chapter_name=subject)\
+                 .values('paper_pattern_entry__rau_type')\
+                 .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            r_list[subject] = [type1['paper_pattern_entry__rau_type'] for type1 in r_graph[subject]]
+
+            a_graph[subject] = a.filter(paper_pattern_entry__rau_type='A',
+                                        paper_pattern_entry__chapter_topic__subject_chapter__chapter_name=subject) \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            a_list[subject] = [type2['paper_pattern_entry__rau_type'] for type2 in a_graph[subject]]
+
+            u_graph[subject] = a.filter(paper_pattern_entry__rau_type='U',
+                                        paper_pattern_entry__chapter_topic__subject_chapter__chapter_name=subject) \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            u_list[subject] = [type3['paper_pattern_entry__rau_type'] for type3 in u_graph[subject]]
+
+            for i in r_graph[subject]:
+                marks_r = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in r_marks:
+                    r_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_r)
+                else:
+                    r_marks[i['paper_pattern_entry__rau_type']] = [marks_r]
+
+            yoda_saberize_print(r_marks, YodaSaberColor.INDIGO)
+
+            for i in a_graph[subject]:
+                marks_a = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in a_marks:
+                    a_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_a)
+                else:
+                    a_marks[i['paper_pattern_entry__rau_type']] = [marks_a]
+
+            yoda_saberize_print(a_marks, YodaSaberColor.INDIGO)
+
+            for i in u_graph[subject]:
+                marks_u = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in u_marks:
+                    u_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_u)
+                else:
+                    u_marks[i['paper_pattern_entry__rau_type']] = [marks_u]
+
+            yoda_saberize_print(u_marks, YodaSaberColor.INDIGO)
+
+        print(subject_nav)
+
+        print(a)
+
+        chap = [chap['paper_pattern_entry__chapter_topic__subject_chapter__chapter_name'] for chap in a.values('paper_pattern_entry__chapter_topic__subject_chapter__chapter_name').distinct()]
+        print(chap)
+
+        sub_graph = dict()
+        subject_list = list()
+        list_type = dict()
+        marks_list = dict()
+        for chapter in chap:
+            subject_list.append(chapter)
+
+            sub_graph[chapter] = a.filter(
+                paper_pattern_entry__chapter_topic__subject_chapter__chapter_name=chapter) \
+                .values('paper_pattern_entry__paper_entry__paper_type__paper_type') \
+                .annotate(marks=Sum('marks_obtained'),
+                          total=Sum('paper_pattern_entry__total_marks'))
+
+            list_type[chapter] = [type1['paper_pattern_entry__paper_entry__paper_type__paper_type'] for type1 in
+                                  sub_graph[chapter]]
+
+            for i in sub_graph[chapter]:
+                marks_in_percentage = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__paper_entry__paper_type__paper_type'] in marks_list:
+                    marks_list[i['paper_pattern_entry__paper_entry__paper_type__paper_type']].append(
+                        marks_in_percentage)
+                else:
+                    marks_list[i['paper_pattern_entry__paper_entry__paper_type__paper_type']] = [marks_in_percentage]
+            yoda_saberize_print(marks_list, YodaSaberColor.INDIGO)
+        print(list_type)
+
+        for marks in marks_list:
+            print(marks)
+            print(marks_list[marks])
+
         context = {
             'subjects': subjects,
-            'assign': ass,
-            'prac': pra,
-            'uni': un,
-            'sub': sub,
-            'chapter': chapter
+            'ass': ass,
+            'pra': pra,
+            'uni': uni,
+            'chapter': chapter,
 
+            'r_marks': r_marks,
+            'a_marks': a_marks,
+            'u_marks': u_marks,
+            'sub_graph': sub_graph,
+            'chapter_list': chapter_list,
+
+            'subject_list': subject_list,
+            'marks_list': marks_list
         }
-        #   for i in range(len(chapter)):
-        #       rm = chapter.filter(
-        #                 paper_pattern_entry__paper_question__rau_type='R').aggregate(Avg('marks_obtained'))
-        #       am = chapter.filter(
-        #                 paper_pattern_entry__paper_question__rau_type='A').aggregate(Avg('marks_obtained'))
-        #       um = chapter.filter(
-        #                 paper_pattern_entry__paper_question__rau_type='U').aggregate(Avg('marks_obtained'))
-        return render(request, '', context)
+        return context
     else:
         pass
 
 
-def performance_mid(request, **kwargs):
+def performance_mid(request):
     if request.user.groups.filter(name='Learner').exists():
         student_navbar = mshv.student_navbar(request)
-        user_id = msh.MySchoolUser.objects.get(request.user).values('myschool_user_id')
-            # select_related('myschool_user', 'auth_user') \
-            # .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
-        standard = request.GET.get('standard', student_navbar['standard'].first()['subject__standard'])
-        section = request.GET.get('section', student_navbar['section'].first()['section'])
-        subject = request.GET.get('subject', student_navbar['subject'].first()['subject'])
-
-        # b = sp.MapMySchoolUserStandardSection.objects.select_related('standard_section').filter(standard_section__standard__standard=3, standard_section__section='A')
-
+        user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+        # select_related('myschool_user', 'auth_user') \
+        # .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
+        standard = request.GET.get('standard', student_navbar['standard_section_current']['standard'])
+        subject_nav = request.GET.get('tblsubject', student_navbar['subject'].first())
 
         a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
             .filter(map_myschool_user_standard_section__myschool_user=user_id,
                     map_myschool_user_standard_section__standard__standard=standard,
-                    map_myschool_user_standard_section__section=section,
-                    paper_pattern_entry__paper_entry__paper_type__paper_type__contains='mid')
+                    map_myschool_user_standard_section__status=True,
+                    paper_pattern_entry__paper_entry__paper_type__assessment_type=False,
+                    paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Mid Unit Test")
 
-        # .values('marks_obtained',
-        # 'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-        # \ 'paper_pattern_entry__paper_entry__paper_type__paper_type',
-        # 'paper_pattern_entry__paper_question__paper_question_text')
+        obt = list(a.values_list('marks_obtained', flat=True))  # .aggregate(Sum('marks_obtained'))
+        obtained_mid = sum(obt)
+
+        total_mid = a.aggregate(Sum('paper_pattern_entry__paper_entry__paper_type__out_of'))
+
 
         #############################   MID Performance Graph    ######################################
 
-        # subjects = a.values_list(
-        # 'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name'
-        # , flat=True).distinct()
+        subjects = a.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+            flat=True).distinct()
 
-        # for i in range(len(subjects)):
-        # ...     print(subjects[i])
+        sub_graph = dict()
+        subject_list = list()
+        marks_list = dict()
+        for i in subjects:
+            subject_list.append(i)
+            sub_graph[i] = a.filter(
+                paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=i) \
+                .values('paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name') \
+                .annotate(marks=Sum('marks_obtained'),
+                          total=Sum('paper_pattern_entry__total_marks'))
 
-        # for i in range(len(subjects)):
-        #     a = list(subjects.values_list('marks_obtained', flat=True))
-        #     k = sum(a)
-        #     print(k)
+            for j in sub_graph[i]:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                if j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name'] in marks_list:
+                    marks_list[j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name']].append(
+                        marks_in_percentage)
+                else:
+                    marks_list[j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name']] = [marks_in_percentage]
+            yoda_saberize_print(marks_list, YodaSaberColor.INDIGO)
 
-        # ma = s.aggregate(Max('marks_obtained'))
-        # mi = s.aggregate(Min('marks_obtained'))
-
-        ######################################################################################################################
 
         #############################   MID R A U Graph    ###################################################################
 
-        subjects = a.values_list(
-            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-            flat=True).distinct()
+        chap = [chap['paper_pattern_entry__chapter_topic__subject_chapter__chapter_name'] for chap in
+                a.values('paper_pattern_entry__chapter_topic__subject_chapter__chapter_name').distinct()]
+        print(chap)
 
-        # for i in range(len(subjects)):
-        # ...     print(subjects[i])
+        names = [sub['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name'] for sub in a.values('paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name').distinct()]
 
-        for i in range(len(subjects)):
-            s = subjects.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i])
-            r = s.filter(paper_pattern_entry__paper_question__rau_type='R')
-            rm = list(r.values_list('marks_obtained', flat=True))
-            rk = sum(rm)
-            a = s.filter(paper_pattern_entry__paper_question__rau_type='A')
-            am = list(a.values_list('marks_obtained', flat=True))
-            ak = sum(am)
-            u = s.filter(paper_pattern_entry__paper_question__rau_type='U')
-            um = list(u.values_list('marks_obtained', flat=True))
-            uk = sum(um)
-            print(subjects[i])
-            print(rk)
-            print(ak)
-            print(uk)
+        r_graph = dict()
+        r_list = dict()
+        r_marks = dict()
+        a_graph = dict()
+        a_list = dict()
+        a_marks = dict()
+        u_graph = dict()
+        u_list = dict()
+        u_marks = dict()
 
-        ######################################################################################################################
+        subject_list = list()
+
+        for subject in names:
+            subject_list.append(subject)
+
+            r_graph[subject] = a.filter(paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject,
+                                        paper_pattern_entry__rau_type='R') \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            r_list[subject] = [type1['paper_pattern_entry__rau_type'] for type1 in r_graph[subject]]
+
+            a_graph[subject] = a.filter(paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject,
+                                        paper_pattern_entry__rau_type='A') \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            a_list[subject] = [type2['paper_pattern_entry__rau_type'] for type2 in a_graph[subject]]
+
+            u_graph[subject] = a.filter(paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject,
+                                        paper_pattern_entry__rau_type='U') \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            u_list[subject] = [type3['paper_pattern_entry__rau_type'] for type3 in u_graph[subject]]
+
+            for i in r_graph[subject]:
+                marks = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in r_marks:
+                    r_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks)
+                else:
+                    r_marks[i['paper_pattern_entry__rau_type']] = [marks]
+
+            yoda_saberize_print(r_marks, YodaSaberColor.INDIGO)
+
+            for i in a_graph[subject]:
+                marks_a = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in a_marks:
+                    a_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_a)
+                else:
+                    a_marks[i['paper_pattern_entry__rau_type']] = [marks_a]
+
+            yoda_saberize_print(a_marks, YodaSaberColor.INDIGO)
+
+            for i in u_graph[subject]:
+                marks_u = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in u_marks:
+                    u_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_u)
+                else:
+                    u_marks[i['paper_pattern_entry__rau_type']] = [marks_u]
+
+            yoda_saberize_print(u_marks, YodaSaberColor.INDIGO)
 
         #############################   MID MARKS TABLE    ###################################################################
 
         ab = a.filter(
-            paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subject)
+            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject_nav)
 
-        sub = ab.values_list(
-            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-            flat=True).distinct()
+        total_marks = a.aggregate(Sum('paper_pattern_entry__paper_entry__paper_type__out_of'))
+        obtained_marks = a.aggregate(Sum('marks_obtained'))
 
-        rr = ab.filter(paper_pattern_entry__paper_question__rau_type='R')
+        sub = list(ab.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name', flat=True).distinct())
+
+        rr = ab.filter(paper_pattern_entry__rau_type='R')
         rm = list(rr.values_list('marks_obtained', flat=True))
         r_mark = sum(rm)
 
-        aa = ab.filter(paper_pattern_entry__paper_question__rau_type='A')
+        aa = ab.filter(paper_pattern_entry__rau_type='A')
         am = list(aa.values_list('marks_obtained', flat=True))
         a_mark = sum(am)
 
-        uu = ab.filter(paper_pattern_entry__paper_question__rau_type='U')
+        uu = ab.filter(paper_pattern_entry__rau_type='U')
         um = list(uu.values_list('marks_obtained', flat=True))
         u_mark = sum(um)
 
-        total_mid = ab.aggregate(Sum('paper_pattern_entry__paper_question__total_marks'))
+        total_sub_mid = ab.aggregate(Sum('paper_pattern_entry__paper_entry__paper_type__out_of'))
 
-        obtained_mid = ab.aggregate(Sum('marks_obtained'))
+        obtained_sub_mid = ab.aggregate(Sum('marks_obtained'))
 
-
-        #   for i in range(len(subjects)):
-        #       s = subjects.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i])
-        #       print(subjects[i])
-        #       r = s.filter(paper_pattern_entry__paper_question__rau_type='R').
-        #       rm = list(r.values_list('marks_obtained', flat=True))
-        #       rk = sum(rm)
-        #       print(rk)
-        #       a = s.filter(paper_pattern_entry__paper_question__rau_type='A').
-        #       am = list(a.values_list('marks_obtained', flat=True))
-        #       ak = sum(am)
-        #       print(ak)
-        #       u = s.filter(paper_pattern_entry__paper_question__rau_type='U').
-        #       um = list(u.values_list('marks_obtained', flat=True))
-        #       uk = sum(um)
-        #       print(uk)
-
-        # for i in range(len(subjects)):
-        #     a = list(subjects.values_list('marks_obtained', flat=True))
-        #     k = sum(a)
-        #     print(k)
-
-        #   tot = list(a.values_list('marks_obtained', flat=True))
         context = {
             'sub': sub,
             'r_mark': r_mark,
             'a_mark': a_mark,
             'u_mark': u_mark,
+            'total_sub_mid': total_sub_mid,
+            'obtained_sub_mid': obtained_sub_mid,
+
+            'r_marks': r_marks,
+            'a_marks': a_marks,
+            'u_marks': u_marks,
+
+            'subjects': subjects,
             'total_mid': total_mid,
             'obtained_mid': obtained_mid,
 
-            'subjects': subjects,
+            'subject_list': subject_list,
+            'marks_list': marks_list,
+
+            'total_marks': total_marks,
+            'obtained_marks': obtained_marks,
+
+            'names': names,
+
+
         }
-
-        ######################################################################################################################
-
-        # cursor = connection.cursor()
-        # cursor.execute(
-        #     ''' SELECT sum(marks_obtained), sum(total_marks) FROM map_myschool_user_paper_pattern_entry as m, paper_pattern_entry as a,myschool_user as b, paper_question as c, paper_entry as d, paper_type as t where m.paper_pattern_entry_id=a.paper_pattern_entry_id AND m.myschool_user_id=13 and paper_type = "mid_exam" ''')
-        # mid_total_marks = cursor.fetchall()
-        return render(request, '', context)
+        return context
     else:
         return HttpResponse("<h1>Educator |!| Principal</h1>")
 
-def performance_final(request, **kwargs):
+
+def performance_final(request):
     if request.user.groups.filter(name='Learner').exists():
         student_navbar = mshv.student_navbar(request)
-        user_id = msh.MySchoolUser.objects.get(request.user).values('myschool_user_id')
-            # select_related('myschool_user', 'auth_user') \
-            # .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
-        standard = request.GET.get('standard', student_navbar['standard'].first()['subject__standard'])
-        section = request.GET.get('section', student_navbar['section'].first()['section'])
-        subject = request.GET.get('subject', student_navbar['subject'].first()['subject'])
-
-        # b = sp.MapMySchoolUserStandardSection.objects.select_related('standard_section').filter(standard_section__standard__standard=3, standard_section__section='A')
-
+        user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+        # select_related('myschool_user', 'auth_user') \
+        # .filter(myschool_user_id=13).values('myschool_user__auth_user__username')
+        standard = request.GET.get('standard', student_navbar['standard_section_current']['standard'])
+        subject_nav = request.GET.get('tblsubject', student_navbar['subject'].first())
 
         a = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry') \
             .filter(map_myschool_user_standard_section__myschool_user=user_id,
                     map_myschool_user_standard_section__standard__standard=standard,
-                    map_myschool_user_standard_section__section=section,
-                    paper_pattern_entry__paper_entry__paper_type__paper_type__contains='final')
+                    map_myschool_user_standard_section__status=True,
+                    paper_pattern_entry__paper_entry__paper_type__assessment_type=False,
+                    paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Final Exam")
 
-        # .values('marks_obtained',
-        # 'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-        # \ 'paper_pattern_entry__paper_entry__paper_type__paper_type',
-        # 'paper_pattern_entry__paper_question__paper_question_text')
+        obt = list(a.values_list('marks_obtained', flat=True))  # .aggregate(Sum('marks_obtained'))
+        obtained_mid = sum(obt)
+
+        total_mid = a.aggregate(Sum('paper_pattern_entry__paper_entry__paper_type__out_of'))
 
         #############################   MID Performance Graph    ######################################
 
-        # subjects = a.values_list(
-        # 'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name'
-        # , flat=True).distinct()
+        subjects = a.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+            flat=True).distinct()
 
-        # for i in range(len(subjects)):
-        # ...     print(subjects[i])
+        sub_graph = dict()
+        subject_list = list()
+        marks_list = dict()
+        for i in subjects:
+            subject_list.append(i)
+            sub_graph[i] = a.filter(
+                paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=i) \
+                .values('paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name') \
+                .annotate(marks=Sum('marks_obtained'),
+                          total=Sum('paper_pattern_entry__total_marks'))
 
-        # for i in range(len(subjects)):
-        #     a = list(subjects.values_list('marks_obtained', flat=True))
-        #     k = sum(a)
-        #     print(k)
-
-        # ma = s.aggregate(Max('marks_obtained'))
-        # mi = s.aggregate(Min('marks_obtained'))
-
-        ######################################################################################################################
+            for j in sub_graph[i]:
+                marks_in_percentage = round(float((j['marks'] / j['total']) * 100))
+                if j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name'] in marks_list:
+                    marks_list[j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name']].append(
+                        marks_in_percentage)
+                else:
+                    marks_list[j['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name']] = [
+                        marks_in_percentage]
+            yoda_saberize_print(marks_list, YodaSaberColor.INDIGO)
 
         #############################   MID R A U Graph    ###################################################################
 
-        subjects = a.values_list(
-            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-            flat=True).distinct()
+        chap = [chap['paper_pattern_entry__chapter_topic__subject_chapter__chapter_name'] for chap in
+                a.values('paper_pattern_entry__chapter_topic__subject_chapter__chapter_name').distinct()]
+        print(chap)
 
-        # for i in range(len(subjects)):
-        # ...     print(subjects[i])
+        names = [sub['paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name'] for sub in
+                 a.values('paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name').distinct()]
 
-        for i in range(len(subjects)):
-            s = subjects.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i])
-            r = s.filter(paper_pattern_entry__paper_question__rau_type='R')
-            rm = list(r.values_list('marks_obtained', flat=True))
-            rk = sum(rm)
-            a = s.filter(paper_pattern_entry__paper_question__rau_type='A')
-            am = list(a.values_list('marks_obtained', flat=True))
-            ak = sum(am)
-            u = s.filter(paper_pattern_entry__paper_question__rau_type='U')
-            um = list(u.values_list('marks_obtained', flat=True))
-            uk = sum(um)
-            print(subjects[i])
-            print(rk)
-            print(ak)
-            print(uk)
+        r_graph = dict()
+        r_list = dict()
+        r_marks = dict()
+        a_graph = dict()
+        a_list = dict()
+        a_marks = dict()
+        u_graph = dict()
+        u_list = dict()
+        u_marks = dict()
 
-        ######################################################################################################################
+        subject_list = list()
+
+        for subject in names:
+            subject_list.append(subject)
+
+            r_graph[subject] = a.filter(
+                paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject,
+                paper_pattern_entry__rau_type='R') \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            r_list[subject] = [type1['paper_pattern_entry__rau_type'] for type1 in r_graph[subject]]
+
+            a_graph[subject] = a.filter(
+                paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject,
+                paper_pattern_entry__rau_type='A') \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            a_list[subject] = [type2['paper_pattern_entry__rau_type'] for type2 in a_graph[subject]]
+
+            u_graph[subject] = a.filter(
+                paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject,
+                paper_pattern_entry__rau_type='U') \
+                .values('paper_pattern_entry__rau_type') \
+                .annotate(marks=Sum('marks_obtained'), total=Sum('paper_pattern_entry__total_marks'))
+            u_list[subject] = [type3['paper_pattern_entry__rau_type'] for type3 in u_graph[subject]]
+
+            for i in r_graph[subject]:
+                marks = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in r_marks:
+                    r_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks)
+                else:
+                    r_marks[i['paper_pattern_entry__rau_type']] = [marks]
+
+            yoda_saberize_print(r_marks, YodaSaberColor.INDIGO)
+
+            for i in a_graph[subject]:
+                marks_a = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in a_marks:
+                    a_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_a)
+                else:
+                    a_marks[i['paper_pattern_entry__rau_type']] = [marks_a]
+
+            yoda_saberize_print(a_marks, YodaSaberColor.INDIGO)
+
+            for i in u_graph[subject]:
+                marks_u = round(float((i['marks'] / i['total']) * 100))
+                if i['paper_pattern_entry__rau_type'] in u_marks:
+                    u_marks[i['paper_pattern_entry__rau_type']].append(
+                        marks_u)
+                else:
+                    u_marks[i['paper_pattern_entry__rau_type']] = [marks_u]
+
+            yoda_saberize_print(u_marks, YodaSaberColor.INDIGO)
 
         #############################   MID MARKS TABLE    ###################################################################
 
         ab = a.filter(
-            paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subject)
+            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subject_nav)
 
-        sub = ab.values_list(
-            'paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name',
-            flat=True).distinct()
+        sub = list(ab.values_list(
+            'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name', flat=True).distinct())
+        print(sub)
 
-        rr = ab.filter(paper_pattern_entry__paper_question__rau_type='R')
+        total_marks = a.aggregate(Sum('paper_pattern_entry__paper_entry__paper_type__out_of'))
+        obtained_marks = a.aggregate(Sum('marks_obtained'))
+
+
+
+        rr = ab.filter(paper_pattern_entry__rau_type='R')
         rm = list(rr.values_list('marks_obtained', flat=True))
         r_mark = sum(rm)
 
-        aa = ab.filter(paper_pattern_entry__paper_question__rau_type='A')
+        aa = ab.filter(paper_pattern_entry__rau_type='A')
         am = list(aa.values_list('marks_obtained', flat=True))
         a_mark = sum(am)
 
-        uu = ab.filter(paper_pattern_entry__paper_question__rau_type='U')
+        uu = ab.filter(paper_pattern_entry__rau_type='U')
         um = list(uu.values_list('marks_obtained', flat=True))
         u_mark = sum(um)
 
-        total_mid = ab.aggregate(Sum('paper_pattern_entry__paper_question__total_marks'))
+        total_sub_mid = ab.aggregate(Sum('paper_pattern_entry__paper_entry__paper_type__out_of'))
 
-        obtained_mid = ab.aggregate(Sum('marks_obtained'))
+        obtained_sub_mid = ab.aggregate(Sum('marks_obtained'))
 
-
-        #   for i in range(len(subjects)):
-        #       s = subjects.filter(paper_pattern_entry__paper_question__chapter_topic__subject_chapter__subject__subject_name=subjects[i])
-        #       print(subjects[i])
-        #       r = s.filter(paper_pattern_entry__paper_question__rau_type='R').
-        #       rm = list(r.values_list('marks_obtained', flat=True))
-        #       rk = sum(rm)
-        #       print(rk)
-        #       a = s.filter(paper_pattern_entry__paper_question__rau_type='A').
-        #       am = list(a.values_list('marks_obtained', flat=True))
-        #       ak = sum(am)
-        #       print(ak)
-        #       u = s.filter(paper_pattern_entry__paper_question__rau_type='U').
-        #       um = list(u.values_list('marks_obtained', flat=True))
-        #       uk = sum(um)
-        #       print(uk)
-
-        # for i in range(len(subjects)):
-        #     a = list(subjects.values_list('marks_obtained', flat=True))
-        #     k = sum(a)
-        #     print(k)
-
-        #   tot = list(a.values_list('marks_obtained', flat=True))
         context = {
             'sub': sub,
             'r_mark': r_mark,
             'a_mark': a_mark,
             'u_mark': u_mark,
+            'total_sub_mid': total_sub_mid,
+            'obtained_sub_mid': obtained_sub_mid,
+
+            'r_marks': r_marks,
+            'a_marks': a_marks,
+            'u_marks': u_marks,
+
+            'subjects': subjects,
             'total_mid': total_mid,
             'obtained_mid': obtained_mid,
 
-            'subjects': subjects,
+            'subject_list': subject_list,
+            'marks_list': marks_list,
+
+            'total_marks': total_marks,
+            'obtained_marks': obtained_marks,
+
+            'names': names,
+
         }
-
-        ######################################################################################################################
-
-        # cursor = connection.cursor()
-        # cursor.execute(
-        #     ''' SELECT sum(marks_obtained), sum(total_marks) FROM map_myschool_user_paper_pattern_entry as m, paper_pattern_entry as a,myschool_user as b, paper_question as c, paper_entry as d, paper_type as t where m.paper_pattern_entry_id=a.paper_pattern_entry_id AND m.myschool_user_id=13 and paper_type = "mid_exam" ''')
-        # mid_total_marks = cursor.fetchall()
-        return render(request, '', context)
+        return context
     else:
         return HttpResponse("<h1>Educator |!| Principal</h1>")
 
