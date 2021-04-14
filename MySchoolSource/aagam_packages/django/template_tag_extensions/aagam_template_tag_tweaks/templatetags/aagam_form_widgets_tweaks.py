@@ -267,6 +267,16 @@ def setvar(val=None):
   return val
 
 
+@register.filter(name='split_to_list')
+def split_to_list(string_to_split):
+    return string_to_split.split("/")
+
+
+@register.filter(name='from_list_index')
+def get_list_item(search_list, index):
+    return search_list[index]
+
+
 @register.simple_tag()
 def math(operand1, operator, operand2):
     add = ['add', 'addition', 'plus']
