@@ -128,9 +128,9 @@ def widget_type(field):
     return 'textinput'.
     """
     if (
-        hasattr(field, "field")
-        and hasattr(field.field, "widget")
-        and field.field.widget
+            hasattr(field, "field")
+            and hasattr(field.field, "widget")
+            and field.field.widget
     ):
         return field.field.widget.__class__.__name__.lower()
     return ""
@@ -167,8 +167,8 @@ def render_field(parser, token):
     or attribute+="value" for appending.
     """
     error_msg = (
-        '%r tag requires a form field followed by a list of attributes and values in the form attr="value"'
-        % token.split_contents()[0]
+            '%r tag requires a form field followed by a list of attributes and values in the form attr="value"'
+            % token.split_contents()[0]
     )
     try:
         bits = token.split_contents()
@@ -252,6 +252,13 @@ def get_attr(value, arg):
     return getattr(value, arg)
 
 
+@register.simple_tag(name='get_FOO_display')
+def get_FOO_display(value, arg):
+    if getattr(value, f'get_{arg}_display', False):
+        return getattr(value, f'get_{arg}_display', False)()
+    return getattr(value, arg)
+
+
 @register.filter(name='has_group')
 def has_group(user, group_name):
     return user.groups.filter(name=group_name).exists()
@@ -264,7 +271,7 @@ def has_group(path, search_string):
 
 @register.simple_tag()
 def setvar(val=None):
-  return val
+    return val
 
 
 @register.filter(name='split_to_list')
