@@ -24,6 +24,7 @@
                                                 <th>Last Name</th>
                                                 <th>Past Marks - Current Year</th>
                                                 <th>Past Marks - Previous Year</th>
+                                                <th>Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -35,6 +36,7 @@
                                                     <td>{{ student.stud.auth_user.last_name }}</td>
                                                     <td>{{ student.past_marks }}</td>
                                                     <td>{{ student.past_marks1 }}</td>
+                                                    <td><a class="btn btn-outline-info btn-sm" href="{% url 'MySchoolHome:modelobject_update_view' 'StudentPerformancePrediction' 'studentefficacy' student.stud.pk %}">Edit</a> </td>
                                                 </tr>
                                                 {% endwith %}
                                             {% endfor %}
@@ -46,6 +48,7 @@
                                                 <th>Last Name</th>
                                                 <th>Past Marks - Current Year</th>
                                                 <th>Past Marks - Previous Year</th>
+                                                <th>Action</th>
                                             </tr>
                                         </tfoot>
                                     </table>

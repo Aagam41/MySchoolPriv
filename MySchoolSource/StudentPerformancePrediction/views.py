@@ -43,7 +43,7 @@ def aagam_student_prediction(request, **kwargs):
     health = ""
 
     if prediction_data.father_education == 0:
-        father_education = "No education"
+        father_education = "No Education"
     elif prediction_data.father_education == 1:
         father_education = "Primary Education"
     elif prediction_data.father_education == 2:
@@ -257,6 +257,8 @@ def get_summative_rau_marks(subject, learner, performance_type):
 # endregion
 
 # region Bhavesh
+
+
 def get_prediction_data(request):
     pre_data = models.StudentEfficacy.objects.select_related('student_id__auth_user')
     prediction = pre_data.values('student_id__auth_user__username', 'predictions', 'student_id__auth_user__first_name',
@@ -266,7 +268,7 @@ def get_prediction_data(request):
     lmarks = pre_data.filter(predictions__gt=23, predictions__lt=45).values('predictions').count()
     fail = pre_data.filter(predictions__lt=23).values('predictions').count()
     d = [marks, pmarks, lmarks, fail]
-    return render(request, 'teac_prediction.html', {'pm': prediction, 'd': d})
+    return render(request, 'teac_prediction.html', {'pm': prediction, 'd': d})  # noqa
 
 
 def get_bhavesh_student_prediction(request):
@@ -317,9 +319,9 @@ def student_data_prediction(request):
         data.save()
         print("data is gone to database")
         # return HttpResponseRedirect('/class_detail')
-        return render(request, 'add_class.html')
+        return render(request, 'add_class.html')  # noqa
     else:
-        return render(request, 'prediction_data.html')
+        return render(request, 'prediction_data.html')  # noqa
 # endregion
 
 

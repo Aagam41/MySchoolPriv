@@ -14,6 +14,7 @@ class ModelObjectListView(PermissionRequiredMixin, LoginRequiredMixin, ListView)
     app_label = ""
     model_label = ""
     template_label = ""
+    paginate_by = 25
 
     def dispatch(self, request, *args, **kwargs):
         self.app_label = kwargs.get('app_label', None)
@@ -32,8 +33,9 @@ class ModelObjectListView(PermissionRequiredMixin, LoginRequiredMixin, ListView)
     def get_queryset(self):
         filters = {}
         for key, value in self.request.GET.items():
-            if value != '':
-                filters[f'{key}__icontains'] = value
+            if key != "page":
+                if value != '':
+                    filters[f'{key}__icontains'] = value
         filter_list = self.model.objects.filter(**filters)
         return filter_list
 
