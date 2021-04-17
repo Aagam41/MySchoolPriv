@@ -52,26 +52,43 @@ def feedback_panel(request):
         return render(request, 'StudentFeedback/feedback.html', context)
 
 
-@csrf_exempt
 def add(request):
-    user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
-    if request.method == "POST":
-        rate = request.POST.get('feedback_rating')
-        com = request.POST.get('feedback_comments')
-        # hjdcjhsv= question ???
-        # url: '{% url '' %}',
-
-        # < !-- url: '{% url 'student / feedback / home / ' %}', -->
-
-        try:
-            add_feed = Feedback.objects.create(map_myschool_user_standard_section__myschool_user=user_id,
-                                               feedback_rating=rate, feedback_comments=com)  # , question = ???)
+    if request.method == 'POST':
+        if request.POST.get('feedback_comments') and request.POST.get('question_id') and request.POST.get('rating0'):
+            rate = request.POST.get('rating0')
+            com = request.POST.get('feedback_comments')
+            que_id = request.POST.get('question_id')
+            user_id = request.POST.get('id')
+            add_feed = Feedback.objects.create(map_myschool_user_standard_section_id=user_id,
+                                               feedback_rating=rate, feedback_comments=com,
+                                               feedback_form_question_id=que_id)
             add_feed.save()
-            print("yes")
-            return HttpResponse("True")
-        except:
-            print("no")
-            return HttpResponse("False")
+
+            # post = Feedback()
+            # post.feedback_rating = request.POST.get('rating0')
+            # post.feedback_form_question_id = request.POST.get('question_id')
+            # post.feedback_comments = request.POST.get('feedback_comments')
+            # post.map_myschool_user_standard_section__myschool_user_id = request.POST.get('id')
+            # post.myschool_user.add(*[request.user])
+            # user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+            # post.map_myschool_user_standard_section.myschool_user_id = request.user
+            # post.save()
+
+    # if request.method == "POST":
+    #     rate = request.POST['rating0']
+    #     com = request.POST['feedback_comments']
+    #     que_id = request.POST['question_id']
+    #     print(com)
+    #     # hjdcjhsv= question ???
+    #     # url: '{% url '' %}',
+    #
+    #     # < !-- url: '{% url 'student / feedback / home / ' %}', -->
+    #
+    #     add_feed = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com,
+    #                                                             user_id=user_id,
+    #                                                             que_id=que_id)
+    #     print("yes")
+    return HttpResponse("Your Feedback saved...  :-) ")
 
 
 def add_feedback(request):
@@ -111,7 +128,7 @@ def add_feedback(request):
                                   Value(' '),
                                   F('feedback_form__subject_teacher__myschool_user__auth_user__last_name')),
                 feed_que=F('feedback_question__question_text'),
-                feed_que_id=F('feedback_question__feedback_question_id'),
+                feed_que_id=F('feedback_form_question_id'),
                 que_crd=F('feedback_question__feedback_question_credit'),
                 que_grp=F('feedback_question__question_group__question_group'),
                 que_des=F('feedback_question__question_group__description'))
