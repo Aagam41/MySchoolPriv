@@ -39,6 +39,11 @@
                                     }
                                 }],
                                 yAxes: [{
+                                ticks: {
+                                       beginAtZero: true,
+                                       max: 100,
+                                       stepSize: 20
+                                    },
                                     gridLines: {
                                         display: false
                                     }
@@ -90,19 +95,23 @@
                                 ],
                             },
                             options: {
-                                scales: {
-                                    xAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }],
-                                    yAxes: [{
-                                        gridLines: {
-                                            display: false
-                                        }
-                                    }]
-                                }
+                            scales: {
+                                xAxes: [{
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }],
+                                yAxes: [{
+                                ticks: {
+                                       beginAtZero: true,
+                                       max: 100,
+                                    },
+                                    gridLines: {
+                                        display: false
+                                    }
+                                }]
                             }
+                        }
                         });
                     </script>
                 </div>

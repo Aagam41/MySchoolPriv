@@ -1,6 +1,13 @@
+from django.shortcuts import render, HttpResponseRedirect, HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+
+from StudentPerformance import models as sp
+from MySchoolHome import views, models
 from StudentFeedback.models import *
 from StudentPerformancePrediction import models as spp
 from django.contrib.auth.models import User
+from django.http import JsonResponse
+from django.db.models import Avg, CharField
 from django.db.models.functions import Concat
 from django.db.models import F, Value, CharField
 from django.shortcuts import render
@@ -71,7 +78,7 @@ def feedback_panel(request):
             'user_group': user,
             'feed': feedback_student,
         }
-        return render(request, 'StudentFeedback/feedback.html', context)  # noqa
+        return render(request, 'StudentFeedback/feedback.html', context)
     elif request.user.groups.filter(name='Educator').exists():
         educator_context = mshv.educator_navbar(request)
         user = "educator"
@@ -81,7 +88,7 @@ def feedback_panel(request):
             'user_group': user,
             'feed_tech': feedback_tech
         }
-        return render(request, 'StudentFeedback/feedback.html', context)# noqa
+        return render(request, 'StudentFeedback/feedback.html', context)
     elif request.user.groups.filter(name='Principal').exists():
         navbar = mshv.principal_navbar()
         user = "principal"
@@ -91,7 +98,46 @@ def feedback_panel(request):
             'user_group': user,
             'feed_tech': feedback_tech
         }
-        return render(request, 'StudentFeedback/feedback.html', context) # noqa
+        return render(request, 'StudentFeedback/feedback.html', context)
+
+
+def add(request):
+    if request.method == 'POST':
+        if request.POST.get('feedback_comments') and request.POST.get('question_id') and request.POST.get('rating0'):
+            rate = request.POST.get('rating0')
+            com = request.POST.get('feedback_comments')
+            que_id = request.POST.get('question_id')
+            user_id = request.POST.get('id')
+            add_feed = Feedback.objects.create(map_myschool_user_standard_section_id=user_id,
+                                               feedback_rating=rate, feedback_comments=com,
+                                               feedback_form_question_id=que_id)
+            add_feed.save()
+
+            # post = Feedback()
+            # post.feedback_rating = request.POST.get('rating0')
+            # post.feedback_form_question_id = request.POST.get('question_id')
+            # post.feedback_comments = request.POST.get('feedback_comments')
+            # post.map_myschool_user_standard_section__myschool_user_id = request.POST.get('id')
+            # post.myschool_user.add(*[request.user])
+            # user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+            # post.map_myschool_user_standard_section.myschool_user_id = request.user
+            # post.save()
+
+    # if request.method == "POST":
+    #     rate = request.POST['rating0']
+    #     com = request.POST['feedback_comments']
+    #     que_id = request.POST['question_id']
+    #     print(com)
+    #     # hjdcjhsv= question ???
+    #     # url: '{% url '' %}',
+    #
+    #     # < !-- url: '{% url 'student / feedback / home / ' %}', -->
+    #
+    #     add_feed = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com,
+    #                                                             user_id=user_id,
+    #                                                             que_id=que_id)
+    #     print("yes")
+    return HttpResponse("Your Feedback saved...  :-) ")
 
 
 def add_feedback(request):
@@ -104,7 +150,8 @@ def add_feedback(request):
         subjects = [i['feedback_form__subject_teacher__subject__subject_name'] for i in
                     ab.values('feedback_form__subject_teacher__subject__subject_name')]
 
-        subject_name = list(ab.values_list('feedback_form__subject_teacher__subject__subject_name', flat=True).distinct())
+        subject_name = list(
+            ab.values_list('feedback_form__subject_teacher__subject__subject_name', flat=True).distinct())
         teacher_name = list(ab.filter(feedback_form__subject_teacher__myschool_user__auth_user__is_staff=True) \
                             .annotate(
             full_teacher_name=Concat(F('feedback_form__subject_teacher__myschool_user__auth_user__first_name'),
@@ -117,20 +164,30 @@ def add_feedback(request):
         question_description = ab.values_list('feedback_question__question_group__description', flat=True)
         subjects_list = list()
         questions = dict()
+        questions_id = dict()
         sub = dict()
+
         for i in subject_name:
             subjects_list.append(i)
             sub[i] = ab.filter(
                 feedback_form__subject_teacher__subject__subject_name=i) \
-                          .values('feedback_form__subject_teacher__subject__subject_name') \
-                          .annotate(
+                .values('feedback_form__subject_teacher__subject__subject_name') \
+                .annotate(
                 teach_name=Concat(F('feedback_form__subject_teacher__myschool_user__auth_user__first_name'),
                                   Value(' '),
                                   F('feedback_form__subject_teacher__myschool_user__auth_user__last_name')),
                 feed_que=F('feedback_question__question_text'),
+                feed_que_id=F('feedback_form_question_id'),
                 que_crd=F('feedback_question__feedback_question_credit'),
                 que_grp=F('feedback_question__question_group__question_group'),
                 que_des=F('feedback_question__question_group__description'))
+
+            for k in sub[i]:
+                if k['feedback_form__subject_teacher__subject__subject_name'] in questions_id:
+                    questions_id[k['feedback_form__subject_teacher__subject__subject_name']].append(
+                        k['feed_que_id'])
+                else:
+                    questions_id[k['feedback_form__subject_teacher__subject__subject_name']] = [k['feed_que_id']]
 
             for j in sub[i]:
                 if j['feedback_form__subject_teacher__subject__subject_name'] in questions:
@@ -139,8 +196,22 @@ def add_feedback(request):
                 else:
                     questions[j['feedback_form__subject_teacher__subject__subject_name']] = [j['feed_que']]
 
-
-
+            # < !--                                { %
+            # for value in value_list %}-->
+            # for k in sub[i]:
+            #     if request.method == "POST":
+            #         rate = request.POST.get('feedback_rating')
+            #         com = request.POST.get('feedback_comments')
+            #         try:
+            #             add_feed = Feedback.objects.create(map_myschool_user_standard_section__myschool_user=user_id, feedback_rating=rate, feedback_comments=com)
+            #             add_feed.save()
+            #             # print.success(request, "  Feedback Sent..... :-)  ")
+            #             print("yes")
+            #             return render(request, 'StudentFeedback/add_feedback.html')
+            #         except:
+            #             print("no")
+            #         # r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
+            #         # r_c.save()
 
             # for k in sub[i]:
             #     if request.method == "POST":
@@ -148,6 +219,18 @@ def add_feedback(request):
             #         com = request.POST['com']
             #         r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
 
+        questions_list = list(get_all_values(questions))
+        questions_id_list = list(get_all_values(questions_id))
+
+        # questions_list = list()
+        list_of_dict_values = questions.values()
+        for i, j in questions.items():
+            questions_list = j
+        # questions_id_list = list()
+        for i, j in questions_id.items():
+            questions_id_list = j
+
+        res = {questions_id_list[i]: questions_list[i] for i in range(len(questions_id_list))}
 
         context = {
             'form_question': form_question,
@@ -157,25 +240,22 @@ def add_feedback(request):
             'subject': subject_name,
             'sub': sub,
             'all': questions,
+            'all_id': questions_id,
+            'mix': res,
         }
-        return render(request, 'StudentFeedback/add_feedback.html', context)# noqa
+        return render(request, 'StudentFeedback/add_feedback.html', context)
 
-#
-# def add(request):
-#         if request.method == "POST":
-#             rate = request.POST.get('feedback_rating')
-#             com = request.POST.get('feedback_comments')
-#             hjdcjhsv= question ???
-#             try:
-#                 add_feed = Feedback.objects.create(map_myschool_user_standard_section__myschool_user=user_id,
-#                                                    feedback_rating=rate, feedback_comments=com, question = ???)
-#                 add_feed.save()
-#                 print("yes")
-#                 return render(request, 'StudentFeedback/add_feedback.html')
-#             except:
-#                 print("no")
-#             # r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
-#             # r_c.save()
+
+def get_all_values(d):
+    if isinstance(d, dict):
+        for v in d.values():
+            yield from get_all_values(v)
+    elif isinstance(d, list):
+        for v in d:
+            yield from get_all_values(v)
+    else:
+        yield d
+
 
 def form_list(request):
     if request.method == "POST":
@@ -183,7 +263,7 @@ def form_list(request):
         rate = request.POST['rate']
         com = request.POST['com']
         # try:
-        user_id = mshv.MySchoolUser.objects.get(auth_user=request.user)# noqa
+        user_id = mshv.MySchoolUser.objects.get(auth_user=request.user)
         r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
         sub = data.values('feedback_form__subject_teacher__subject__subject_name')
         yoda_saberize_print(sub, YodaSaberColor.RED)
@@ -205,10 +285,10 @@ def form_list(request):
 '''
 {% for d in data %}
 {% if d.feedback_form.feedback_form_status %}
-<p> <b> {{ d.feedback_form.subject_teacher.myschool_user.auth_user.username }} </b>
+<p> <b> {{ d.feedback_form.subject_teacher.myschool_user.auth_user.username }} </b> 
 <i> {{ d.feedback_form.subject_teacher.subject.subject_name }} </i>
-<u> {{ d.feedback_form.feedback_form_status }} </u>
-<b> {{d.feedback_question.question_text}} </b>
+<u> {{ d.feedback_form.feedback_form_status }} </u> 
+<b> {{d.feedback_question.question_text}} </b> 
 </p>
 {% endif %}
 {% endfor %}
@@ -242,11 +322,12 @@ def teacher_feedback(request):
             com[t.subject.subject_name].append(x[0].feedback_comments)
     return render(request, '', {'rate': rate, 'com': com})
 
+
 def feed(request):
-    context ={}
+    context = {}
     subject = request.POST.get('subject', None)
     context['subject'] = subject
-    return render(request, 'add_feedback.html', context)# noqa
+    return render(request, 'add_feedback.html', context)
 
 
 def Student_Feedback(request):
@@ -273,7 +354,7 @@ def Student_Feedback(request):
 
         res = {subjects[i]: teacher_name[i] for i in range(len(subjects))}
         c = dict(zip(subjects, teacher_name))
-                # sub_tech = {}
+        # sub_tech = {}
         # s_t = {}
         # t =[]
         # r = {}
@@ -332,15 +413,13 @@ def teacher_alternate(request):
                 map_myschool_user_standard_section__standard__standard=standard)
 
     get_subjects = Feedback.objects.filter(map_myschool_user_standard_section__standard__standard=standard).values(
-            'feedback_form_question__feedback_form__subject_teacher__subject__subject_name').distinct()
+        'feedback_form_question__feedback_form__subject_teacher__subject__subject_name').distinct()
 
     # rating = []
     # com = []
     # for i in range(a):
     #     rating += int(i[0].feedback_rating)
     #     com.append(i[0].feedback_comments)
-
-
 
     question_groups = [i['feedback_form_question__feedback_question__question_group__question_group'] for i in
                        a.values('feedback_form_question__feedback_question__question_group__question_group').distinct()]

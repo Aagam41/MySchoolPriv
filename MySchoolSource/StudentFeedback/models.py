@@ -8,10 +8,12 @@ from MySchoolHome.models import MySchoolUser
 
 # region Yash
 class FeedbackManager(models.Manager):
-    def retrive_feedback_forms(self, rate, com):
-        forms = self.model.objects.all()
-        r_c = self.model(feedback_rating=rate, feedback_comments=com)
-        return forms, r_c
+    def retrive_feedback_forms(self, rate, com, user_id, que_id):
+        r_c = self.model(feedback_rating=rate, feedback_comments=com,
+                         map_myschool_user_standard_section=user_id,
+                         feedback_form_question__feedback_form_question_id=que_id)
+        r_c.save()
+        return r_c
 
     def map_teacher_subject(self, sub):
         s = TblSubject.objects.get(subject_name=sub)

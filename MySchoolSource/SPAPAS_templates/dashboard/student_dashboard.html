@@ -27,6 +27,7 @@
 			},
 		],
 		},
+
 	});
 	</script>
 	</div>
@@ -75,6 +76,7 @@
 			},
 		],
 		},
+
 	});
 	</script>
                <br><h4><b>{{ student_dashboard.a_p }}%</b></h4>
@@ -133,6 +135,12 @@
                         }
                     }],
                     yAxes: [{
+                    ticks: {
+                           beginAtZero: true,
+                           max: 100,
+                           stepSize: 20
+
+                        },
                         gridLines: {
                             display: false
                         }
