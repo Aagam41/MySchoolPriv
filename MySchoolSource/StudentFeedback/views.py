@@ -1,22 +1,66 @@
-from django.shortcuts import render, HttpResponseRedirect, HttpResponse
-from StudentPerformance import models as sp
-from MySchoolHome import views, models
 from StudentFeedback.models import *
 from StudentPerformancePrediction import models as spp
 from django.contrib.auth.models import User
-from django.http import JsonResponse
-from django.db.models import Avg, CharField
 from django.db.models.functions import Concat
 from django.db.models import F, Value, CharField
 from django.shortcuts import render
 from MySchoolHome import views as mshv
 from MySchoolHome import models as msh
 from django.db.models import Sum, Max, Min, Q, Avg, F
+from StudentFeedback.forms import FormFeedback
+from django.forms import inlineformset_factory, modelformset_factory
+from django.shortcuts import render, HttpResponseRedirect, HttpResponse, redirect
+from django.http import JsonResponse
+from django.db.models import Avg, CharField
+from StudentPerformance import models as sp
+from MySchoolHome import views, models
 
 # Create your views here.
 from aagam_packages.terminal_yoda.terminal_yoda import YodaSaberColor, yoda_saberize_print
 
+# region Aagam Sheth
 
+
+def aagam_select_feedback(request):
+    stud_nav = views.student_navbar(request)
+    stud = MapMySchoolUserStandardSection.objects.get(pk=stud_nav['standard_section_current']['pk'])
+    context = {
+        'navbar': stud_nav,
+    }
+    return render(request, 'StudentFeedback/feedback.html', context)
+
+
+def aagam_feedback(request):
+    model_formset = inlineformset_factory(MapMySchoolUserStandardSection,
+                                          Feedback,
+                                          fields=['feedback_form_question',
+                                                  'feedback_rating',
+                                                  'feedback_comments'],
+                                          form=FormFeedback, can_delete=False)
+    stud_nav = views.student_navbar(request)
+    stud = MapMySchoolUserStandardSection.objects.get(pk=stud_nav['standard_section_current']['pk'])
+    formset = model_formset(queryset=Feedback.objects.none(),
+                            instance=stud,
+                            initial=[{'feedback_form_question': FeedbackFormQuestion.objects.get(pk=4)},
+                                     {'feedback_form_question': FeedbackFormQuestion.objects.get(pk=5)}])
+
+    if request.method == "POST":
+        formset = model_formset(request.POST, instance=stud)
+        if formset.is_valid():
+            formset.save()
+            return redirect("/")
+
+    context = {
+        'formset': formset,
+        'navbar': stud_nav
+    }
+
+    return render(request, 'StudentFeedback/aagam_feedback.html', context)
+
+
+# endregion
+
+# region Yash Akbari
 def feedback_panel(request):
     if request.user.groups.filter(name='Learner').exists():
         navbar = mshv.student_navbar(request)
@@ -27,7 +71,7 @@ def feedback_panel(request):
             'user_group': user,
             'feed': feedback_student,
         }
-        return render(request, 'StudentFeedback/feedback.html', context)
+        return render(request, 'StudentFeedback/feedback.html', context)  # noqa
     elif request.user.groups.filter(name='Educator').exists():
         educator_context = mshv.educator_navbar(request)
         user = "educator"
@@ -37,7 +81,7 @@ def feedback_panel(request):
             'user_group': user,
             'feed_tech': feedback_tech
         }
-        return render(request, 'StudentFeedback/feedback.html', context)
+        return render(request, 'StudentFeedback/feedback.html', context)# noqa
     elif request.user.groups.filter(name='Principal').exists():
         navbar = mshv.principal_navbar()
         user = "principal"
@@ -47,7 +91,7 @@ def feedback_panel(request):
             'user_group': user,
             'feed_tech': feedback_tech
         }
-        return render(request, 'StudentFeedback/feedback.html', context)
+        return render(request, 'StudentFeedback/feedback.html', context) # noqa
 
 
 def add_feedback(request):
@@ -114,7 +158,7 @@ def add_feedback(request):
             'sub': sub,
             'all': questions,
         }
-        return render(request, 'StudentFeedback/add_feedback.html', context)
+        return render(request, 'StudentFeedback/add_feedback.html', context)# noqa
 
 #
 # def add(request):
@@ -139,7 +183,7 @@ def form_list(request):
         rate = request.POST['rate']
         com = request.POST['com']
         # try:
-        user_id = mshv.MySchoolUser.objects.get(auth_user=request.user)
+        user_id = mshv.MySchoolUser.objects.get(auth_user=request.user)# noqa
         r_c = Feedback.yash_objects.retrive_feedback_forms(rate=rate, com=com, user_id=user_id)
         sub = data.values('feedback_form__subject_teacher__subject__subject_name')
         yoda_saberize_print(sub, YodaSaberColor.RED)
@@ -161,10 +205,10 @@ def form_list(request):
 '''
 {% for d in data %}
 {% if d.feedback_form.feedback_form_status %}
-<p> <b> {{ d.feedback_form.subject_teacher.myschool_user.auth_user.username }} </b> 
+<p> <b> {{ d.feedback_form.subject_teacher.myschool_user.auth_user.username }} </b>
 <i> {{ d.feedback_form.subject_teacher.subject.subject_name }} </i>
-<u> {{ d.feedback_form.feedback_form_status }} </u> 
-<b> {{d.feedback_question.question_text}} </b> 
+<u> {{ d.feedback_form.feedback_form_status }} </u>
+<b> {{d.feedback_question.question_text}} </b>
 </p>
 {% endif %}
 {% endfor %}
@@ -202,7 +246,7 @@ def feed(request):
     context ={}
     subject = request.POST.get('subject', None)
     context['subject'] = subject
-    return render(request, 'add_feedback.html', context)
+    return render(request, 'add_feedback.html', context)# noqa
 
 
 def Student_Feedback(request):
@@ -385,3 +429,4 @@ def feedback_principal(request):
         'comments': comments,
     }
     return context
+# endregion

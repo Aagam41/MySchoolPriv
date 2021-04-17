@@ -1,42 +1,25 @@
 {% extends 'masterHTML/master.html' %}
 {% load aagam_form_widgets_tweaks %}
 {% block feedback %} active {% endblock %}
-
 {% block body %}
-
-<center>
     {% if user_group == "learner" %}
-
         <h1 class="text-center alert alert-info" >Select Subject To Give Feedback</h1>
-        <form method="POST" action="{% url 'StudentFeedback:add_feedback' %}">  <!-- Action will not come it is for testing perpose-->
-            {% csrf_token %}
-
             <div class="row">
-                {% for i, j in feed.res.items %}
-                <!-- For loop will come here to show all the subject -->
-
-
                 <div class="col-sm-4">
                     <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-                        <button name="system" value={{ i }}  onclick="location.href=/add_feedback?{{ i }}:{{ j }}" style="max-width: 840px; border-radius: 25px; border : 0px"> <!-- need to add path of button click event-->
-                            <div class="card-body" >
-
-                                <h2>{{ i|safe }}</h2>
-                                <br>
-                                <h2>{{ j|safe }}</h2>
-                            </div>
-                        </button>
+                        <a href="{% url 'StudentFeedback:add_feedback'%}">
+                           <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px">
+                               <div class="card-body" >
+                                   <h4 class="text-center alert alert-secondary">Subject: {{ subject }}</h4>
+                                    <h4 class="text-center alert alert-primary">Educator: {{ educator }}</h4>
+                               </div>
+                           </button>
+                        </a>
                     </div>
                 </div>
-
-                {% endfor %}
             </div>
 
-
-        </form>
-
-    {% elif user_group == "educator" and user_group == "principal"  %}
-
+    {% elif user_group == "educator" or user_group == "principal"  %}
         <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
         <div class="card-body">
             <b><h4>Educator Performance </h4>
@@ -130,6 +113,6 @@
 {#        </div>#}
 
     {% endif %}
-</center>
+
 
 {% endblock %}

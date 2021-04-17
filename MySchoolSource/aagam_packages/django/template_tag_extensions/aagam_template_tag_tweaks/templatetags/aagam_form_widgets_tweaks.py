@@ -1,9 +1,12 @@
 import re
 import types
 from copy import copy
+from html.parser import HTMLParser
 from urllib.parse import urlencode
 
+from django.apps import apps
 from django.template import Library, Node, TemplateSyntaxError
+from django.utils.functional import keep_lazy_text
 
 register = Library()
 
@@ -344,3 +347,17 @@ def pow(operand1, operand2):
 @register.filter(name='log')
 def log(operand1, operand2):
     return math(operand1, "log", operand2)
+
+
+@register.filter(name='aagam_strip_tag')
+@keep_lazy_text
+def aagam_strip_tag(value, tag):
+    value = str(value)
+    while f'<{tag}' in value:
+        first = value.find(f'<{tag}')
+        last = value.find('>', first)
+        value = value[:first] + value[last+1:]
+        first = value.find(f'</{tag}')
+        last = value.find('>', first)
+        value = value[:first] + value[last + 1:]
+    return value
