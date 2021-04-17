@@ -123,7 +123,7 @@ def principal_navbar():
 @login_required()
 def student_dashboard(request):
     log.debug("Student Dashboard")
-    graph_data = get_student_dashboard_graph(request, )
+    graph_data = yash_dashboard(request)
     dash = yash_dashboard(request)
     context = {'page_context': {'title': "MySchool Student Dashboard", 'titleTag': 'MySchool'},
                'navbar': student_navbar(request),
@@ -317,65 +317,65 @@ def sitemap(request):
 
 
 # region Yash
-def get_student_dashboard_graph(request):
-    navbar_context = student_navbar(request)
-    standard = request.GET.get('standard', navbar_context['standard_section_current']['standard'])
-
-    current_my_school_user = \
-        sp.MapMySchoolUserStandardSection.objects.get(myschool_user__auth_user=request.user,
-                                                      standard=standard,
-                                                      status=True)
-    yoda_saberize_print(current_my_school_user, YodaSaberColor.HOTPINK)
-
-    stud = sp.MapStudentPaperPatternEntry.objects.all().filter(
-        map_myschool_user_standard_section=current_my_school_user).select_related('paper_pattern_entry')
-
-    r_s = stud.filter(paper_pattern_entry__rau_type='R').aggregate(Avg('marks_obtained'))
-    a_s = stud.filter(paper_pattern_entry__rau_type='A').aggregate(Avg('marks_obtained'))
-    u_s = stud.filter(paper_pattern_entry__rau_type='U').aggregate(Avg('marks_obtained'))
-
-    subjects = stud.values_list(
-        'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
-        flat=True).distinct()
-
-    marks = ""
-    for i in range(len(subjects)):
-        marks = (subjects.filter(
-            paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subjects[i])) \
-            .aggregate(Avg('marks_obtained'))
-
-    assignments = stud.filter(
-        paper_pattern_entry__paper_entry__paper_type__paper_type='Assignment').aggregate(Avg('marks_obtained'))
-    pra = stud.filter(
-        paper_pattern_entry__paper_entry__paper_type__paper_type='Practical').aggregate(Avg('marks_obtained'))
-    uni = stud.filter(
-        paper_pattern_entry__paper_entry__paper_type__paper_type='Unit').aggregate(Avg('marks_obtained'))
-    mid = stud.filter(
-        paper_pattern_entry__paper_entry__paper_type__paper_type='Mid').aggregate(Avg('marks_obtained'))
-    fin = stud.filter(
-        paper_pattern_entry__paper_entry__paper_type__paper_type='Final').aggregate(Avg('marks_obtained'))
-    #total marks of r a u pending add it in context and html
-    #html is at MySchoolSource\SPAPAS_templates\dashboard\student_dashboard.html
-    #subject_paper_marks is not working same file line number 57
-    #for loops are not availabel for both the bar graphs of dashboard
-    context = {
-        'skill_graph': {
-            'r_s': r_s,
-            'a_s': a_s,
-            'u_s': u_s
-        },
-        'subjects': subjects,
-        'subject_marks': marks,
-        'subject_paper_marks': {
-            'assignments': assignments,
-            'practicals': pra,
-            'unit': uni,
-            'mid': mid,
-            'final': fin
-        }
-
-    }
-    return context
+# def get_student_dashboard_graph(request):
+#     navbar_context = student_navbar(request)
+#     standard = request.GET.get('standard', navbar_context['standard_section_current']['standard'])
+#
+#     current_my_school_user = \
+#         sp.MapMySchoolUserStandardSection.objects.get(myschool_user__auth_user=request.user,
+#                                                       standard=standard,
+#                                                       status=True)
+#     yoda_saberize_print(current_my_school_user, YodaSaberColor.HOTPINK)
+#
+#     stud = sp.MapStudentPaperPatternEntry.objects.all().filter(
+#         map_myschool_user_standard_section=current_my_school_user).select_related('paper_pattern_entry')
+#
+#     r_s = stud.filter(paper_pattern_entry__rau_type='R').aggregate(Avg('marks_obtained'))
+#     a_s = stud.filter(paper_pattern_entry__rau_type='A').aggregate(Avg('marks_obtained'))
+#     u_s = stud.filter(paper_pattern_entry__rau_type='U').aggregate(Avg('marks_obtained'))
+#
+#     subjects = stud.values_list(
+#         'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name',
+#         flat=True).distinct()
+#
+#     marks = ""
+#     for i in range(len(subjects)):
+#         marks = (subjects.filter(
+#             paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name=subjects[i])) \
+#             .aggregate(Avg('marks_obtained'))
+#
+#     assignments = stud.filter(
+#         paper_pattern_entry__paper_entry__paper_type__paper_type='Assignment').aggregate(Avg('marks_obtained'))
+#     pra = stud.filter(
+#         paper_pattern_entry__paper_entry__paper_type__paper_type='Practical').aggregate(Avg('marks_obtained'))
+#     uni = stud.filter(
+#         paper_pattern_entry__paper_entry__paper_type__paper_type='Unit').aggregate(Avg('marks_obtained'))
+#     mid = stud.filter(
+#         paper_pattern_entry__paper_entry__paper_type__paper_type='Mid').aggregate(Avg('marks_obtained'))
+#     fin = stud.filter(
+#         paper_pattern_entry__paper_entry__paper_type__paper_type='Final').aggregate(Avg('marks_obtained'))
+#     #total marks of r a u pending add it in context and html
+#     #html is at MySchoolSource\SPAPAS_templates\dashboard\student_dashboard.html
+#     #subject_paper_marks is not working same file line number 57
+#     #for loops are not availabel for both the bar graphs of dashboard
+#     context = {
+#         'skill_graph': {
+#             'r_s': r_s,
+#             'a_s': a_s,
+#             'u_s': u_s
+#         },
+#         'subjects': subjects,
+#         'subject_marks': marks,
+#         'subject_paper_marks': {
+#             'assignments': assignments,
+#             'practicals': pra,
+#             'unit': uni,
+#             'mid': mid,
+#             'final': fin
+#         }
+#
+#     }
+#     return context
 
 
 # endregion
