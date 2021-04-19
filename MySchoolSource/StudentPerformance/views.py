@@ -1,5 +1,6 @@
 import json
 import random
+from pprint import pprint
 
 from django.apps import apps
 from django.conf import settings
@@ -96,7 +97,7 @@ def performance_panel(request, **kwargs):
             return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
 
     elif request.user.groups.filter(name='Principal').exists():
-        navbar = mshv.principal_navbar()
+        navbar = mshv.principal_navbar(request)
         subject_educator = sp.MapMySchoolUserSubject.objects.filter(
             subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
         map_id = sp.MapMySchoolUserStandardSection.objects \
@@ -170,7 +171,7 @@ def student_performance(request, **kwargs):
         }
         return render(request, 'StudentPerformance/educator_panel_student_list.html', context)
     elif request.user.groups.filter(name='Principal').exists():
-        navbar = mshv.principal_navbar()
+        navbar = mshv.principal_navbar(request)
         subject_educator = sp.MapMySchoolUserSubject.objects.filter(
             subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
         map_id = sp.MapMySchoolUserStandardSection.objects \
@@ -244,6 +245,8 @@ def get_teacher_assessment_performer_level_count_graph(request, subject, learner
         'mid_count': mid_count,
         'low_count': low_count,
     }
+
+    pprint(context)
 
     return context
 
