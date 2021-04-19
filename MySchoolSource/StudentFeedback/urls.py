@@ -9,7 +9,8 @@ app_name = "StudentFeedback"
 
 # region Aagam Sheth
 urlpatterns = [
-    path('student/aagam_feedback/', views.aagam_feedback, name="add_feedback"),
+    path('student/aagam_feedback/', views.aagam_select_feedback, name="aagam_select_feedback"),
+    path('student/aagam_add_feedback/<int:pk>/', views.aagam_feedback, name="aagam_add_feedback"),
 ]
 # endregion
 

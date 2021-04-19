@@ -16,12 +16,3 @@ class FormFeedback(ModelForm):
         model = models.Feedback
         fields = ['feedback_form_question', 'feedback_rating', 'feedback_comments']
         widgets = {'feedback_comments': forms.Textarea(attrs={'cols': 80, 'rows': 5})}
-
-    # def __init__(self, *args, **kwargs):
-    #     super().__init__()
-    #     user = kwargs.pop('user', '')
-    #     feedback_form_question = kwargs.pop('feedback_form_question', '')
-    #     self.fields['user_defined_code'] = \
-    #         forms.ModelChoiceField(queryset=FeedbackFormQuestion.objects.filter(
-    #             map_myschool_user_standard_section=user, feedback_form_question=feedback_form_question))
-    #     self.fields['unique_code'] = forms.CharField(max_length=15)
