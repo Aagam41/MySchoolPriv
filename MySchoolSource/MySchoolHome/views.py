@@ -161,7 +161,7 @@ def educator_dashboard(request):
         True
     )
 
-    graph_data = get_educator_dashboard(request)
+    graph_data = get_educator_dashboard()
     context = {'page_context': {'title': "MySchool Educator Dashboard",
                                 'titleTag': 'MySchool'},
                'navbar': navbar,
@@ -454,11 +454,10 @@ def get_educator_graph_details():
 
 
 
-def graph_teacher_dashboard(user_id,request):
-    educator_context = educator_navbar(request)
-    std = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
-    sec = request.GET.get('section', educator_context['section'].first()['section'])
-    sub = request.GET.get('tblsubject', educator_context['user_subject'].first().subject)
+def graph_teacher_dashboard(user_id):
+    sub = "Mathematics 9709"
+    std = 9
+    sec = 'C'
     data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
         filter(map_myschool_user_standard_section__myschool_user=user_id,
                paper_pattern_entry__paper_entry__paper_type__paper_type__contains="Unit Test")
@@ -475,11 +474,10 @@ def graph_teacher_dashboard(user_id,request):
     return dic
 
 
-def Overall_class_performance(paperType,request):
-    educator_context = educator_navbar(request)
-    std = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
-    sec = request.GET.get('section', educator_context['section'].first()['section'])
-    sub = request.GET.get('tblsubject', educator_context['user_subject'].first().subject)
+def Overall_class_performance(paperType):
+    sub = "Mathematics 9709"
+    std = 9
+    sec = 'C'
     data = sp.MapStudentPaperPatternEntry.objects.select_related('paper_pattern_entry').\
         filter(paper_pattern_entry__paper_entry__paper_type__paper_type__contains=paperType)
     marks = data.filter(
@@ -491,7 +489,9 @@ def Overall_class_performance(paperType,request):
     return actual_marks
 
 
-def get_educator_dashboard(request):
+def get_educator_dashboard():
+    std = 9
+    sec = 'C'
     data = sp.MapStudentPaperPatternEntry.objects.select_related('map_myschool_user_standard_section__myschool_user__auth_user')
     tp = data.filter(marks_obtained__gt=21).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
     pp = data.filter(marks_obtained__gt=15).values('map_myschool_user_standard_section__myschool_user__auth_user__username')
@@ -500,7 +500,7 @@ def get_educator_dashboard(request):
                   distinct())
     minMarks = {}
     for i in userId:
-        minMarks.update(graph_teacher_dashboard(i,request))
+        minMarks.update(graph_teacher_dashboard(i))
     minMarks_values = sorted(minMarks.values())  # Sort the values
     sorted_minMarks = {}
 
@@ -516,9 +516,9 @@ def get_educator_dashboard(request):
         actual_user.append(list(uname.values_list('auth_user__username', flat=True).filter(myschool_user_id=i)))
     sorted_user = list(itertools.chain.from_iterable(actual_user))[:10]
     sorted_values = (list(sorted_minMarks.values()))[:10]
-    unit_Marks = Overall_class_performance("Unit Test",request)
-    mid_sem = Overall_class_performance("Mid Unit Test",request)
-    assignments = Overall_class_performance("Assignment",request)
+    unit_Marks = Overall_class_performance("Unit Test")
+    mid_sem = Overall_class_performance("Mid Unit Test")
+    assignments = Overall_class_performance("Assignment")
     context = {
                't': tp, 'p': pp, 'l': lp,
                'user': sorted_user,
