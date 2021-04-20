@@ -232,30 +232,6 @@ def form_list(request):
     else:
         pass
 
-
-'''
-{% for d in data %}
-{% if d.feedback_form.feedback_form_status %}
-<p> <b> {{ d.feedback_form.subject_teacher.myschool_user.auth_user.username }} </b> 
-<i> {{ d.feedback_form.subject_teacher.subject.subject_name }} </i>
-<u> {{ d.feedback_form.feedback_form_status }} </u> 
-<b> {{d.feedback_question.question_text}} </b> 
-</p>
-{% endif %}
-{% endfor %}
-<p>
-{{ subject.subject_name }}
-{{ f[0].feedback_form_question.feedback_form.subject_teacher.subject.subject_name }}
-{{ a = Feedback.yash_objects.map_teacher_subject("Mathematics 9709") }}
-</p>
-'''
-
-'''
-for x in t:
-...     print(x.feedback_form_question.feedback_form.subject_teacher.subject.subject_name)
-'''
-
-
 def teacher_feedback(request):
     user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
     myschool_user = MySchoolUser.objects.get(auth_user=User.objects.get(id=user_id))
@@ -412,11 +388,10 @@ def teacher_alternate(request):
 
 
 def feedback_principal(request):
-    educator_navbar = mshv.educator_navbar(request)
+    principal_navbar = mshv.principal_navbar()
     user_id = MySchoolUser.objects.get(request.user).values('myschool_user_id')
-    standard = request.GET.get('standard', educator_navbar['standard'].first()['subject__standard'])
-    section = request.GET.get('section', educator_navbar['section'].first()['section'])
-    subject = request.GET.get('tblsubject', educator_navbar['subject'].first())
+    standard = request.GET.get('standard', principal_navbar['standard'].first().standard)
+    section = request.GET.get('section', principal_navbar['section'].first()['section'])
     a = Feedback.objects.select_related('feedback_form_question') \
         .filter(feedback_form_question__feedback_form__subject_teacher__myschool_user=user_id,
                 map_myschool_user_standard_section__standard__standard=standard)

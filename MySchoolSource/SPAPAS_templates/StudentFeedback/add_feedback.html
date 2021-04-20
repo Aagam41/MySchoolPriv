@@ -22,13 +22,13 @@
 
                                 <table class="table table-hover">
                                     <thead>
-                                        <th scope="col" colspan="5">Questions</th>
+                                        <th scope="col" colspan="6">Questions</th>
                                         <th scope="col">Ratings</th>
                                         <th scope="col">Comments</th>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td scope="row" colspan="3"> {{ value_list }}  </td>
+                                            <td scope="row" colspan="4"> {{ value_list }}  </td>
                                             <td scope="row">  <input type="hidden" name="question_id" id="question_id" value="{{ key }}"> </td>
                                             <td scope="row">  <input type="hidden" name="id" id="id" value="{{ request.user.id }}"> </td>
                                             <td scope="row">
@@ -49,10 +49,7 @@
 
                                     </tbody>
                                 </table>
-                                <input type="submit" class="btn btn-primary feedback_model" data-toggle="button" value="submit" aria-pressed="false" style="align-items: left;">
-<!--                                <a href="{% url 'StudentFeedback:feed_save' %}" class="btn btn-primary feedback_model" data-toggle="button" aria-pressed="false" style="align-items: left;">-->
-<!--                                    Submit-->
-<!--                                </a>-->
+                                <input type="submit" class="btn btn-primary" id="feedback_model" data-toggle="button" value="submit" aria-pressed="false" style="align-items: left;">
                             {% endfor %}
                             </form>
 
@@ -76,7 +73,9 @@
     {% block custom_js %}
         <script>
             $(document).ready(function(){
-                $(document).on("click", ".feedback_model", function(){
+                $(document).on("click", "#feedback_model", function(){
+                    $(this).attr("disabled","disabled")
+                    $(this).text("Sending Feedback...")
                 .done(function(response){
                         if(response=="True"){
                             alert(" Feedback Sent... :-)  ")
