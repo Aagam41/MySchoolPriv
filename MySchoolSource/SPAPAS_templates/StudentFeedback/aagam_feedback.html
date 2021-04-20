@@ -21,9 +21,8 @@
                         <tbody>
                             {% for form in formset %}
                                 <tr>
-                                    <td>{{ form.feedback_form_question|attr:"disabled" }}</td>
+                                    <td>{{ form.feedback_form_question }}</td>
                                     <td>
-                                        {{ form.feedback_rating.errors }}
                                         <fieldset class="rating">
                                             {% for rating in form.feedback_rating %}
                                                 {{ rating|aagam_strip_tag:"label"|safe }}<label for="{{ rating.id_for_label }}"></label>

@@ -188,7 +188,7 @@ def principal_dashboard(request):
 
     if (not IS_DEVELOPMENT) or (request.GET.get('standard', navbar['standard'].first().standard) in ['9', '10']):
         rau = get_principal_dashboard_rau_count_graph(request, subject, map_id)
-        lowest_performer = get_principal_assessment_performer_level_count_graph(request, subject, map_id, 'Formative')
+        # lowest_performer = get_principal_assessment_performer_level_count_graph(request, subject, map_id, 'Formative')
         yoda_saberize_print(rau)
 
     graph_data = get_princ_dashboard(request)

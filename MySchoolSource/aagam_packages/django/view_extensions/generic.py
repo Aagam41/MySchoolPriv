@@ -185,10 +185,7 @@ class ModelObjectCreateView(SuccessMessageMixin, PermissionRequiredMixin, LoginR
         self.template_label = kwargs.get('template_label', None)
         self.template_name = self.get_template_name_label()
 
-        if self.request.user.groups.filter(name='Learner').exists():
-            self.success_url = reverse_lazy('MySchoolHome:home')
-        else:
-            self.success_url = self.get_success_url_label()
+        self.success_url = self.request.GET.get('next', self.get_success_url_label())
 
         self.permission_required = self.get_permissions_required_label()
         try:
@@ -284,7 +281,7 @@ class ModelObjectUpdateView(SuccessMessageMixin, PermissionRequiredMixin, LoginR
         self.template_label = kwargs.get('template_label', None)
         self.template_name = self.get_template_name_label()
 
-        self.success_url = self.get_success_url_label()
+        self.success_url = self.request.GET.get('next', self.get_success_url_label())
 
         self.permission_required = self.get_permissions_required_label()
         print(self.get_permissions_required_label())
@@ -348,7 +345,7 @@ class ModelObjectUpdateView(SuccessMessageMixin, PermissionRequiredMixin, LoginR
     def get_success_message(self, cleaned_data):
         return self.success_message % dict(
             cleaned_data,
-            object=self.object(),
+            object=self.get_object(),
         )
 
     def get_permissions_required_label(self, permission=None, permission_type=None):
