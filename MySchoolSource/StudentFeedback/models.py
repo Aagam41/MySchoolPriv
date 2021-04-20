@@ -66,7 +66,7 @@ class FeedbackFormQuestion(amdl.AagamBaseModel):
         db_table = 'feedback_form_question'
 
     def __str__(self):
-        return f'{self.feedback_form} : {self.feedback_question}'
+        return f'{self.feedback_question}'
 
 
 class Feedback(amdl.AagamBaseModel):
@@ -74,7 +74,7 @@ class Feedback(amdl.AagamBaseModel):
     feedback_form_question = models.ForeignKey('FeedbackFormQuestion', models.DO_NOTHING)
     map_myschool_user_standard_section = models.ForeignKey(MapMySchoolUserStandardSection, models.DO_NOTHING)
     feedback_rating = models.IntegerField()
-    feedback_comments = models.TextField()
+    feedback_comments = models.TextField(blank=True, null=True)
     feedback_date = models.DateTimeField(auto_now_add=True)
 
     yash_objects = FeedbackManager()
@@ -90,8 +90,6 @@ class FeedbackQuestion(amdl.AagamBaseModel):
     feedback_question_id = models.AutoField(primary_key=True)
     question_text = models.TextField()
     feedback_question_credit = models.IntegerField()
-    # question_group = models.TextField()
-    # description = models.TextField()
     question_group = models.ForeignKey('FeedbackQuestionGroup', models.DO_NOTHING)
 
     yash_objects = FeedbackManager()
@@ -100,7 +98,7 @@ class FeedbackQuestion(amdl.AagamBaseModel):
         db_table = 'feedback_question'
 
     def __str__(self):
-        return f'{self.question_group} : {self.question_text}'
+        return f'{self.question_text}'
 
 
 class FeedbackQuestionGroup(amdl.AagamBaseModel):

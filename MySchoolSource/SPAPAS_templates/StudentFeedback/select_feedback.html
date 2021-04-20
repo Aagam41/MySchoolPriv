@@ -1,0 +1,39 @@
+{% extends 'masterHTML/master.html' %}
+{% load aagam_form_widgets_tweaks %}
+{% block feedback %} active {% endblock %}
+{% block body %}
+        <h1 class="text-center mx-5 alert alert-info">Select Subject To Give Feedback</h1>
+            <div class="row">
+            {% if feedback_forms is not None %}
+                {% for feedback_form in feedback_forms %}
+                    <div class="col-sm-auto">
+                        <div class="card bg-light mx-auto p-2 shadow" style="border-radius: 25px;">
+                            <a href="{% url 'StudentFeedback:aagam_add_feedback' feedback_form.pk %}{{ request.get_full_path|split_to_list|from_list_index:3 }}">
+                                <div class="card-body text-center">
+                                    <button type="submit" class="p-4 border-0" style="border-radius: 25px;">
+                                        <h4 class="text-center alert alert-secondary"><small class="text-muted">Subject:</small> <strong>{{ feedback_form.subject_teacher.subject.subject_name }}</strong></h4>
+                                        <h4 class="text-center alert alert-primary"><small class="text-muted">Educator:</small> <strong>{{ feedback_form.subject_teacher.myschool_user.auth_user.first_name }} {{ feedback_forms.subject_teacher.myschool_user.auth_user.last_name }}</strong></h4>
+                                    </button>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-sm-auto">
+                        <div class="card bg-light mx-auto p-2 shadow" style="border-radius: 25px;">
+                            <div class="card-body text-center">
+                                <button type="submit" class="p-4 border-0" style="border-radius: 25px;">
+                                    <h4 class="text-center alert alert-danger">
+                                        You are not eligible to give feedback for this standard.
+                                    </h4>
+                                    <h4 class="text-center alert alert-info">
+                                        <small class="text-muted">Please select your current standard from the top left selection.</small>
+                                    </h4>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+            {% endif %}
+            </div>
+{% endblock %}

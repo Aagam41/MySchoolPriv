@@ -129,7 +129,7 @@ def aagam_student_prediction(request, **kwargs):
     context = {'page_context': {'title': "MySchool Student Prediction", 'titleTag': 'Student Prediction'},
                'navbar': views.student_navbar(request) if request.user.groups.filter(name='Learner').exists() \
                    else views.educator_navbar(request) if request.user.groups.filter(name='Educator').exists() \
-                   else views.principal_navbar() if request.user.groups.filter(name='Principal').exists() \
+                   else views.principal_navbar(request) if request.user.groups.filter(name='Principal').exists() \
                    else PermissionError,
                'learner_data': learner_data,
                'prediction': {

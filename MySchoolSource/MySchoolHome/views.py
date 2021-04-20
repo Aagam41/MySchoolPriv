@@ -1,5 +1,6 @@
 import json
 import random
+from pprint import pprint
 
 from django.apps import apps
 from django.conf import settings
@@ -13,7 +14,6 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.forms import UserCreationForm
 
 from MySchool.settings import IS_DEVELOPMENT
-#from MySchool.settings import IS_DEVELOPMENT
 from MySchoolHome import forms
 from django.core import serializers
 from django.db.models import Sum, Max, Min, Q, Avg
@@ -45,7 +45,19 @@ class MshModelListView(generic.ModelObjectListView):
         context['display_fields'] = [field.replace('_', ' ').title() for field in self.get_modelobject_fields_label()]
         context['navbar'] = student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
             else educator_navbar(self.request) if self.request.user.groups.filter(name='Educator').exists() \
-            else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
+            else principal_navbar(self.request) if self.request.user.groups.filter(name='Principal').exists() \
+            else PermissionError
+        return context
+
+
+class MshModelDetailView(generic.ModelObjectListView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['fields'] = [field for field in self.get_modelobject_fields_label()]
+        context['display_fields'] = [field.replace('_', ' ').title() for field in self.get_modelobject_fields_label()]
+        context['navbar'] = student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
+            else educator_navbar(self.request) if self.request.user.groups.filter(name='Educator').exists() \
+            else principal_navbar(self.request) if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
 
@@ -55,7 +67,7 @@ class MshModelUpdateView(generic.ModelObjectUpdateView):
         context = super().get_context_data(**kwargs)
         context['navbar'] = student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
             else educator_navbar(self.request) if self.request.user.groups.filter(name='Educator').exists() \
-            else principal_navbar() if self.request.user.groups.filter(name='Principal').exists() \
+            else principal_navbar(self.request) if self.request.user.groups.filter(name='Principal').exists() \
             else PermissionError
         return context
 
@@ -65,8 +77,6 @@ class MshModelUpdateView(generic.ModelObjectUpdateView):
 
 @login_required()
 def home(request):
-    yoda_saberize_print(request.get_full_path(), YodaSaberColor.BLACK, YodaSaberColor.LIGHTGOLDENRODYELLOW)
-
     if Group.objects.get(name='Learner') in request.user.groups.all():
         return redirect("MySchoolHome:student_dashboard")
     elif Group.objects.get(name='Educator') in request.user.groups.all():
@@ -74,7 +84,6 @@ def home(request):
     elif Group.objects.get(name='Principal') in request.user.groups.all():
         return redirect("MySchoolHome:principal_dashboard")
     elif Group.objects.get(name='Staff') in request.user.groups.all():
-        #return redirect("admin/")
         return redirect("MySchoolHome:staff_dashboard")
     else:
         return HttpResponse(status=403)
@@ -92,7 +101,7 @@ def student_navbar(request):
     subject = sp.TblSubject.objects.filter(standard__in=map_active_id.values("standard"))
     context = {'standard_section': map_id.filter(status=True),
                'section': sections,
-               'standard_section_current': map_active_id.first(),
+               'standard_section_current': map_active_id.reverse().first(),
                'subject': subject}
     return context
 
@@ -108,8 +117,10 @@ def educator_navbar(request):
     return context
 
 
-def principal_navbar():
-    standard = sp.TblStandard.objects.all()
+def principal_navbar(request):
+    map_id = sp.MapMySchoolUserStandardSection.objects.all()
+    available_standard = map_id.values_list('standard', flat=True).distinct()
+    standard = sp.TblStandard.objects.filter(standard__in=available_standard)
     sections = sp.MapMySchoolUserStandardSection.objects.values('section').distinct()
     context = {'section': sections,
                'standard': standard}
@@ -162,7 +173,7 @@ def educator_dashboard(request):
 
 @login_required()
 def principal_dashboard(request):
-    navbar = principal_navbar()
+    navbar = principal_navbar(request)
 
     subject_educator = sp.MapMySchoolUserSubject.objects.filter(
         subject__standard=request.GET.get('standard', navbar['standard'].first().standard))
@@ -177,6 +188,7 @@ def principal_dashboard(request):
 
     if (not IS_DEVELOPMENT) or (request.GET.get('standard', navbar['standard'].first().standard) in ['9', '10']):
         rau = get_principal_dashboard_rau_count_graph(request, subject, map_id)
+        # lowest_performer = get_principal_assessment_performer_level_count_graph(request, subject, map_id, 'Formative')
         yoda_saberize_print(rau)
 
     graph_data = get_princ_dashboard(request)
@@ -198,6 +210,54 @@ def staff_dashboard(request):
 
 
 # region Dashboard Graph Functions
+def get_principal_assessment_performer_level_count_graph(request, subject, learner, performance_type):
+    total_marks_obtained = sp.MapStudentPaperPatternEntry.objects \
+        .filter(map_myschool_user_standard_section__in=learner,
+                paper_pattern_entry__paper_entry__subject__subject_name=subject,
+                paper_pattern_entry__paper_entry__paper_type__assessment_type=get_performance_type(performance_type)) \
+        .values('paper_pattern_entry__paper_entry', 'map_myschool_user_standard_section') \
+        .order_by('map_myschool_user_standard_section', 'paper_pattern_entry__paper_entry', ) \
+        .annotate(total_marks_obtained=Sum('marks_obtained')).order_by('-total_marks_obtained')
+
+    paper_type = sp.PaperType.objects.filter(assessment_type=get_performance_type(performance_type))
+
+    paper_wise_total_marks_obtained = dict()
+    cutoff_marks = dict()
+    top_count = dict()
+    mid_count = dict()
+    low_count = dict()
+
+    for paper in paper_type:
+        paper_wise_total_marks_obtained[paper.paper_type] = \
+            total_marks_obtained.filter(
+                paper_pattern_entry__paper_entry__paper_type=paper).order_by('-total_marks_obtained')
+
+        cutoff_marks[paper.paper_type] = int((paper.out_of / 100) * 33)
+
+        top_cutoff = (cutoff_marks[paper.paper_type] * 2) + (cutoff_marks[paper.paper_type] / 2)
+
+        top_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__gte=top_cutoff).count()
+
+        mid_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lt=top_cutoff,
+                    total_marks_obtained__gt=cutoff_marks[paper.paper_type]).count()
+        low_count[paper.paper_type] = paper_wise_total_marks_obtained[paper.paper_type] \
+            .filter(total_marks_obtained__lte=cutoff_marks[paper.paper_type]).count()
+
+    context = {
+        'paper_wise': paper_wise_total_marks_obtained,
+        'cutoff_marks': cutoff_marks,
+        'top_count': top_count,
+        'mid_count': mid_count,
+        'low_count': low_count,
+    }
+
+    yoda_saberize_print(context, YodaSaberColor.RED)
+
+    return context
+
+
 def get_principal_dashboard_rau_count_graph(request, subject, learner):
     total_marks_obtained = sp.MapStudentPaperPatternEntry.objects.filter(
         map_myschool_user_standard_section__in=learner,
@@ -286,11 +346,11 @@ def get_teacher_assessment_performer_level_count_graph(request, subject, learner
 def sitemap(request):
     python_lines = str(utils.count_lines("*.py"))
     html_lines = str(utils.count_lines("*.html"))
-    text_lines = str(utils.count_lines("*.txt"))
+    text_lines = str(utils.count_lines("*.txt")) or 0
     json_lines = str(utils.count_lines("*.json"))
     pickled_lines = str(utils.count_lines("*.pickle"))
     total_lines = str(utils.count_lines("*.*"))
-    html_static_files_lines = str(utils.count_lines("*.*", "aagam_static"))
+    html_static_files_lines = str(utils.count_lines("*.*", "static"))
     context = f'''
     <html>
         <head>
@@ -551,7 +611,9 @@ def get_princ_dashboard(request):
                }
     return context
 # endregion
-# region Brijesh Sukhadiya,Nishil Shah
+
+
+# region Brijesh Sukhadiya, Nishil Shah
 def add_assignment(request):
     return render(request, 'MySchoolHome/add_assignment.html')
 # endregion

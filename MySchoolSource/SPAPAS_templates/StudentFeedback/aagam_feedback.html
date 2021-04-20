@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+{% load aagam_form_widgets_tweaks %}
+{% load static %}
+{% include 'masterHTML/master.html' %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="card bg-light shadow" style="border-radius: 25px;">
+        <div class="text-center card-body">
+            <h4 class="text-center alert alert-secondary"><small class="text-muted">Subject:</small> <strong>{{ feedback_form.subject_teacher.subject.subject_name }}</strong></h4>
+                                    <h4 class="text-center alert alert-primary"><small class="text-muted">Educator:</small> <strong>{{ feedback_form.subject_teacher.myschool_user.auth_user.first_name }} {{ feedback_forms.subject_teacher.myschool_user.auth_user.last_name }}</strong></h4>
+            <form method="POST">
+                {% csrf_token %}
+                {{ formset.management_form }}
+                <table class="table table-responsive table-hover">
+                        <thead>
+                            <th scope="col">Questions</th>
+                            <th scope="col">Ratings</th>
+                            <th scope="col">Comments</th>
+                        </thead>
+                        <tbody>
+                            {% for form in formset %}
+                                <tr>
+                                    <td>{{ form.feedback_form_question }}</td>
+                                    <td>
+                                        <fieldset class="rating">
+                                            {% for rating in form.feedback_rating %}
+                                                {{ rating|aagam_strip_tag:"label"|safe }}<label for="{{ rating.id_for_label }}"></label>
+                                            {% endfor %}
+                                        </fieldset>
+                                    </td>
+                                    <td>{{ form.feedback_comments }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                <input type="submit" class="btn btn-primary col-sm-12" data-toggle="button" aria-pressed="false">
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

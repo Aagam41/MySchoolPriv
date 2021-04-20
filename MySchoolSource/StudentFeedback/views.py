@@ -1,3 +1,6 @@
+from datetime import datetime, date
+from pprint import pprint
+
 from django.shortcuts import render, HttpResponseRedirect, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
@@ -14,11 +17,84 @@ from django.shortcuts import render
 from MySchoolHome import views as mshv
 from MySchoolHome import models as msh
 from django.db.models import Sum, Max, Min, Q, Avg, F
+from StudentFeedback.forms import FormFeedback
+from django.forms import inlineformset_factory, modelformset_factory
+from django.shortcuts import render, HttpResponseRedirect, HttpResponse, redirect
+from django.http import JsonResponse
+from django.db.models import Avg, CharField
+from StudentPerformance import models as sp
+from MySchoolHome import views, models
 
 # Create your views here.
 from aagam_packages.terminal_yoda.terminal_yoda import YodaSaberColor, yoda_saberize_print
 
 
+# region Aagam Sheth
+
+
+def aagam_select_feedback(request):
+    stud_nav = views.student_navbar(request)
+    feedback_forms = None
+    if str(request.GET.get('standard', None)) == str(stud_nav['standard_section_current']['standard']):
+        subject = TblSubject.objects.filter(standard=request.GET.get('standard',
+                                                                     stud_nav['standard_section_current']['standard']))
+        stud_educators_list = MapMySchoolUserSubject.objects.filter(subject__in=subject)
+        today = str(date.today())
+        total_feedback_forms = FeedbackForm.objects.filter(subject_teacher__in=stud_educators_list,
+                                                           feedback_form_status=True, feedback_form_date__lte=today)
+        yoda_saberize_print(total_feedback_forms, YodaSaberColor.RED)
+        feedback_done = list(
+            Feedback.objects.filter(feedback_form_question__feedback_form__in=total_feedback_forms.all()).values_list(
+                'feedback_form_question__feedback_form', flat=True))
+        feedback_forms = total_feedback_forms.exclude(pk__in=feedback_done)
+        yoda_saberize_print(feedback_done, YodaSaberColor.RED)
+        yoda_saberize_print(feedback_forms, YodaSaberColor.RED)
+    context = {
+        'navbar': stud_nav,
+        'feedback_forms': feedback_forms
+    }
+    return render(request, 'StudentFeedback/select_feedback.html', context)
+
+
+def aagam_feedback(request, pk):
+    model_formset = inlineformset_factory(MapMySchoolUserStandardSection,
+                                          Feedback,
+                                          fields=['feedback_form_question',
+                                                  'feedback_rating',
+                                                  'feedback_comments'],
+                                          form=FormFeedback, can_delete=False)
+    stud_nav = views.student_navbar(request)
+    stud = MapMySchoolUserStandardSection.objects.get(standard=
+                                                      request.GET.get('standard',
+                                                                      stud_nav['standard_section_current']['standard']),
+                                                      myschool_user__auth_user=request.user,
+                                                      status=True)
+    feedback_form = FeedbackForm.objects.get(pk=pk)
+    feedback_questions = FeedbackFormQuestion.objects.filter(feedback_form=feedback_form)
+    pprint(feedback_questions.values())
+    question_list = list(feedback_questions.annotate(feedback_form_question=F('feedback_form_question_id')).values(
+        'feedback_form_question'))
+    formset = model_formset(queryset=Feedback.objects.none(),
+                            instance=stud,
+                            initial=question_list)
+    if request.method == "POST":
+        formset = model_formset(request.POST, instance=stud)
+        if formset.is_valid():
+            formset.save()
+            return redirect("/")
+
+    context = {
+        'formset': formset,
+        'feedback_form': feedback_form,
+        'navbar': stud_nav
+    }
+
+    return render(request, 'StudentFeedback/aagam_feedback.html', context)
+
+
+# endregion
+
+# region Yash Akbari
 def feedback_panel(request):
     if request.user.groups.filter(name='Learner').exists():
         navbar = mshv.student_navbar(request)
@@ -41,7 +117,7 @@ def feedback_panel(request):
         }
         return render(request, 'StudentFeedback/feedback.html', context)
     elif request.user.groups.filter(name='Principal').exists():
-        navbar = mshv.principal_navbar()
+        navbar = mshv.principal_navbar(request)
         user = "principal"
         feedback_tech = teacher_alternate(request)
         context = {
@@ -434,3 +510,4 @@ def feedback_principal(request):
         'comments': comments,
     }
     return context
+# endregion

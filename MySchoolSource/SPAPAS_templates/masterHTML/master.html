@@ -72,6 +72,7 @@
                      {% endif %}
                  </div>
               </div>
+              {% if not request.user|has_group:"Principal" %}
               <div class="col-2">
                  <div class="input-group">
                     <select class="custom-select" name="tblsubject">
@@ -85,13 +86,11 @@
                             {% for sub in navbar.user_subject %}
                                     <option value="{{ sub.subject.subject_name }}">{{ sub.subject.subject_name }}</option>
                             {% endfor %}
-                        {% elif request.user|has_group:"Principal" %}
-                            <option selected> --select-- </option>
-                            <option value=1>All Subjects of selected standard</option>
                         {% endif %}
                     </select>
                  </div>
               </div>
+              {% endif %}
 
             {#             <li class="nav-item d-none d-md-block">#}
             {#                     <a class="nav-link" href="javascript:void(0)">#}
