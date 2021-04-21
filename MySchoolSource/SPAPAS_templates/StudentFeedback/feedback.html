@@ -23,42 +23,23 @@
         <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
         <div class="card-body">
             <b><h4>Educator Performance </h4>
-                <h6>Based On Feedback Gathered And PerformSances Of tudents</h6></b><br>
+                <h6>Based On Feedback Gathered And Performances of Students</h6></b><br>
             <canvas id="myChart" arial-label="chart" role="img" width="400" height="150"></canvas>
         <script>var ctx = document.getElementById("myChart").getContext("2d")
             var myChart=new Chart(ctx, {
                 type: "doughnut",
                 data: {
-                    labels: {% for i in feed_tech.types %} {{i | safe}} {% endfor %},
+                    labels: [{% for i in feed_tech.types %}"{{i|safe}}",{% endfor %}],
                         datasets: [
-                        {% for rate in feed_tech.final_rating %}
+
                                 {
-                                data: {{feed_tech.final_rating|get_dic_item:rate|safe}},
+                                data: [{% for rate in feed_tech.final_rating %}{{feed_tech.final_rating|get_dic_item:rate|safe}},{% endfor %}],
                                 backgroundColor:["#0099FF","#9933FF","#FF99FF"],
                                 borderColor: ["black","black","black"],
                                 },
-                        {% endfor %}
+
                         ],
                 },
-                options: {
-                            scales: {
-                                xAxes: [{
-                                    gridLines: {
-                                        display: false
-                                    }
-                                }],
-                                yAxes: [{
-                                ticks: {
-                                       beginAtZero: true,
-                                       max: 100,
-                                       stepSize: 20
-                                    },
-                                    gridLines: {
-                                        display: false
-                                    }
-                                }]
-                            }
-                        }
         });
         </script>
         </div>
@@ -76,6 +57,7 @@
                 <tbody>
                 {% for i in feed_tech.comments %}
                 <tr>
+                    <td> :- </td>
                     <td scope="row" colspan="2"> {{i}} </td>
                 </tr>
                 {% endfor %}

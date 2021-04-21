@@ -406,71 +406,116 @@ def Student_Feedback(request):
 
 
 def teacher_alternate(request):
-    educator_navbar = mshv.educator_navbar(request)
-    user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
-    standard = request.GET.get('standard', educator_navbar['standard'].first()['subject__standard'])
-    section = request.GET.get('section', educator_navbar['section'].first()['section'])
-    # subject = request.GET.get('tblsubject', educator_navbar['subject'].first())
-    a = Feedback.objects.select_related('feedback_form_question') \
-        .filter(feedback_form_question__feedback_form__subject_teacher__myschool_user=user_id,
-                map_myschool_user_standard_section__standard__standard=standard)
+    if request.user.groups.filter(name='educator').exists():
+        educator_navbar = mshv.educator_navbar(request)
+        user_id = msh.MySchoolUser.objects.get(auth_user=request.user)
+        standard = request.GET.get('standard', educator_navbar['standard'].first()['subject__standard'])
+        section = request.GET.get('section', educator_navbar['section'].first()['section'])
+        # subject = request.GET.get('tblsubject', educator_navbar['subject'].first())
+        a = Feedback.objects.select_related('feedback_form_question') \
+            .filter(feedback_form_question__feedback_form__subject_teacher__myschool_user=user_id,
+                    map_myschool_user_standard_section__standard__standard=standard)
 
-    get_subjects = Feedback.objects.filter(map_myschool_user_standard_section__standard__standard=standard).values(
-        'feedback_form_question__feedback_form__subject_teacher__subject__subject_name').distinct()
+        get_subjects = Feedback.objects.filter(map_myschool_user_standard_section__standard__standard=standard).values(
+            'feedback_form_question__feedback_form__subject_teacher__subject__subject_name').distinct()
 
-    # rating = []
-    # com = []
-    # for i in range(a):
-    #     rating += int(i[0].feedback_rating)
-    #     com.append(i[0].feedback_comments)
+        # rating = []
+        # com = []
+        # for i in range(a):
+        #     rating += int(i[0].feedback_rating)
+        #     com.append(i[0].feedback_comments)
 
-    question_groups = [i['feedback_form_question__feedback_question__question_group__question_group'] for i in
-                       a.values('feedback_form_question__feedback_question__question_group__question_group').distinct()]
+        question_groups = [i['feedback_form_question__feedback_question__question_group__question_group'] for i in
+                           a.values('feedback_form_question__feedback_question__question_group__question_group').distinct()]
 
-    comments = [i['feedback_comments'] for i in a.values('feedback_comments').distinct()]
+        comments = [i['feedback_comments'] for i in a.values('feedback_comments').distinct()]
 
-    g_r_t = {}
-    final_rating = {}
-    types = []
+        g_r_t = {}
+        final_rating = {}
+        types = []
 
-    for i in question_groups:
-        g_r_t[i] = a.filter(feedback_form_question__feedback_question__question_group__question_group=i) \
-            .values('feedback_form_question__feedback_question__question_group__question_group') \
-            .annotate(rating=Sum('feedback_rating'),
-                      total=Sum('feedback_form_question__feedback_question__feedback_question_credit'))
-        types.append(i)
-        for j in g_r_t[i]:
-            rating_in_percentage = round(float((j['rating'] / j['total']) * 100))
-            if j['feedback_form_question__feedback_question__question_group__question_group'] in final_rating:
-                final_rating[j['feedback_form_question__feedback_question__question_group__question_group']].append(
-                    rating_in_percentage)
-            else:
-                final_rating[j['feedback_form_question__feedback_question__question_group__question_group']] = [
-                    rating_in_percentage]
-    context = {
-        'types': types,
-        'final_rating': final_rating,
-        'comments': comments,
-    }
-    # {% for i in feed_tech.types %} {{i | safe}} {% endfor %}
-    # {% for rate in feed_tech.final_rating %}
-    # {{feed_tech.final_rating | get_dic_item: rate | safe}}
-    # { % endfor %}
+        for i in question_groups:
+            g_r_t[i] = a.filter(feedback_form_question__feedback_question__question_group__question_group=i) \
+                .values('feedback_form_question__feedback_question__question_group__question_group') \
+                .annotate(rating=Sum('feedback_rating'),
+                          total=Sum('feedback_form_question__feedback_question__feedback_question_credit'))
+            types.append(i)
+            for j in g_r_t[i]:
+                rating_in_percentage = round(float((j['rating'] / j['total']) * 100))
+                if j['feedback_form_question__feedback_question__question_group__question_group'] in final_rating:
+                    final_rating[j['feedback_form_question__feedback_question__question_group__question_group']].append(
+                        rating_in_percentage)
+                else:
+                    final_rating[j['feedback_form_question__feedback_question__question_group__question_group']] = [
+                        rating_in_percentage]
+        context = {
+            'types': types,
+            'final_rating': final_rating,
+            'comments': comments,
+        }
+        return context
+        # [{% for i in feed_tech.types %}{{i|safe}},{% endfor %}]
+        # {% for rate in feed_tech.final_rating %}
+        # {{feed_tech.final_rating | get_dic_item: rate | safe}}
+        # { % endfor %}
 
-    # {% for i in feed_tech.comments %}
-    # {{i}}
-    # { % endfor %}
-    return context
+        # {% for i in feed_tech.comments %}
+        # {{i}}
+        # { % endfor %}
+    elif request.user.groups.filter(name='principal').exists():
+        principal_navbar = mshv.principal_navbar(request)
+        standard = request.GET.get('standard', principal_navbar['standard'].first().standard)
+        section = request.GET.get('section', principal_navbar['section'].first()['section'])
+        a = Feedback.objects.select_related('feedback_form_question') \
+            .filter(map_myschool_user_standard_section__standard__standard=standard)
+
+        get_subjects = Feedback.objects.filter(map_myschool_user_standard_section__standard__standard=standard).values(
+            'feedback_form_question__feedback_form__subject_teacher__subject__subject_name').distinct()
+
+        # rating = []
+        # com = []
+        # for i in range(a):
+        #     rating += int(i[0].feedback_rating)
+        #     com.append(i[0].feedback_comments)
+
+        question_groups = [i['feedback_form_question__feedback_question__question_group__question_group'] for i in
+                           a.values(
+                               'feedback_form_question__feedback_question__question_group__question_group').distinct()]
+
+        comments = [i['feedback_comments'] for i in a.values('feedback_comments').distinct()]
+
+        g_r_t = {}
+        final_rating = {}
+        types = []
+
+        for i in question_groups:
+            g_r_t[i] = a.filter(feedback_form_question__feedback_question__question_group__question_group=i) \
+                .values('feedback_form_question__feedback_question__question_group__question_group') \
+                .annotate(rating=Sum('feedback_rating'),
+                          total=Sum('feedback_form_question__feedback_question__feedback_question_credit'))
+            types.append(i)
+            for j in g_r_t[i]:
+                rating_in_percentage = round(float((j['rating'] / j['total']) * 100))
+                if j['feedback_form_question__feedback_question__question_group__question_group'] in final_rating:
+                    final_rating[j['feedback_form_question__feedback_question__question_group__question_group']].append(
+                        rating_in_percentage)
+                else:
+                    final_rating[j['feedback_form_question__feedback_question__question_group__question_group']] = [
+                        rating_in_percentage]
+        context = {
+            'types': types,
+            'final_rating': final_rating,
+            'comments': comments,
+        }
+        return context
 
 
 def feedback_principal(request):
-    principal_navbar = mshv.principal_navbar()
-    user_id = MySchoolUser.objects.get(request.user).values('myschool_user_id')
+    principal_navbar = mshv.principal_navbar(request)
     standard = request.GET.get('standard', principal_navbar['standard'].first().standard)
     section = request.GET.get('section', principal_navbar['section'].first()['section'])
     a = Feedback.objects.select_related('feedback_form_question') \
-        .filter(feedback_form_question__feedback_form__subject_teacher__myschool_user=user_id,
-                map_myschool_user_standard_section__standard__standard=standard)
+        .filter(map_myschool_user_standard_section__standard__standard=standard)
 
     get_subjects = Feedback.objects.filter(map_myschool_user_standard_section__standard__standard=standard).values(
         'feedback_form_question__feedback_form__subject_teacher__subject__subject_name').distinct()

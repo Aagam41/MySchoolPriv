@@ -666,7 +666,10 @@ def performance_mid(request):
         obt = list(a.values_list('marks_obtained', flat=True))  # .aggregate(Sum('marks_obtained'))
         obtained_mid = sum(obt)
 
-        total_mid = sp.PaperType.objects.filter(paper_type="Mid Unit Test").values_list('out_of', flat=True)
+        # sub = list(ab.values_list(
+        #     'paper_pattern_entry__chapter_topic__subject_chapter__subject__subject_name', flat=True).distinct())
+        t = sp.PaperType.objects.filter(paper_type="Mid Unit Test")
+        total_mid = list(t.values_list('out_of', flat=True))
 
 
         #############################   MID Performance Graph    ######################################
@@ -790,7 +793,7 @@ def performance_mid(request):
         um = list(uu.values_list('marks_obtained', flat=True))
         u_mark = sum(um)
 
-        total_sub_mid = sp.PaperType.objects.filter(paper_type="Mid Unit Test").values_list('out_of', flat=True)
+        total_sub_mid = list(t.values_list('out_of', flat=True))
 
         obtained_sub_mid = ab.aggregate(Sum('marks_obtained'))
 
@@ -844,7 +847,8 @@ def performance_final(request):
         obt = list(a.values_list('marks_obtained', flat=True))  # .aggregate(Sum('marks_obtained'))
         obtained_mid = sum(obt)
 
-        total_mid = sp.PaperType.objects.filter(paper_type="Final Exam").values_list('out_of', flat=True)
+        t = sp.PaperType.objects.filter(paper_type="Final Exam")
+        total_mid = list(t.values_list('out_of', flat=True))
 
         #############################   MID Performance Graph    ######################################
 
@@ -972,7 +976,7 @@ def performance_final(request):
         um = list(uu.values_list('marks_obtained', flat=True))
         u_mark = sum(um)
 
-        total_sub_mid = sp.PaperType.objects.filter(paper_type="Final Exam").values_list('out_of', flat=True)
+        total_sub_mid = list(t.values_list('out_of', flat=True))
 
         obtained_sub_mid = ab.aggregate(Sum('marks_obtained'))
 

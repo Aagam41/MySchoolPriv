@@ -20,7 +20,7 @@
                                 labels: ["Marks Obtained","Total"],
                                 datasets: [
                                 {
-                                    data: [{{ yash_mid.obtained_marks.marks_obtained__sum|safe }},{{ yash_mid.total_marks.paper_pattern_entry__paper_entry__paper_type__out_of__sum|safe }}],
+                                    data: [{{ yash_mid.obtained_sub_mid.marks_obtained__sum }},{% for i in yash_mid.total_sub_mid %}{{ i }}{% endfor %}],
                                     backgroundColor:["#0099FF"],
                                     borderColor: ["black","black"],
                                 },
@@ -28,7 +28,7 @@
                             },
                         });
                     </script>
-                    <br><h4><b>{{ yash_mid.obtained_marks.marks_obtained__sum|safe }}</b></h4>
+                    <br><h4><b>{{ yash_mid.obtained_sub_mid.marks_obtained__sum }}</b></h4>
                 </div>
             </div>
 
@@ -162,7 +162,7 @@
                             <td scope="row">{{ yash_mid.a_mark }}</td>
                             <td scope="row">{{ yash_mid.u_mark }}</td>
                             <td scope="row">{{ yash_mid.obtained_sub_mid.marks_obtained__sum }}</td>
-                            <td scope="row">{{ yash_mid.total_sub_mid.paper_pattern_entry__paper_entry__paper_type__out_of__sum }}</td>
+                            <td scope="row">{% for i in yash_mid.total_sub_mid %}{{ i }}{% endfor %}</td>
                         </tr>
                         </tbody>
                     </table>
@@ -181,7 +181,7 @@
                                 labels: ["Marks Obtained","Total"],
                                 datasets: [
                                 {
-                                    data: [{{ yash_final.obtained_marks.marks_obtained__sum|safe }},{{ yash_final.total_marks.paper_pattern_entry__paper_entry__paper_type__out_of__sum|safe }}],
+                                    data: [{{ yash_final.obtained_sub_mid.marks_obtained__sum }},{% for i in yash_final.total_sub_mid %}{{ i }}{% endfor %}],
                                     backgroundColor:["#0099FF"],
                                     borderColor: ["black","black"],
                                 },
@@ -189,7 +189,7 @@
                             },
                         });
                     </script>
-                    <br><h4><b>{{ yash_final.obtained_marks.marks_obtained__sum|safe }}</b></h4>
+                    <br><h4><b>{{ yash_final.obtained_sub_mid.marks_obtained__sum }}</b></h4>
                 </div>
             </div>
 
@@ -323,7 +323,7 @@
                             <td scope="row">{{ yash_final.a_mark }}</td>
                             <td scope="row">{{ yash_final.u_mark }}</td>
                             <td scope="row">{{ yash_final.obtained_sub_mid.marks_obtained__sum }}</td>
-                            <td scope="row">{{ yash_final.total_sub_mid.paper_pattern_entry__paper_entry__paper_type__out_of__sum }}</td>
+                            <td scope="row">{% for i in yash_final.total_sub_mid %}{{ i }}{% endfor %}</td>
                         </tr>
                         </tbody>
                     </table>
