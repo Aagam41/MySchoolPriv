@@ -3,7 +3,7 @@
 
 /*===== VARIABLES CSS =====*/
 :root{
-  --nav-width: 92px;
+  --nav-width: 100px;
 
   /*===== Colores =====*/
   --first-color: #0C5DF4;
@@ -28,7 +28,8 @@
 body{
   position: relative;
   margin: 0;
-  padding: 2rem 0 0 6.75rem;
+  box-sizing: border-box;
+  padding: 0;
   font-family: var(--body-font);
   font-size: var(--normal-font-size);
   transition: .5s;
@@ -48,13 +49,11 @@ a{
 /*===== l NAV =====*/
 .l-navbar{
   position: fixed;
-  top: 0;
   left: 0;
   width: var(--nav-width);
   height: 100vh;
   background-color: var(--bg-color);
   color: var(--white-color);
-  padding: 1.5rem 1.5rem 2rem;
   transition: .5s;
   z-index: var(--z-fixed);
 }
@@ -76,12 +75,6 @@ a{
 }
 .nav__toggle{
   font-size: 1.25rem;
-  padding: .75rem;
-  cursor: pointer;
-}
-.nav__logo{
-  color: var(--white-color);
-  font-weight: 600;
 }
 
 .nav__link{
@@ -109,12 +102,7 @@ a{
 
 /*Expander menu*/
 .expander{
-  width: calc(var(--nav-width) + 9.25rem);
-}
-
-/*Add padding body*/
-.body-pd{
-  padding: 2rem 0 0 16rem;
+  calc(var(--nav-width) + 12.25rem)
 }
 
 /*Active links menu*/
