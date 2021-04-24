@@ -77,7 +77,7 @@
                                     <li class="list-group-item text-dark"><strong>Father Education : </strong>{{ prediction.father_education }}</li>
                                     <li class="list-group-item text-dark"><strong>Internet Facility : </strong>{{ prediction.internet_facility }}</li>
                                     <li class="list-group-item text-dark"><strong>Study Time (in Hours) : </strong>{{ prediction.study_time}}</li>
-                                    <li class="list-group-item text-dark"><strong>Paid Tution : </strong>{{ prediction.paid_tuition }}</li>
+                                    <li class="list-group-item text-dark"><strong>Paid Tuition : </strong>{{ prediction.paid_tuition }}</li>
                                     <li class="list-group-item text-dark"><strong>Past Failures : </strong>{{ prediction.past_failures }}</li>
                                     <li class="list-group-item text-dark"><strong>Free Time (in Hours) : </strong>{{ prediction.free_time }}</li>
                                     <li class="list-group-item text-dark"><strong>Extra Curricular Activities : </strong>{{ prediction.extra_curricular_activities }}</li>
@@ -95,7 +95,7 @@
                     <div class="col-lg-6 col-md-12">
                         <div class="card">
                             <ul class="list-group">
-                                <a class="btn btn-outline-primary btn-sm" href="{% url 'MySchoolHome:modelobject_update_view' 'StudentPerformancePrediction' 'StudentEfficacy' learner_data.pk %}?next={{ request.get_full_path }}">Update Efficacy Data</a>
+                                <a class="btn btn-outline-primary btn-sm" href="{% url 'MySchoolHome:modelobject_update_view' 'StudentPerformancePrediction' 'StudentEfficacy' prediction_data.pk %}?next={{ request.get_full_path }}">Update Efficacy Data</a>
                             </ul>
                         </div>
                     </div>

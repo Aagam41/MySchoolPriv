@@ -132,6 +132,7 @@ def aagam_student_prediction(request, **kwargs):
                    else views.principal_navbar(request) if request.user.groups.filter(name='Principal').exists() \
                    else PermissionError,
                'learner_data': learner_data,
+               'prediction_data': prediction_data,
                'prediction': {
                    'father_education': father_education,
                    'internet_facility': internet_facility,

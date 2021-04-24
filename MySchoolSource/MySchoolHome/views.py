@@ -453,8 +453,7 @@ def get_educator_graph_details():
     return {'t': top_performer, 'p': potential_performer, 'l': lower_performer, 'marks': marks}
 
 
-
-def graph_teacher_dashboard(user_id,request):
+def graph_teacher_dashboard(user_id, request):
     educator_context = educator_navbar(request)
     std = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
     sec = request.GET.get('section', educator_context['section'].first()['section'])
@@ -475,7 +474,7 @@ def graph_teacher_dashboard(user_id,request):
     return dic
 
 
-def Overall_class_performance(paperType,request):
+def Overall_class_performance(paperType, request):
     educator_context = educator_navbar(request)
     std = request.GET.get('standard', educator_context['standard'].first()['subject__standard'])
     sec = request.GET.get('section', educator_context['section'].first()['section'])
