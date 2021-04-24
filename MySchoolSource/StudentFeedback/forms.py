@@ -15,4 +15,4 @@ class FormFeedback(ModelForm):
     class Meta:
         model = models.Feedback
         fields = ['feedback_form_question', 'feedback_rating', 'feedback_comments']
-        widgets = {'feedback_comments': forms.Textarea(attrs={'cols': 80, 'rows': 5})}
+        widgets = {'feedback_comments': forms.Textarea(attrs={'cols': 50, 'rows': 3})}

@@ -181,6 +181,8 @@ def staff_update_past_marks(request):
     past_marks = dict()
     past_marks1 = dict()
 
+    LinearRegression.train_linear_regression_model()
+
     data = dict()
     for stud in StudentEfficacy.objects.all():
         print("----------------- Stud Query ---------------------")
@@ -274,13 +276,13 @@ def get_prediction_data(request):
 
 def get_bhavesh_student_prediction(request):
     predicted_marks = get_predicted_marks(request.user)
-    b = float(predicted_marks/100)
+    b = float(predicted_marks)
     group = ""
     if predicted_marks >= 80:
         group = "Top"
-    elif predicted_marks >= 50 and predicted_marks < 80:
+    elif predicted_marks >= 40 and predicted_marks < 80:
         group ="Average"
-    elif predicted_marks < 50:
+    elif predicted_marks < 40:
         group ="Low"
     learner = StudentEfficacy.objects.get(student=MySchoolUser.objects.get(auth_user=request.user.id))
     context = {

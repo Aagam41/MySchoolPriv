@@ -3,7 +3,7 @@
 
 /*===== VARIABLES CSS =====*/
 :root{
-  --nav-width: 100px;
+  --nav-width: 92px;
 
   /*===== Colores =====*/
   --first-color: #0C5DF4;
@@ -20,23 +20,20 @@
   --z-fixed: 100;
 }
 
-
-/*===== BASE =====*/
-*,::before,::after{
-  box-sizing: border-box;
-}
 body{
   position: relative;
   margin: 0;
   box-sizing: border-box;
-  padding: 0;
+  padding: 2rem 0 0 6.75rem;
   font-family: var(--body-font);
   font-size: var(--normal-font-size);
   transition: .5s;
 }
+
 h1{
   margin: 0;
 }
+
 ul{
   margin: 0;
   padding: 0;
@@ -54,6 +51,7 @@ a{
   height: 100vh;
   background-color: var(--bg-color);
   color: var(--white-color);
+  padding: 1.5rem 1.5rem 2rem;
   transition: .5s;
   z-index: var(--z-fixed);
 }
@@ -69,12 +67,17 @@ a{
 .nav__brand{
   display: grid;
   grid-template-columns: max-content max-content;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
 }
 .nav__toggle{
   font-size: 1.25rem;
+  padding: .75rem;
+  cursor: pointer;
+}
+.nav__logo{
+  color: var(--white-color);
+  font-weight: 600;
 }
 
 .nav__link{
@@ -102,7 +105,12 @@ a{
 
 /*Expander menu*/
 .expander{
-  calc(var(--nav-width) + 12.25rem)
+  width: calc(var(--nav-width) + 12.25rem);
+}
+
+/*Add padding body*/
+.body-pd{
+  padding: 2rem 0 0 16rem;
 }
 
 /*Active links menu*/

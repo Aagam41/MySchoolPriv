@@ -2,12 +2,13 @@
 {% load aagam_form_widgets_tweaks %}
 {% block feedback %} active {% endblock %}
 {% block body %}
-        <h1 class="text-center mx-5 alert alert-info">Select Subject To Give Feedback</h1>
-            <div class="row">
+    <div class="container">
+        <h1 class="text-center text-white my-2 alert bg-dark">Select Subject To Give Feedback</h1>
+        <div class="row my-5">
             {% if feedback_forms is not None %}
                 {% for feedback_form in feedback_forms %}
-                    <div class="col-sm-auto">
-                        <div class="card bg-light mx-auto p-2 shadow" style="border-radius: 25px;">
+                    <div class="col-sm-12 my-4 col-md-6 w-auto d-flex align-self-stretch">
+                        <div class="card bg-light mx-auto d-flex flex-column p-2 shadow" style="border-radius: 25px;">
                             <a href="{% url 'StudentFeedback:aagam_add_feedback' feedback_form.pk %}{{ request.get_full_path|split_to_list|from_list_index:3 }}">
                                 <div class="card-body text-center">
                                     <button type="submit" class="p-4 border-0" style="border-radius: 25px;">
@@ -35,5 +36,6 @@
                         </div>
                     </div>
             {% endif %}
-            </div>
+        </div>
+    </div>
 {% endblock %}

@@ -53,6 +53,7 @@ class StudentEfficacy(amdl.AagamBaseModel):
     student = models.ForeignKey(MySchoolUser, models.DO_NOTHING)
     past_marks = models.IntegerField("Current Year Marks", default=20)
     past_marks1 = models.IntegerField("Last Year Marks", default=20)
+    predictions = models.IntegerField(default=0)
 
     class Meta:
         managed = True

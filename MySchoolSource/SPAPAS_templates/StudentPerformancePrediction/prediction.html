@@ -1,54 +1,50 @@
 {% extends 'masterHTML/master.html' %}
 
+{% load aagam_form_widgets_tweaks %}
+
 {% block prediction %} active {% endblock %}
 
 {% block body %}
-<center>
-
+    <div class="container">
     {% if user_group == "learner" %}
-
-        <div class="row">
-            <div class="col-sm-2 offset-9" >
-                <a href="{% url 'MySchoolHome:modelobject_update_view' app_label='StudentPerformancePrediction' model_label='StudentEfficacy' pk=learner.pk %}?next={{ request.get_full_path }}" class="btn btn-primary" data-toggle="button" aria-pressed="false">
+        <div class="card bg-light mb-3 shadow" style="border-radius: 25px;">
+            <div class="card-body">
+                <h4 class="text-center">Application Skill</h4><br>
+                <canvas id="myChart2" aria-label="chart" role="img" height="100px"></canvas>
+                <script>
+                    var ctx = document.getElementById("myChart2").getContext("2d")
+                    var myChart=new Chart(ctx, {
+                        type: "doughnut",
+                        data: {
+                        labels: ["Predicted Marks","Out Of"],
+                        datasets: [{
+                            data: [{{ b }}, {{ 100|sub:b }}],
+                            backgroundColor:["#0099FF"],
+                            borderColor: ["black","black"],
+                            },],
+                        },
+                    });
+                </script>
+                <h4 class="text-center py-2"><b>{{ b }}%</b></h4>
+            </div>
+        </div>
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+            <div class="card-body">
+                <h1 class="text-center" > Group : {{group}}</h1>
+            </div>
+        </div>
+        <div class="row my-2">
+            <div class="text-center w-100" >
+                <a href="{% url 'MySchoolHome:modelobject_update_view' app_label='StudentPerformancePrediction' model_label='StudentEfficacy' pk=learner.pk %}?next={{ request.get_full_path }}" class="btn btn-primary">
                     Prediction Data
                 </a>
             </div>
-        </div><br>
-
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-        <div class="card-body">
-            <h4> Predicted Marks<br>
-                <div class="circle">
-                  <div class="bar"></div>
-                  <div class="box"><span></span></div>
-                </div></h4>
-            <script>
-              let options = {
-                startAngle: -1.55,
-                size: 150,
-                value: {{ b }},
-                fill: {gradient: ['#2A2A72', '#009FFD']}
-              }
-              $(".circle .bar").circleProgress(options).on('circle-animation-progress',
-              function(event, progress, stepValue){
-                $(this).parent().find("span").text(String(stepValue.toFixed(2).substr(2)) + "%");
-              });
-            </script>
         </div>
-        </div>
-
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-        <div class="card-body">
-            <h1> Group : {{group}}</h1>
-        </div>
-        </div>
-
     {% elif user_group == "educator" %}
-
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
         <div class="card-body">
-            <h4>Group Of Students On Basic Of Prediction </h4>
-            <canvas id="myChart" arial-label="chart" role="img" width="400" height="150"></canvas>
+            <h4 class="text-center">Group Of Students On Basic Of Prediction </h4>
+            <canvas id="myChart" aria-label="chart" role="img" width="400" height="150"></canvas>
         <script>var ctx = document.getElementById("myChart").getContext("2d")
             var myChart=new Chart(ctx, {
                 type: "pie",
@@ -91,13 +87,11 @@
                 </table>
             </div>
         </div>
-
     {% elif user_group == "principal" %}
-
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
         <div class="card-body">
-             <h4>Group Of Students On Basic Of Prediction </h4>
-            <canvas id="myChart1" arial-label="chart" role="img" width="400" height="150"></canvas>
+             <h4 class="text-center">Group Of Students On Basic Of Prediction </h4>
+            <canvas id="myChart1" aria-label="chart" role="img" width="400" height="150"></canvas>
         <script>var ctx = document.getElementById("myChart1").getContext("2d")
             var myChart=new Chart(ctx, {
                 type: "pie",
@@ -140,8 +134,6 @@
                 </table>
             </div>
         </div>
-
     {% endif %}
-
-</center>
+    </div>
 {% endblock %}

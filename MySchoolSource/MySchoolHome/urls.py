@@ -74,6 +74,7 @@ urlpatterns += [
     path('educator/', views.educator_dashboard, name='educator_dashboard'),
     path('principal/', views.principal_dashboard, name='principal_dashboard'),
     path('staff/', views.staff_dashboard, name='staff_dashboard'),
+    path('MySchool/Admin/', views.admin_redirect, name='admin_site'),
 ]
 # endregion
 

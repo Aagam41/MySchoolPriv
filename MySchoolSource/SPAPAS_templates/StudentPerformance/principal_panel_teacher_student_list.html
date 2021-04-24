@@ -6,369 +6,103 @@
 {% block performance %} active {% endblock %}
 
 {% block body %}
-
     <div class="container-fluid">
-<div class="row">
-    {% if performance_type == "Formative" or performance_type == "Summative"  %}
-        <script lang="JavaScript" type="text/javascript">
-            var charts = []
-            const colors = ["#6174d5", "#ff74d5", "#a604da", "#f21300", "#1f045a", "#aceca1", "#629460",
-                "#243119", "#985f99", "#595959", "#40798c", "#0b2027", "#70a9a1", "#eae151", "#2d2a32",
-                "#fcaa67", "#b0413e", "#548687", "#473335", "#f40076", "#1b98e0", "#006494", "#13293d",
-                "#247ba0", "#d81e5b", "#59c9a5", "#23395b", "#7c6c77", "#93b5c6", "#bd4f6c", "#f0a202",
-                "#0e1428", "#7b9e89", "#f18805", "#d1b1c8", "#b1b7d1", "#9b9fb5", "#8c7284", "#7a6174",
-                "#ef3054", "#1b2f33", "#28502e", "#47682c", "#8c7051", "#2de1c2", "#470024"]
-            const align = ['left', 'right']
-        </script>
-
-
-{% for sub in subject %}
-
-    {% if performance_type == "Formative" %}
-         <!-- column -->
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h4 class="card-title">{{ sub.subject_name }} {{ performance_type }} Assessment :</h4>
-                            <div>
-                                <canvas id="{{ sub.subject_name }}-chart" height="100"></canvas>
-                                 <script lang="JavaScript" type="text/javascript">
-                                     charts.push (function () {
-                                         new Chart(document.getElementById("{{ sub.subject_name }}-chart"), {
-                                             type: 'bar',
-                                             data: {
-                                                 labels: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_list'|safe }},
-                                                 datasets: [
-                                                     {
-                                                         label: "Remembrance",
-                                                         backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                                         data: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_wise_r'|safe }}
-                                                     },
-                                                     {
-                                                         label: 'Application',
-                                                         data: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_wise_a'|safe }},
-                                                         backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                                         type: 'bar'
-                                                     },
-                                                     {
-                                                         label: 'Understanding',
-                                                         data: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_wise_u'|safe }},
-                                                         backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                                         type: 'bar'
-                                                      }
-                                              ]
-                                            },
-                                          options: {
-                                                 scales: {
-                                                      yAxes: [
-                                                        {
-                                                          ticks: {
-                                                            min: 0,
-                                                            max: 100,
-                                                            callback: function (value) {
-                                                              return (value / this.max * 100).toFixed(0) + '%'; // convert it to percentage
-                                                            },
-                                                          },
-                                                          scaleLabel: {
-                                                            display: true,
-                                                            labelString: 'Percentage',
-                                                          },
-                                                        },
-                                                      ],
-                                                    },
-                                                legend: {
-                                                  display: true,
-                                                  align: 'end',
-                                                  position: 'top',
-                                                },
-                                                title: {
-                                                  display: true,
-                                                  text: 'Grade obtained in {{ performance_type }} Assessments'
-                                                },
-                                                plugins: {
-                                                  datalabels: {
-                                                    anchor: 'end',
-                                                    align: 'end',
-                                                    textAlign: 'start',
-                                                    color: 'Black',
-                                                    labels: {
-                                                      title: {
-                                                        font: {
-                                                          weight: 'bold',
-                                                          size: 10,
-                                                        }
-                                                      },
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                        });
-                                    });
-                                 </script>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- column -->
-
-    {% elif performance_type == "Summative" %}
-            <!-- column -->
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h4 class="card-title">{{ sub.subject_name }} {{ performance_type }} Assessment :</h4>
-                            <div>
-                                <canvas id="{{ sub.subject_name }}-chart-rau" height="100"></canvas>
-                                 <script lang="JavaScript" type="text/javascript">
-                                     charts.push (function () {
-                                         new Chart(document.getElementById("{{ sub.subject_name }}-chart-rau"), {
-                                             type: 'horizontalBar',
-                                             data: {
-                                                 labels: ['Remembrance', 'Application', 'Understanding'],
-                                                 datasets: [{
-                                                    data: {{ rau|get_dic_item:sub.subject_name|safe }},
-                                                    backgroundColor: [colors[Math.floor(Math.random() * (colors.length))], colors[Math.floor(Math.random() * (colors.length))], colors[Math.floor(Math.random() * (colors.length))]],
-                                                    borderWidth: 4,
-                                                    hoverBorderColor: "white",
-                                                }],
-                                            },
-                                          options: {
-                                                  scales: {
-                                                      xAxes: [
-                                                        {
-                                                          ticks: {
-                                                            min: 0,
-                                                            max: 100,
-                                                            callback: function (value) {
-                                                              return (value / this.max * 100).toFixed(0) + '%'; // convert it to percentage
-                                                            },
-                                                          },
-                                                          scaleLabel: {
-                                                            display: true,
-                                                            labelString: 'Percentage',
-                                                          },
-                                                        },
-                                                      ],
-                                                    },
-                                                legend: {
-                                                  display: false,
-                                                  align: 'end',
-                                                  position: 'top',
-                                                },
-                                                title: {
-                                                  display: true,
-                                                  text: 'Grade obtained in {{ performance_type }} Assessments'
-                                                },
-                                                plugins: {
-                                                  datalabels: {
-                                                    anchor: 'end',
-                                                    align: 'end',
-                                                    textAlign: 'start',
-                                                    color: 'Black',
-                                                    labels: {
-                                                      title: {
-                                                        font: {
-                                                          weight: 'bold',
-                                                          size: 10,
-                                                        }
-                                                      },
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                        });
-                                    });
-                                 </script>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <!-- column -->
-        {% endif %}
-
-        <div class="row col-lg-12">
-            {% with graph|get_dic_item:sub.subject_name as graph_paper_wise %}
-                {% for data in graph_paper_wise.paper_wise %}
-                    <!-- column -->
-                    <div class="col-xl-6 col-lg-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <h4 class="card-title">{{ sub.subject_name }} {{ performance_type }} Assessment : {{ data }}</h4>
-                                <div>
-                                     <canvas id="{{ sub.subject_name }}-chart-{{ data }}" height="100"></canvas>
-                                     <script lang="JavaScript" type="text/javascript">
-                                         charts.push (function () {
-                                            new Chart(document.getElementById("{{ sub.subject_name }}-chart-{{ data }}"), {
-                                              type: 'doughnut',
-                                              data: {
-                                                  datasets: [{
-                                                      data: [
-                                                          {{ graph_paper_wise.top_count|get_dic_item:data }},
-                                                          {{ graph_paper_wise.mid_count|get_dic_item:data }},
-                                                          {{ graph_paper_wise.low_count|get_dic_item:data }},
-                                                      ],
-                                                      backgroundColor: [
-                                                          colors[Math.floor(Math.random() * (colors.length))],
-                                                          colors[Math.floor(Math.random() * (colors.length))],
-                                                          colors[Math.floor(Math.random() * (colors.length))],
-                                                      ],
-                                                      label: '{{ data }}'
-                                                  }],
-                                                  labels: [
-                                                      'Top Performers - Above {% math graph_paper_wise.cutoff_marks|get_dic_item:data|mul:2 "add" graph_paper_wise.cutoff_marks|get_dic_item:data|div:2 %} marks',
-                                                      'Mid Performers - Above {% math graph_paper_wise.cutoff_marks|get_dic_item:data|mul:2 "sub" graph_paper_wise.cutoff_marks|get_dic_item:data %} marks and Below {% math graph_paper_wise.cutoff_marks|get_dic_item:data|mul:2 "add" graph_paper_wise.cutoff_marks|get_dic_item:data|div:2 %}',
-                                                      'Low Performers - Below {{ graph_paper_wise.cutoff_marks|get_dic_item:data }} marks'
-                                                  ]
-                                              },
-                                              options: {
-                                                 layout: {
-                                                  padding: {
-                                                    left: 0,
-                                                    right: 0,
-                                                    top: 10,
-                                                    bottom: 10
-                                                  }
-                                                },
-                                                legend: {
-                                                  display: true,
-                                                  align: 'end',
-                                                  position: 'right',
-                                                },
-                                                title: {
-                                                  display: true,
-                                                  text: 'Grade obtained in {{ performance_type }} Assessments'
-                                                },
-                                                plugins: {
-                                                  datalabels: {
-                                                    anchor: 'end',
-                                                    align: 'end',
-                                                    textAlign: 'start',
-                                                    color: 'Black',
-                                                    labels: {
-                                                      title: {
-                                                        font: {
-                                                          weight: 'bold',
-                                                          size: 15,
-                                                        }
-                                                      },
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                            });
-                                        });
-                                     </script>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- column -->
-                {% endfor %}
-            {% endwith %}
-        {% endfor %}
-        </div>
-        <script lang="JavaScript" type="text/javascript">
-            window.onload = function () {
-                for (i = 0; i < charts.length; i++) {
-                    charts[i]()
-                }
-            }
-        </script>
-    {% endif %}
-</div>
-
-    <div class="row">
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table id="zero_config" class="table table-striped table-bordered no-wrap w-100">
-                        <thead>
-                            <tr>
-                                <td>Learner ID</td>
-                                <td>First Name</td>
-                                <td>Last Name</td>
-                                <td>Email</td>
-                                <td>Username</td>
-                                {% if performance_type == "Prediction" %}
-                                    <td>Action</td>
-                                {% endif %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for learner in learners %}
-                                <tr style="background-color: #f9f9f9;" class="aagam-table-header">
-                                    <td>{{ learner.myschool_user.pk }}</td>
-                                    <td>{{ learner.myschool_user.auth_user.first_name }}</td>
-                                    <td>{{ learner.myschool_user.auth_user.last_name }}</td>
-                                    <td>{{ learner.myschool_user.auth_user.email }}</td>
-                                    <td>{{ learner.myschool_user.auth_user.username }}</td>
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="zero_config" class="table table-striped table-bordered no-wrap w-100">
+                                <thead>
+                                <tr>
+                                    <td>Learner ID</td>
+                                    <td>First Name</td>
+                                    <td>Last Name</td>
+                                    <td>Email</td>
+                                    <td>Username</td>
                                     {% if performance_type == "Prediction" %}
-                                        <td><a class="btn btn-outline-primary btn-sm" href="{% url 'StudentPerformancePrediction:student_prediction' learner.myschool_user.pk %}">View</a></td>
+                                        <td>Action</td>
                                     {% endif %}
                                 </tr>
-                                {% if not performance_type == "Prediction" %}
-                                <tr style="display: none">
-                                    <td colspan="5">
-                                        <div class="table-responsive">
-                                            <table id="zero_config" class="table table-striped table-bordered no-wrap">
-                                                <thead>
-                                                    <tr>
-                                                        <td>Subject ID</td>
-                                                        <td>Subject Name</td>
-                                                        <td>Educator ID</td>
-                                                        <td>First Name</td>
-                                                        <td>Last Name</td>
-                                                        <td>Remembrance Credit</td>
-                                                        <td>Applied Knowledge Credit</td>
-                                                        <td>Understanding Credit</td>
-                                                        <td>Subject Credit</td>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                {% for subject in subject_educators %}
-                                                    <tr style="background-color: #e8eef3" class="aagam-sub-table-header">
-                                                        <td>{{ subject.subject.pk }}</td>
-                                                        <td>{{ subject.subject.subject_name }}</td>
-                                                        <td>{{ subject.myschool_user.pk }}</td>
-                                                        <td>{{ subject.myschool_user.auth_user.first_name }}</td>
-                                                        <td>{{ subject.myschool_user.auth_user.last_name }}</td>
-                                                        <td>{{ subject.subject.remembrance_credit }}</td>
-                                                        <td>{{ subject.subject.applied_knowledge_credit }}</td>
-                                                        <td>{{ subject.subject.understanding_credit }}</td>
-                                                        <td>{{ subject.subject.subject_credit }}</td>
-                                                    </tr>
-                                                    <tr style="display: none">
-                                                        <td colspan="9">
+                                </thead>
+                                <tbody>
+                                {% for learner in learners %}
+                                    <tr style="background-color: #f9f9f9;" class="aagam-table-header">
+                                        <td>{{ learner.myschool_user.pk }}</td>
+                                        <td>{{ learner.myschool_user.auth_user.first_name }}</td>
+                                 <td>{{ learner.myschool_user.auth_user.last_name }}</td>
+                                        <td>{{ learner.myschool_user.auth_user.email }}</td>
+                                        <td>{{ learner.myschool_user.auth_user.username }}</td>
+                                        {% if performance_type == "Prediction" %}
+                                            <td><a class="btn btn-outline-primary btn-sm"
+                                                   href="{% url 'StudentPerformancePrediction:student_prediction' learner.myschool_user.pk %}">View</a>
+                                            </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% if not performance_type == "Prediction" %}
+                                        <tr style="display: none">
+                                            <td colspan="5">
+                                                <div class="table-responsive">
+                                                    <table id="zero_config"
+                                                           class="table table-striped table-bordered no-wrap">
+                                                        <thead>
+                                                        <tr>
+                                                            <td>Subject ID</td>
+                                                            <td>Subject Name</td>
+                                                            <td>Educator ID</td>
+                                                            <td>First Name</td>
+                                                            <td>Last Name</td>
+                                                            <td>Remembrance Credit</td>
+                                                            <td>Applied Knowledge Credit</td>
+                                                            <td>Understanding Credit</td>
+                                                            <td>Subject Credit</td>
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        {% for subject in subject_educators %}
+                                                            <tr style="background-color: #e8eef3"
+                                                                class="aagam-sub-table-header">
+                                                                <td>{{ subject.subject.pk }}</td>
+                                                                <td>{{ subject.subject.subject_name }}</td>
+                                                                <td>{{ subject.myschool_user.pk }}</td>
+                                                                <td>{{ subject.myschool_user.auth_user.first_name }}</td>
+                                                                <td>{{ subject.myschool_user.auth_user.last_name }}</td>
+                                                                <td>{{ subject.subject.remembrance_credit }}</td>
+                                                                <td>{{ subject.subject.applied_knowledge_credit }}</td>
+                                                                <td>{{ subject.subject.understanding_credit }}</td>
+                                                                <td>{{ subject.subject.subject_credit }}</td>
+                                                            </tr>
+                                                            <tr style="display: none">
+                                                                <td colspan="9">
 
-                                                        </td>
-                                                    </tr>
-                                                {% endfor %}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </td>
+                                                                </td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <td>Learner ID</td>
+                                    <td>First Name</td>
+                                    <td>Last Name</td>
+                                    <td>Email</td>
+                                    <td>Username</td>
+                                    {% if performance_type == "Prediction" %}
+                                        <td>Action</td>
+                                    {% endif %}
                                 </tr>
-                                {% endif %}
-                            {% endfor %}
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td>Learner ID</td>
-                                <td>First Name</td>
-                                <td>Last Name</td>
-                                <td>Email</td>
-                                <td>Username</td>
-                                {% if performance_type == "Prediction" %}
-                                    <td>Action</td>
-                                {% endif %}
-                                </tr>
-                        </tfoot>
-                    </table>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    </div>
     </div>
 {% endblock %}

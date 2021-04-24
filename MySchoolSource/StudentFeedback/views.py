@@ -35,7 +35,7 @@ from aagam_packages.terminal_yoda.terminal_yoda import YodaSaberColor, yoda_sabe
 def aagam_select_feedback(request):
     stud_nav = views.student_navbar(request)
     feedback_forms = None
-    if str(request.GET.get('standard', None)) == str(stud_nav['standard_section_current']['standard']):
+    if str(request.GET.get('standard', str(stud_nav['standard_section_current']['standard']))) == str(stud_nav['standard_section_current']['standard']):
         subject = TblSubject.objects.filter(standard=request.GET.get('standard',
                                                                      stud_nav['standard_section_current']['standard']))
         stud_educators_list = MapMySchoolUserSubject.objects.filter(subject__in=subject)

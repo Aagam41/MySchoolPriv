@@ -10,322 +10,303 @@
 
     <title>{{ page_context.titleTag }}</title>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js" integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+            integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+            crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+            integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+            crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+            integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+            crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-circle-progress/1.2.2/circle-progress.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.8.0/dist/Chart.min.js"></script>
 
-    <!-- Custom CSS -->
-    <link href="{% static 'assets/extra-libs/c3/c3.min.css' %}" rel="stylesheet">
-    <link href="{% static 'assets/extra-libs/datatables.net-bs4/css/dataTables.bootstrap4.css' %}" rel="stylesheet">
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet"/>
 
-    <!-- Custom CSS -->
-    <link href="{% static 'dist/css/style.min.css' %}" rel="stylesheet">
-    <link href="{% static 'css/nucleo-icons.css' %}" rel="stylesheet" />
-    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
-    <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
-
-    <script src="{% static 'js/jquery.min.js' %}"></script>
-    <script src="{% static 'js/popper.min.js' %}"></script>
-    <script src="{% static 'js/bootstrap.min.js' %}"></script>
-    <script src="{% static 'js/Chart.js' %}"></script>
+    <!--   Core JS Files   -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-circle-progress/1.2.2/circle-progress.min.js"></script>
 </head>
-
-<!-- Navbar --->
-<nav class="navbar navbar-expand-lg navbar-light bg-light shadow fixed-top">
-
-  <a class="navbar-brand my-auto mr-5" href="#">SPAPAS</a>
-  <button class="navbar-toggler mr-5" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
- {% if not request.user|has_group:"Staff" %}
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <form method="GET" style=" width: 75%">
-          <div class="row">
-              <div class="d-inline px-2 my-auto">
-                 <div class="input-group" >
-                    <select class="custom-select" name="standard">
-                        {% if request.user|has_group:"Learner" %}
-                            <option selected>{{ request.GET.standard|default:navbar.standard_section_current.standard }}</option>
-                                {% for std in navbar.standard_section %}
-                                    <option value="{{ std.standard }}">{{ std.standard }}</option>
-                                {% endfor %}
-                        {% elif request.user|has_group:"Educator" %}
-                            <option selected>{{ request.GET.standard|default:navbar.standard.first.subject__standard }}</option>
-                                {% for std in navbar.standard %}
-                                    <option value="{{ std.subject__standard }}">{{ std.subject__standard }}</option>
-                                {% endfor %}
-                        {% elif request.user|has_group:"Principal" %}
-                            <option selected>{{ request.GET.standard|default:navbar.standard.first.standard }}</option>
-                                {% for std in navbar.standard %}
-                                    <option value="{{ std.standard }}">{{ std.standard }}</option>
-                                {% endfor %}
-                        {% endif %}
-                    </select>
-                 </div>
-              </div>
-              <div class="d-inline px-2 my-auto">
-                 <div class="input-group">
-                     {% if not request.user|has_group:"Learner" %}
-                        <select class="custom-select" name="section">
-                            <option selected>{{ request.GET.section|default:navbar.section.first.section }}</option>
-                                {% for sec in navbar.section %}
-                                        <option value="{{ sec.section }}">{{ sec.section }}</option>
-                                {% endfor %}
-                        </select>
-                     {% endif %}
-                 </div>
-              </div>
-              {% if not request.user|has_group:"Principal" %}
-              <div class="d-inline px-2 my-auto">
-                 <div class="input-group">
-                    <select class="custom-select" name="tblsubject">
-                        {% if request.user|has_group:"Learner" %}
-                            <option selected>{{ request.GET.tblsubject|default:navbar.subject.first.subject_name }}</option>
-                            {% for sub in navbar.subject %}
-                                    <option value="{{ sub.subject_name }}">{{ sub.subject_name }}</option>
-                            {% endfor %}
-                        {% elif request.user|has_group:"Educator" %}
-                            <option selected>{{ request.GET.tblsubject|default:navbar.user_subject.first.subject.subject_name }}</option>
-                            {% for sub in navbar.user_subject %}
-                                    <option value="{{ sub.subject.subject_name }}">{{ sub.subject.subject_name }}</option>
-                            {% endfor %}
-                        {% endif %}
-                    </select>
-                 </div>
-              </div>
-              {% endif %}
-
-              <div class = "d-inline px-2 my-auto">
-              <li class="nav-item d-none d-md-block">
-                  <a class="nav-link" href="javascript:void(0)">
-                      <div class="customize-input">
-                          <button type="submit" class="btn btn-rounded waves-effect waves-light btn-outline-dark pl-4 pr-4 pb-2 pt-2"> Fetch Data </button>
-                      </div>
-                  </a>
-              </li>
-              </div>
-          </div>
-      </form>
-      {% else %}
-            <!-- Staff Navbar -->
-      {% endif %}
-
-    <ul class="navbar-nav my-auto ml-auto mr-5">
-        <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="Profile" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                Hello, {{ request.user }}
-            </a>
-            <div class="dropdown-menu" aria-labelledby="navbarDropdown" >
-                <a class="dropdown-item" href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'User' request.user.pk 'MySchoolHome-profile' %}">Edit Profile</a>
-            </div>
-        </li>
-    </ul>
-  </div>
-</nav>
-
 <body>
-        <div class="l-navbar" id="navbar">
-            <nav class="nav">
-                <div>
-                    <div class="nav__brand mb-3 mt-5 pt-4">
-                        <ion-icon name="menu-outline" class="nav__toggle" id="nav-toggle"></ion-icon>
-                        <a href="#" class="nav-logo pl-4 text-white font-weight-bolder"> Hello, {{ request.user }}</a>
-                    </div>
-                    {% if not request.user|has_group:"Staff" %}
-                        <div class="nav__list">
-                            <a href="{% url 'MySchoolHome:home' %}" class="nav__link {% block dashboard %} {% endblock %}}">
-                                <ion-icon name="home-outline" class="nav__icon"></ion-icon>
-                                <span class="nav__name">Dashboard</span>
-                            </a>
-
-
-                            {% if request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                <a class="nav__link {% block performance %} {% endblock %}"
-                                href="{% url 'StudentPerformance:stu_performance' 'Formative' %}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-card-list" viewBox="0 0 16 16">
-                                      <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"/>
-                                      <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8zm0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zM4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/>
-                                    </svg>
-                                    <span class="nav__name">Student Performance</span>
-                                </a>
-                            {% endif %}
-
-
-                            <a href="{% url 'StudentPerformance:student_performance' 'Formative' %}" class="nav__link {% block Formative %} {% endblock %}">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-graph-up" viewBox="0 0 16 16">
-                                  <path fill-rule="evenodd" d="M0 0h1v15h15v1H0V0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5z"/>
-                                </svg>
-                                <span class="nav__name">Formative</span>
-                            </a>
-                            <a href="{% url 'StudentPerformance:student_performance' 'Summative' %}" class="nav__link {% block Summative %} {% endblock %}">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-bar-chart" viewBox="0 0 16 16">
-                                  <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z"/>
-                                </svg>
-                                <span class="nav__name">Summative</span>
-                            </a>
-                            <a href="{% url 'StudentFeedback:student_feedback_home' %}" class="nav__link {% block feedback %} {% endblock %}">
-                                <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
-                                {% if request.user|has_group:"Learner" %}
-                                        <span class="nav__name">Feedback</span>
-                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                        <span class="nav__name">Show Feedback</span>
-                                {% endif %}
-                            </a>
-
-                            <a class="nav__link {% block prediction %} {% endblock %} "
-                                {% if request.user|has_group:"Learner" %}
-                                    href="{% url 'StudentPerformancePrediction:student_prediction_bhavesh' %}"
-                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
-                                    href="{% url 'StudentPerformance:student_performance' 'Prediction'  %}"
-                                {% endif %}
-                                ><ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
-                            <span class="nav__name">Prediction Details</span>
-                            </a>
+    <!-- Navbar --->
+    <nav style="box-shadow: 0 1px 15px rgba(14, 19, 31, .2);" class="navbar navbar-expand-lg navbar-light bg-light shadow fixed-top">
+        <a class="navbar-brand my-auto mr-5" href="/">SPAPAS</a>
+        <button class="navbar-toggler mr-5" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+                aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        {% if not request.user|has_group:"Staff" %}
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <form method="GET" style=" width: 75%">
+                <div class="row">
+                    <div class="d-inline px-2 my-auto">
+                        <div class="input-group">
+                            <label>
+                                <select class="custom-select" name="standard">
+                                    {% if request.user|has_group:"Learner" %}
+                                        <option selected>{{ request.GET.standard|default:navbar.standard_section_current.standard }}</option>
+                                        {% for std in navbar.standard_section %}
+                                            <option value="{{ std.standard }}">{{ std.standard }}</option>
+                                        {% endfor %}
+                                    {% elif request.user|has_group:"Educator" %}
+                                        <option selected>{{ request.GET.standard|default:navbar.standard.first.subject__standard }}</option>
+                                        {% for std in navbar.standard %}
+                                            <option value="{{ std.subject__standard }}">{{ std.subject__standard }}</option>
+                                        {% endfor %}
+                                    {% elif request.user|has_group:"Principal" %}
+                                        <option selected>{{ request.GET.standard|default:navbar.standard.first.standard }}</option>
+                                        {% for std in navbar.standard %}
+                                            <option value="{{ std.standard }}">{{ std.standard }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </label>
                         </div>
+                    </div>
+                    <div class="d-inline px-2 my-auto">
+                        <div class="input-group">
+                            {% if not request.user|has_group:"Learner" %}
+                                <label>
+                                    <select class="custom-select" name="section">
+                                        <option selected>{{ request.GET.section|default:navbar.section.first.section }}</option>
+                                        {% for sec in navbar.section %}
+                                            <option value="{{ sec.section }}">{{ sec.section }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if not request.user|has_group:"Principal" %}
+                        <div class="d-inline px-2 my-auto">
+                            <div class="input-group">
+                                <label>
+                                    <select class="custom-select" name="tblsubject">
+                                        {% if request.user|has_group:"Learner" %}
+                                            <option selected>{{ request.GET.tblsubject|default:navbar.subject.first.subject_name }}</option>
+                                            {% for sub in navbar.subject %}
+                                                <option value="{{ sub.subject_name }}">{{ sub.subject_name }}</option>
+                                            {% endfor %}
+                                        {% elif request.user|has_group:"Educator" %}
+                                            <option selected>{{ request.GET.tblsubject|default:navbar.user_subject.first.subject.subject_name }}</option>
+                                            {% for sub in navbar.user_subject %}
+                                                <option value="{{ sub.subject.subject_name }}">{{ sub.subject.subject_name }}</option>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="d-inline px-2 my-auto">
+                        <a class="nav-link" href="javascript:void(0)">
+                            <div class="customize-input">
+                                <button type="submit"
+                                        class="btn btn-rounded waves-effect waves-light btn-outline-dark pl-4 pr-4 pb-2 pt-2">
+                                    Fetch Data
+                                </button>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        {% else %}
+            <!-- Staff Navbar -->
+        {% endif %}
+        <div class="dropdown show ml-auto mr-3 my-auto">
+            <a class="btn btn-outline-secondary text-dark dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+               style="background-color: transparent !important;">
+                Hello, {{ request.user|group }} {{ request.user }}
+            </a>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item"
+                   href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'User' request.user.pk 'MySchoolHome-profile' %}">Edit
+                    User</a>
+            </div>
+        </div>
+        </div>
+    </nav>
 
-                    {% else %}
-
-                        <div class="nav__list">
+    <div class="l-navbar" id="navbar">
+        <nav class="nav">
+            <div>
+                <div class="nav__brand mb-3 mt-5">
+                    <ion-icon name="menu-outline" class="nav__toggle" id="nav-toggle"></ion-icon>
+                    <a href="/" class="nav-logo pl-4 text-white font-weight-bolder"> Hello, {{ request.user }}</a>
+                </div>
+                {% if not request.user|has_group:"Staff" %}
+                    <div class="nav__list">
+                        <a href="{% url 'MySchoolHome:home' %}" class="nav__link {% block dashboard %} {% endblock %}}">
+                            <ion-icon name="home-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Dashboard</span>
+                        </a>
+                        {% if request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                            <a class="nav__link {% block performance %} {% endblock %}"
+                               href="{% url 'StudentPerformance:stu_performance' 'Formative' %}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                     class="bi bi-card-list" viewBox="0 0 16 16">
+                                    <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"></path>
+                                    <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8zm0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zM4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"></path>
+                                </svg>
+                                <span class="nav__name">Student Performance</span>
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'StudentPerformance:student_performance' 'Formative' %}"
+                           class="nav__link {% block Formative %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-graph-up" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd"
+                                      d="M0 0h1v15h15v1H0V0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5z"></path>
+                            </svg>
+                            <span class="nav__name">Formative</span>
+                        </a>
+                        <a href="{% url 'StudentPerformance:student_performance' 'Summative' %}"
+                           class="nav__link {% block Summative %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-bar-chart" viewBox="0 0 16 16">
+                                <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z"></path>
+                            </svg>
+                            <span class="nav__name">Summative</span>
+                        </a>
+                        <a class="nav__link {% block feedback %} {% endblock %}"
+                                {% if request.user|has_group:"Learner" %}
+                           href="{% url 'StudentFeedback:aagam_select_feedback' %}" >
+                                    <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
+                                    <span class="nav__name">Feedback</span>
+                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                                    href="{% url 'StudentFeedback:student_feedback_home' %}" >
+                                    <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
+                                    <span class="nav__name">Show Feedback</span>
+                                {% endif %}
+                        </a>
+                        <a class="nav__link {% block prediction %} {% endblock %} "
+                                {% if request.user|has_group:"Learner" %}
+                           href="{% url 'StudentPerformancePrediction:student_prediction_bhavesh' %}"
+                                {% elif request.user|has_group:"Educator" or request.user|has_group:"Principal" %}
+                           href="{% url 'StudentPerformance:student_performance' 'Prediction' %}"
+                                {% endif %}
+                        >
+                            <ion-icon name="pie-chart-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Prediction Details</span>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="nav__list">
                         <a href="{% url 'MySchoolHome:home' %}" class="nav__link {% block staff %} {% endblock %}">
                             <ion-icon name="home-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Dashboard</span>
                         </a>
-
-                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'MySchoolHome' 'myschooluser' %}" class="nav__link {% block user %} {% endblock %}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-square" viewBox="0 0 16 16">
-                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
-                                <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1v-1c0-1-1-4-6-4s-6 3-6 4v1a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12z"/>
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'MySchoolHome' 'myschooluser' %}"
+                           class="nav__link {% block user %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-person-square" viewBox="0 0 16 16">
+                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"></path>
+                                <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1v-1c0-1-1-4-6-4s-6 3-6 4v1a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12z"></path>
                             </svg>
                             <span class="nav__name">User Details</span>
                         </a>
-                        <a href="{% url 'MySchoolHome:add_assignment' %}" class="nav__link {% block assignment %} {% endblock %}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-plus" viewBox="0 0 16 16">
-                              <path d="M8 6.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V11a.5.5 0 0 1-1 0V9.5H6a.5.5 0 0 1 0-1h1.5V7a.5.5 0 0 1 .5-.5z"/>
-                              <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>
+                        <a href="{% url 'MySchoolHome:add_assignment' %}"
+                           class="nav__link {% block assignment %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-file-earmark-plus" viewBox="0 0 16 16">
+                                <path d="M8 6.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V11a.5.5 0 0 1-1 0V9.5H6a.5.5 0 0 1 0-1h1.5V7a.5.5 0 0 1 .5-.5z"></path>
+                                <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"></path>
                             </svg>
                             <span class="nav__name">Add Assignment</span>
                         </a>
-                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformancePrediction' 'studentefficacy' %}" class="nav__link {% block attendence %} {% endblock %}">
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformancePrediction' 'studentefficacy' %}"
+                           class="nav__link {% block attendence %} {% endblock %}">
                             <ion-icon name="chatbubbles-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Add Efficacy Data</span>
                         </a>
-
-                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'tblsubject' %}" class="nav__link {% block subject %} {% endblock %}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-card-heading" viewBox="0 0 16 16">
-                              <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"/>
-                              <path d="M3 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0-5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-1z"/>
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'tblsubject' %}"
+                           class="nav__link {% block subject %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-card-heading" viewBox="0 0 16 16">
+                                <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"></path>
+                                <path d="M3 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0-5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-1z"></path>
                             </svg>
                             <span class="nav__name">Subject Details</span>
                         </a>
-                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'SubjectChapter' %}" class="nav__link {% block Chapter %} {% endblock %}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-card-list" viewBox="0 0 16 16">
-                              <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"/>
-                              <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8zm0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zM4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/>
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'SubjectChapter' %}"
+                           class="nav__link {% block Chapter %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-card-list" viewBox="0 0 16 16">
+                                <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"></path>
+                                <path d="M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8zm0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zM4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"></path>
                             </svg>
                             <span class="nav__name">Chapter Details</span>
                         </a>
-                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'ChapterTopic' %}" class="nav__link {% block Topic %} {% endblock %}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-card-text" viewBox="0 0 16 16">
-                              <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"/>
-                              <path d="M3 5.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM3 8a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 8zm0 2.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5z"/>
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'ChapterTopic' %}"
+                           class="nav__link {% block Topic %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-card-text" viewBox="0 0 16 16">
+                                <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"></path>
+                                <path d="M3 5.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM3 8a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 8zm0 2.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5z"></path>
                             </svg>
                             <span class="nav__name">Topic Details</span>
                         </a>
-                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'tblstandard' %}" class="nav__link {% block class %} {% endblock %}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16">
-                              <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816zM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275zM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                        <a href="{% url 'MySchoolHome:modelobject_list_view' 'StudentPerformance' 'tblstandard' %}"
+                           class="nav__link {% block class %} {% endblock %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                 class="bi bi-people" viewBox="0 0 16 16">
+                                <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816zM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275zM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path>
                             </svg>
                             <span class="nav__name">Class Details</span>
                         </a>
                     </div>
+                {% endif %}
+            </div>
 
-                    {% endif %}
-                </div>
+            <a href="{% url 'MySchoolHome:logout' %}" class="nav__link">
+                <ion-icon name="log-out-outline" class="nav__icon"></ion-icon>
+                <span class="nav__name">Log Out</span>
+            </a>
+        </nav>
+    </div>
 
-                <a href="{% url 'MySchoolHome:logout' %}" class="nav__link">
-                    <ion-icon name="log-out-outline" class="nav__icon"></ion-icon>
-                    <span class="nav__name">Log Out</span>
-                </a>
-            </nav>
-        </div>
+    <div class="mx-auto my-5 py-5 container-fluid">
+        {% if messages %}
+            {% for message in messages %}
+                <p class="alert alert-dismissable
+                            {% if message.tags %}
+                                alert-{{ message.tags }}"
+                {% endif %}
+                >
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+        {% block body %} {% endblock %}
+    </div>
 
-        <!-- body -->
-        <div class="mx-auto my-5 py-5 container-fluid">
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="alert alert-dismissable
-                        {% if message.tags %}
-                            alert-{{ message.tags }}"
-                        {% endif %}
-                    >
-                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                        {{ message }}
-                    </p>
-                {% endfor %}
-            {% endif %}
-
-            {% block body %} {% endblock %}
-        </div>
-
-        <footer style="width: 100%;background-color: #12192C" class="page-footer shadow font-small blue mx-auto py-4">
-          <div class="footer-copyright text-center mx-auto py-auto text-white credit">Developed by Yash Akbari, Bhavesh Bhavnani, Brijesh Sukhadiya, Nishil Shah,
-            <a class="text-white" href="https://aagamsheth.com/">Aagam Sheth</a>
-        </footer>
+    <footer style="z-index: 1; width: 100%; background-color: #fff; box-shadow: 0 -10px 40px rgba(14, 19, 31, .1);"
+            class="fixed-bottom page-footer font-small blue mx-auto ml-0 py-4">
+        <div class="footer-copyright text-center mx-auto py-auto text-dark credit">Developed by Yash Akbari(6001), Bhavesh
+            Bhavnani(6003), Brijesh Sukhadiya(6005), Nishil Shah(6051),
+            <a class="text-dark" href="https://aagamsheth.com/">Aagam Sheth(6053)</a>
+    </footer>
 
     <!-- All Jquery -->
-    <!-- ============================================================== -->
-    <script src="{% static 'assets/libs/jquery/dist/jquery.min.js' %}"></script>
-    <script src="{% static 'assets/libs/popper.js/dist/umd/popper.min.js' %}"></script>
-    <script src="{% static 'assets/libs/bootstrap/dist/js/bootstrap.min.js' %}"></script>
-
-    <!-- apps -->
-    <script src="{% static 'dist/js/app-style-switcher.js' %}"></script>
-    <script src="{% static 'dist/js/feather.min.js' %}"></script>
-    <script src="{% static 'assets/libs/perfect-scrollbar/dist/perfect-scrollbar.jquery.min.js' %}"></script>
-    <script src="{% static 'dist/js/sidebarmenu.js' %}"></script>
-
-    <!--This page JavaScript -->
-    <script src="{% static 'assets/extra-libs/c3/d3.min.js' %}"></script>
-    <script src="{% static 'assets/extra-libs/c3/c3.min.js' %}"></script>
-    <script src="{% static 'assets/libs/chartist/dist/chartist.min.js' %}"></script>
-    <script src="{% static 'assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js' %}"></script>
-    <script src="{% static 'assets/extra-libs/jvector/jquery-jvectormap-2.0.2.min.js' %}"></script>
-    <script src="{% static 'assets/extra-libs/jvector/jquery-jvectormap-world-mill-en.js' %}"></script>
-    <script src="{% static 'dist/js/pages/dashboards/dashboard1.min.js' %}"></script>
-
-    <!--Custom JavaScript -->
-    <script src="{% static 'dist/js/custom.min.js' %}"></script>
-    <script src="{% static 'assets/extra-libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
-    <script src="{% static 'dist/js/pages/datatable/datatable-basic.init.js' %}"></script>
-
-    <!-- Chart JS -->
-    <script src="{% static 'assets/libs/chart.js/dist/Chart.min.js' %}"></script>
-    <script src="{% static 'dist/js/pages/chartjs/chartjs.init.js' %}"></script>
-
     <!-- Custom JS -->
     <script lang="JavaScript" type="text/javascript">
-        $(document).ready(function(){
-            $('.aagam-table-header').click(function(){
+        $(document).ready(function () {
+            $('.aagam-table-header').click(function () {
                 $(this).toggleClass('expand').nextUntil('tr.aagam-table-header').slideToggle(100);
             });
-            $('.aagam-sub-table-header').click(function(){
+            $('.aagam-sub-table-header').click(function () {
                 $(this).toggleClass('expand').nextUntil('tr.aagam-sub-table-header').slideToggle(100);
             });
         });
     </script>
 
-        <!-- ===== IONICONS ===== -->
-        <script src="https://unpkg.com/ionicons@5.1.2/dist/ionicons.js"></script>
-
-        <!-- ===== MAIN JS ===== -->
-  <script src="{% static 'js/main.js' %}"></script>
-
-  <!--   Core JS Files   -->
-  <script src="{% static 'js/jquery.min.js' %}"></script>
-  <script src="{% static 'js/popper.min.js' %}"></script>
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    <!-- Custom Javascript -->
+    <script src="https://unpkg.com/ionicons@5.1.2/dist/ionicons.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
 </body>
 </html>

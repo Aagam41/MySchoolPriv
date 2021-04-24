@@ -5,151 +5,155 @@
 {% block dashboard %} active {% endblock %}
 
 {% block body %}
-<center>
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <h6>Lowest Performance Based On<br>Formative Assessment</h6>
-	<canvas id="bar" arial-label="chart" role="img" width="500" height="150"></canvas>
-        <script>var ctx = document.getElementById("bar").getContext("2d")
-		var bar=new Chart(ctx, {
-			type: "bar",
-			data: {
-			labels: [{% for i in graph_data.user %} "{{i}}", {% endfor %}],
-			datasets: [
-			{
-			label :"Lowest Performance",
-			data:[{% for i in graph_data.values %} "{{i}}", {% endfor %}],
-			backgroundColor:["#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF"],
-			},
-		],
-		},
-		options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false
+    <div class="container">
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+            <div class="card-body">
+                <h4 class="text-center">Lowest Performance</h4>
+                <h6 class="text-center">Based OnFormative Assessment</h6>
+                <canvas id="bar" aria-label="chart" role="img" width="500" height="150"></canvas>
+                <script>var ctx = document.getElementById("bar").getContext("2d")
+                var bar = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: [{% for i in graph_data.user %} "{{i}}", {% endfor %}],
+                        datasets: [
+                            {
+                                label: "Lowest Performance",
+                                data: [{% for i in graph_data.values %} "{{i}}", {% endfor %}],
+                                backgroundColor: ["#0000FF", "#0000FF", "#0000FF", "#0000FF", "#0000FF", "#0000FF", "#0000FF", "#0000FF", "#0000FF", "#0000FF"],
+                            },
+                        ],
+                    },
+                    options: {
+                        scales: {
+                            xAxes: [{
+                                gridLines: {
+                                    display: false
+                                }
+                            }],
+                            yAxes: [{
+                                gridLines: {
+                                    display: false
+                                }
+                            }]
                         }
-                    }],
-                    yAxes: [{
-                        gridLines: {
-                            display: false
-                        }
-                    }]
-                }
-        }
-	});
-	</script>
-	</div>
-	</div>
+                    }
+                });
+                </script>
+            </div>
+        </div>
 
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <h4>Overall Class Performance</h4>
-        <h6>Based on Formative Assesment Data Collected</h6>
-	<canvas id="line" arial-label="chart" role="img" width="400" height="150"></canvas>
-    <script>var ctx = document.getElementById("line").getContext("2d")
-		var radar=new Chart(ctx, {
-			type: "radar",
-			data: {
-			labels: ["Unit tests","Assignments","Mid Sem"],
-			datasets: [
-			{
-			label :"Class Overall Performance",
-			data: [{{graph_data.Unit_Marks.marks_obtained__avg}},{{graph_data.Mid_Marks.marks_obtained__avg}},{{graph_data.Assignment.marks_obtained__avg}}],
-			backgroundColor:["#FF0000"],
-			borderColor: ["black"],
-			},
-		],
-		},
-	});
-	</script>
-	</div>
-	</div>
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+            <div class="card-body">
+                <h4 class="text-center">Overall Class Performance</h4>
+                <h6 class="text-center">Based on Formative Assesment Data Collected</h6>
+                <canvas id="line" aria-label="chart" role="img" width="400" height="150"></canvas>
+                <script>var ctx = document.getElementById("line").getContext("2d")
+                var radar = new Chart(ctx, {
+                    type: "radar",
+                    data: {
+                        labels: ["Unit tests", "Assignments", "Mid Sem"],
+                        datasets: [
+                            {
+                                label: "Class Overall Performance",
+                                data: [{{graph_data.Unit_Marks.marks_obtained__avg}}, {{graph_data.Mid_Marks.marks_obtained__avg}}, {{graph_data.Assignment.marks_obtained__avg}}],
+                                backgroundColor: ["#FF0000"],
+                                borderColor: ["black"],
+                            },
+                        ],
+                    },
+                });
+                </script>
+            </div>
+        </div>
 
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <b><h4>Educator Performance </h4>
-            <h6>Based On Feedback Gathered And Performances Of Students</h6></b><br>
-        <canvas id="myChart" arial-label="chart" role="img" width="400" height="150"></canvas>
-    <script>var ctx = document.getElementById("myChart").getContext("2d")
-		var myChart=new Chart(ctx, {
-			type: "doughnut",
-			data: {
-			labels: ["Communication Skill","Teaching Skill","Subject Understanding"],
-			datasets: [
-			{
-			data: [20,25,15],
-			backgroundColor:["#0099FF","#9933FF","#FF99FF"],
-			borderColor: ["black","black","black"],
-			},
-		],
-		},
-	});
-	</script>
-	</div>
-	</div>
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+            <div class="card-body">
+                <b><h4 class="text-center">Educator Performance </h4>
+                    <h6 class="text-center">Based On Feedback Gathered And Performances Of Students</h6></b><br>
+                <canvas id="myChart" aria-label="chart" role="img" width="400" height="150"></canvas>
+                <script>var ctx = document.getElementById("myChart").getContext("2d")
+                var myChart = new Chart(ctx, {
+                    type: "doughnut",
+                    data: {
+                        labels: ["Communication Skill", "Teaching Skill", "Subject Understanding"],
+                        datasets: [
+                            {
+                                data: [20, 25, 15],
+                                backgroundColor: ["#0099FF", "#9933FF", "#FF99FF"],
+                                borderColor: ["black", "black", "black"],
+                            },
+                        ],
+                    },
+                });
+                </script>
+            </div>
+        </div>
 
-{% for paper in graph.paper_type  %}
-<h1 class="alert alert-info">{{ paper.paper_type }}</h1>
-<div class="row">
-<div class="col-sm-4">
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <table class="table table-hover">
-            <thead>
-                <th scope="col">Top Performers</th>
-            </thead>
-            <tbody>
-            {% for stud in graph.top_count|get_dic_item:paper.paper_type %}
-            <tr>
-                <td scope="row">{{stud.full_name}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-muted"> Marks : {{ stud.total_marks_obtained }}</span></td>
-            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        {% for paper in graph.paper_type %}
+            <h4 class="display-5 text-center text-muted text-white mt-5 mb-3 p-3 bg-light" style="box-shadow: 0 1px 10px rgba(14, 19, 31, .2); border-radius: 25px; font-weight: bolder;">{{ paper.paper_type }}</h4>
+            <div class="row mx-auto w-100">
+                    <div class="col-sm-12 col-md-4 d-flex align-self-stretch">
+                        <div class="card w-100 bg-light mb-3 shadow " style="border-radius: 25px;">
+                            <div class="card-body d-flex flex-column">
+                                <table class="table table-hover">
+                                    <thead class="table-dark">
+                                    <th class="text-center" scope="col">Top Performers</th>
+                                    </thead>
+                                    <tbody>
+                                    {% for stud in graph.top_count|get_dic_item:paper.paper_type %}
+                                        <tr>
+                                            <td scope="row">{{ stud.full_name }} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+                                                    class="text-muted"> Marks : {{ stud.total_marks_obtained }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4 d-flex align-self-stretch">
+                        <div class="card w-100 bg-light mb-3 shadow " style="border-radius: 25px;">
+                            <div class="card-body d-flex flex-column">
+                                <table class="table table-hover">
+                                    <thead class="table-dark">
+                                    <th class="text-center" scope="col">Potential Performers</th>
+                                    </thead>
+                                    <tbody>
+                                    {% for stud in graph.mid_count|get_dic_item:paper.paper_type %}
+                                        <tr>
+                                            <td scope="row">{{ stud.full_name }} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+                                                    class="text-muted"> Marks : {{ stud.total_marks_obtained }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 w-100 col-md-4 d-flex align-self-stretch">
+                        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+                            <div class="card-body d-flex flex-column">
+                                <table class="table table-hover">
+                                    <thead class="table-dark">
+                                    <th class="text-center" scope="col">Lowest Performers</th>
+                                    </thead>
+                                    <tbody>
+                                    {% for stud in graph.low_count|get_dic_item:paper.paper_type %}
+                                        <tr>
+                                            <td scope="row">{{ stud.full_name }} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+                                                    class="text-muted"> Marks : {{ stud.total_marks_obtained }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        {% endfor %}
     </div>
-    </div>
-</div>
-
-
-<div class="col-sm-4">
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <table class="table table-hover">
-            <thead>
-                <th scope="col">Potential Performers</th>
-            </thead>
-            <tbody>
-            {% for stud in graph.mid_count|get_dic_item:paper.paper_type %}
-            <tr>
-                <td scope="row">{{stud.full_name}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-muted"> Marks : {{ stud.total_marks_obtained }}</span></td>            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    </div>
-</div>
-
-
-<div class="col-sm-4">
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <table class="table table-hover">
-            <thead>
-                <th scope="col">Lowest Performers</th>
-            </thead>
-            <tbody>
-            {% for stud in graph.low_count|get_dic_item:paper.paper_type %}
-            <tr>
-                <td scope="row">{{stud.full_name}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="text-muted"> Marks : {{ stud.total_marks_obtained }}</span></td>
-            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    </div>
-</div>
-</div>
-{% endfor %}
-</center>
 {% endblock %}

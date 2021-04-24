@@ -2,118 +2,53 @@
 {% load aagam_form_widgets_tweaks %}
 {% block feedback %} active {% endblock %}
 {% block body %}
-    {% if user_group == "learner" %}
-        <h1 class="text-center alert alert-info" >Select Subject To Give Feedback</h1>
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-                        <a href="{% url 'StudentFeedback:add_feedback'%}">
-                           <button type="submit" style="max-width: 840px; border-radius: 25px; border : 0px">
-                               <div class="card-body" >
-                                   <h4 class="text-center alert alert-secondary">Subject: {{ subject }}</h4>
-                                    <h4 class="text-center alert alert-primary">Educator: {{ educator }}</h4>
-                               </div>
-                           </button>
-                        </a>
+    <div class="container">
+        {% if user_group == "educator" or user_group == "principal" %}
+            <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+                <div class="card-body">
+                    <b><h4 class="text-center">Educator Performance </h4>
+                        <h6 class="text-center">Based On Feedback Gathered And Performances of Students</h6></b><br>
+                    <canvas id="myChart" aria-label="chart" role="img" width="400" height="150"></canvas>
+                    <script>var ctx = document.getElementById("myChart").getContext("2d")
+                    var myChart = new Chart(ctx, {
+                        type: "doughnut",
+                        data: {
+                            labels: [{% for i in feed_tech.types %}"{{i|safe}}",{% endfor %}],
+                            datasets: [
+                                {
+                                    data: [{% for rate in feed_tech.final_rating %}{{feed_tech.final_rating|get_dic_item:rate|safe}}, {% endfor %}],
+                                    backgroundColor: ["#0099FF", "#9933FF", "#FF99FF"],
+                                    borderColor: ["black", "black", "black"],
+                                },
+
+                            ],
+                        },
+                    });
+                    </script>
+                </div>
+            </div>
+            <br>
+            <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12 p-5">
+                            <table class="table table-hover">
+                                <thead>
+                                    <th colspan="2" scope="col"><h4 class="text-center"><b>Feedback Comments</b></h4><br></th>
+                                </thead>
+                                <tbody>
+                                {% for i in feed_tech.comments %}
+                                    <tr>
+                                        <td><strong>Comment {{ forloop.counter }} : </strong></td>
+                                        <td scope="row" colspan="2"> {{ i }} </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
-
-    {% elif user_group == "educator" or user_group == "principal"  %}
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-        <div class="card-body">
-            <b><h4>Educator Performance </h4>
-                <h6>Based On Feedback Gathered And Performances of Students</h6></b><br>
-            <canvas id="myChart" arial-label="chart" role="img" width="400" height="150"></canvas>
-        <script>var ctx = document.getElementById("myChart").getContext("2d")
-            var myChart=new Chart(ctx, {
-                type: "doughnut",
-                data: {
-                    labels: [{% for i in feed_tech.types %}"{{i|safe}}",{% endfor %}],
-                        datasets: [
-
-                                {
-                                data: [{% for rate in feed_tech.final_rating %}{{feed_tech.final_rating|get_dic_item:rate|safe}},{% endfor %}],
-                                backgroundColor:["#0099FF","#9933FF","#FF99FF"],
-                                borderColor: ["black","black","black"],
-                                },
-
-                        ],
-                },
-        });
-        </script>
-        </div>
-        </div>
-        <br>
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-        <div class="card-body">
-
-        <div class="row">
-                <div class="col-sm-6 offset-1">
-            <table class="table table-hover">
-                <thead>
-                <th scope="col"><h4><b>Educator Feedback </b></h4><br></th>
-                </thead>
-                <tbody>
-                {% for i in feed_tech.comments %}
-                <tr>
-                    <td> :- </td>
-                    <td scope="row" colspan="2"> {{i}} </td>
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-                </div>
-            </div>
-        </div>
-        </div>
-
-{#    {% elif user_group == "principal" %}#}
-{##}
-{#        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">#}
-{#        <div class="card-body">#}
-{#                    <b><h4>Educator Performance </h4>#}
-{#                <h6>Based On Feedback Gathered And Performances Of Students</h6></b><br>#}
-{#            <canvas id="myChart1" arial-label="chart" role="img" width="400" height="150"></canvas>#}
-{#        <script>var ctx = document.getElementById("myChart1").getContext("2d")#}
-{#            var myChart=new Chart(ctx, {#}
-{#                type: "doughnut",#}
-{#                data: {#}
-{#                labels: ["Communication Skill","Teaching Skill","Subject Understanding"],#}
-{#                datasets: [#}
-{#                {#}
-{#                data: [20,25,15],#}
-{#                backgroundColor:["#0099FF","#9933FF","#FF99FF"],#}
-{#                borderColor: ["black","black","black"],#}
-{#                },#}
-{#            ],#}
-{#            },#}
-{#        });#}
-{#        </script>#}
-{#        </div>#}
-{#        </div>#}
-{#        <br>#}
-{##}
-{#        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">#}
-{#        <div class="card-body">#}
-{#            <div class="row">#}
-{#                <div class="col-sm-6 offset-1">#}
-{#            <table class="table table-hover">#}
-{#                <thead>#}
-{#                <th scope="col"><h4><b> Educator Feedback </b></h4><br></th>#}
-{#                </thead>#}
-{#                <tbody>#}
-{#                <tr>#}
-{#                    <td scope="row" colspan="2">Shah Nishil</td>#}
-{#                </tr>#}
-{#                </tbody>#}
-{#            </table>#}
-{#                </div>#}
-{#            </div>#}
-{#        </div>#}
-{#        </div>#}
-
-    {% endif %}
-
-
+        {% endif %}
+    </div>
 {% endblock %}

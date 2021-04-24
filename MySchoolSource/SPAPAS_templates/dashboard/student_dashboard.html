@@ -3,155 +3,151 @@
 {% block dashboard %} active {% endblock %}
 
 {% block body %}
+    <div class="container">
+        <div class="card bg-light mb-3 shadow" style="border-radius: 25px;">
+            <div class="card-body">
+                <h4 class="text-center"> Overall Performance </h4>
+                <h6 class="text-center">Based on Formative Assesment Data Collected</h6>
+                <canvas id="line" aria-label="chart" role="img" width="400" height="150"></canvas>
+                <script>var ctx = document.getElementById("line").getContext("2d")
+                var radar = new Chart(ctx, {
+                    type: "radar",
+                    data: {
+                        labels: {{ student_dashboard.paper_names|safe }},
+                        datasets: [
 
-    <center>
+                            {
+                                label: "Class Overall Performance",
+                                data: [
+                                    {% for marks_type in student_dashboard.marks_list %} {{ student_dashboard.marks_list|get_dic_item:marks_type }}, {% endfor %}],
+                                backgroundColor: ["#89ABE366"],
+                            },
+                        ],
+                    },
+                });
+                </script>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+                    <div class="card-body">
+                        <h4 class="text-center">Remembrance Skill</h4><br>
+                        <canvas id="myChart" aria-label="chart" role="img" width="150" height="150"></canvas>
+                        <script>var ctx = document.getElementById("myChart").getContext("2d")
+                        var myChart = new Chart(ctx, {
+                            type: "doughnut",
+                            data: {
+                                labels: ["Remembrance Skill", "Total"],
+                                datasets: [
+                                    {
+                                        data: [{{ student_dashboard.r_s.marks}}, {{ student_dashboard.r_t.total}}],
+                                        backgroundColor: ["#43467f", "#b3b5cb"],
+                                        borderColor: ["black", "black"],
+                                    },
+                                ],
+                            },
+                        });
+                        </script>
+                        <br><h4 class="text-center"><b>{{ student_dashboard.r_p }}%</b></h4>
+                    </div>
+                </div>
+            </div>
 
+            <div class="col-sm-4">
+                <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+                    <div class="card-body">
+                        <h4 class="text-center">Application Skill</h4><br>
+                        <canvas id="myChart2" aria-label="chart" role="img" width="150" height="150"></canvas>
+                        <script>var ctx = document.getElementById("myChart2").getContext("2d")
+                        var myChart = new Chart(ctx, {
+                            type: "doughnut",
+                            data: {
+                                labels: ["Application Skill", "Total"],
+                                datasets: [
+                                    {
+                                        data: [{{ student_dashboard.a_s.marks}}, {{ student_dashboard.a_t.total}}],
+                                        backgroundColor: ["#43467f", "#b3b5cb"],
+                                        borderColor: ["black", "black"],
+                                    },
+                                ],
+                            },
 
-	<div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <h4> Overall Performance </h4>
-        <h6>Based on Formative Assesment Data Collected</h6>
-	<canvas id="line" arial-label="chart" role="img" width="400" height="150"></canvas>
-    <script>var ctx = document.getElementById("line").getContext("2d")
-		var radar=new Chart(ctx, {
-			type: "radar",
-			data: {
-			labels: {{ student_dashboard.paper_names|safe }},
-			datasets: [
+                        });
+                        </script>
+                        <br><h4 class="text-center"><b>{{ student_dashboard.a_p }}%</b></h4>
+                    </div>
+                </div>
+            </div>
 
-			{
-			label :"Class Overall Performance",
-			data: [{% for marks_type in student_dashboard.marks_list %} {{ student_dashboard.marks_list|get_dic_item:marks_type }}, {% endfor %}],
-			backgroundColor:["#0000FF"],
-			borderColor: ["black"],
-			},
-		],
-		},
+            <div class="col-sm-4">
+                <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+                    <div class="card-body">
+                        <h4 class="text-center">Understanding Skill</h4><br>
+                        <canvas id="myChart1" aria-label="chart" role="img" width="150" height="150"></canvas>
+                        <script>var ctx = document.getElementById("myChart1").getContext("2d")
+                        var myChart = new Chart(ctx, {
+                            type: "doughnut",
+                            data: {
+                                labels: ["Understanding Skill", "Total"],
+                                datasets: [
+                                    {
+                                        data: [{{ student_dashboard.u_s.marks}}, {{ student_dashboard.u_t.total}}],
+                                        backgroundColor: ["#43467f", "#b3b5cb"],
+                                        borderColor: ["black", "black"],
+                                    },
+                                ],
+                            },
+                        });
+                        </script>
+                        <br><h4 class="text-center"><b>{{ student_dashboard.u_p }}%</b></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card bg-light mb-3 shadow " style="border-radius: 25px;">
+            <div class="card-body">
+                <h6 class="text-center">Performance Based On Formative Assessment</h6>
+                <canvas id="bar" aria-label="chart" role="img" width="500" height="150"></canvas>
+                <script>var ctx = document.getElementById("bar").getContext("2d")
+                var bar = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: {{ student_dashboard.subjects|safe }},
+                        datasets: [
+                            {
+                                label: "Subject Performance",
+                                data: [
+                                    {% for i in student_dashboard.sub_m %} {{ student_dashboard.sub_m|get_dic_item:i}}, {% endfor %}],
+                                backgroundColor: ["#9CD6EA", "#b3b5cb", "#65D7CD"],
+                            },
+                        ],
+                    },
+                    options: {
+                        scales: {
+                            xAxes: [{
+                                gridLines: {
+                                    display: false
+                                }
+                            }],
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    stepSize: 20
 
-	});
-	</script>
-	</div>
-	</div>
-<div class="row">
-    <div class="col-sm-4">
-        <div class="card bg-light mb-3 shadow " style="max-width: 280px; border-radius: 25px;">
-	<div class="card-body">
-        <h4>Reading Skill</h4><br>
-        <canvas id="myChart" arial-label="chart" role="img" width="150" height="150"></canvas>
-    <script>var ctx = document.getElementById("myChart").getContext("2d")
-		var myChart=new Chart(ctx, {
-			type: "doughnut",
-			data: {
-			labels: ["Reading Skill","Total"],
-			datasets: [
-			{
-			data: [{{ student_dashboard.r_s.marks}},{{ student_dashboard.r_t.total}}],
-			backgroundColor:["#0099FF"],
-			borderColor: ["black","black"],
-			},
-		],
-		},
-	});
-	</script>
-        <br><h4><b>{{ student_dashboard.r_p }}%</b></h4>
-	</div>
-	</div>
-    </div>
-
-    <div class="col-sm-4">
-        <div class="card bg-light mb-3 shadow " style="max-width: 280px; border-radius: 25px;">
-	<div class="card-body">
-        <h4>Application Skill</h4><br>
-        <canvas id="myChart2" arial-label="chart" role="img" width="150" height="150"></canvas>
-    <script>var ctx = document.getElementById("myChart2").getContext("2d")
-		var myChart=new Chart(ctx, {
-			type: "doughnut",
-			data: {
-			labels: ["Application Skill","Total"],
-			datasets: [
-			{
-			data: [{{ student_dashboard.a_s.marks}},{{ student_dashboard.a_t.total}}],
-			backgroundColor:["#0099FF"],
-			borderColor: ["black","black"],
-			},
-		],
-		},
-
-	});
-	</script>
-               <br><h4><b>{{ student_dashboard.a_p }}%</b></h4>
-	</div>
-	</div>
-    </div>
-
-    <div class="col-sm-4">
-        <div class="card bg-light mb-3 shadow " style="max-width: 280px; border-radius: 25px;">
-	<div class="card-body">
-        <h4>Understanding Skill</h4><br>
-        <canvas id="myChart1" arial-label="chart" role="img" width="150" height="150"></canvas>
-    <script>var ctx = document.getElementById("myChart1").getContext("2d")
-		var myChart=new Chart(ctx, {
-			type: "doughnut",
-			data: {
-			labels: ["Understanding Skill","Total"],
-			datasets: [
-			{
-			data: [{{ student_dashboard.u_s.marks}},{{ student_dashboard.u_t.total}}],
-			backgroundColor:["#0099FF"],
-			borderColor: ["black","black"],
-			},
-		],
-		},
-	});
-	</script>
-               <br><h4><b>{{ student_dashboard.u_p }}%</b></h4>
-	</div>
-	</div>
-    </div>
-
-</div>
-        <div class="card bg-light mb-3 shadow " style="max-width: 840px; border-radius: 25px;">
-	<div class="card-body">
-        <h6>Performance Based On Formative Assessment</h6>
-	<canvas id="bar" arial-label="chart" role="img" width="500" height="150"></canvas>
-    <script>var ctx = document.getElementById("bar").getContext("2d")
-		var bar=new Chart(ctx, {
-			type: "bar",
-			data: {
-			labels: {{ student_dashboard.subjects|safe }},
-			datasets: [
-			{
-			label :"Subject Performance",
-			data: [{% for i in student_dashboard.sub_m %} {{ student_dashboard.sub_m|get_dic_item:i}}, {% endfor %}],
-			backgroundColor:["#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF","#0000FF"],
-			},
-		],
-		},
-		options: {
-                scales: {
-                    xAxes: [{
-                        gridLines: {
-                            display: false
+                                },
+                                gridLines: {
+                                    display: false
+                                }
+                            }]
                         }
-                    }],
-                    yAxes: [{
-                    ticks: {
-                           beginAtZero: true,
-                           max: 100,
-                           stepSize: 20
+                    }
+                });
+                </script>
+            </div>
+        </div>
 
-                        },
-                        gridLines: {
-                            display: false
-                        }
-                    }]
-                }
-        }
-	});
-	</script>
-	</div>
-	</div>
-
-</center>
+    </div>
 
 {% endblock %}

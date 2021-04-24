@@ -30,7 +30,7 @@ urlpatterns = [
     path('', include(spu)),
     path('', include(sfu)),
     path('', include(sppu)),
-]
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 
 admin.site.site_header = "MySchool Administration"

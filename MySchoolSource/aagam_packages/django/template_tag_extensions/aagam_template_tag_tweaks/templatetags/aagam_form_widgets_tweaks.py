@@ -267,6 +267,11 @@ def has_group(user, group_name):
     return user.groups.filter(name=group_name).exists()
 
 
+@register.filter(name='group')
+def has_group(user):
+    return user.groups.values_list('name', flat=True)[0]
+
+
 @register.filter(name='contains')
 def has_group(path, search_string):
     return path.__contains__(search_string)
