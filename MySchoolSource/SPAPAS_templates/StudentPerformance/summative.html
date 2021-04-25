@@ -483,88 +483,7 @@
                 </script>
                 {% for sub in subject %}
                     <h1 class="display-5 text-center text-white mt-5 mb-5 p-3 bg-dark" style="box-shadow: 0 1px 10px rgba(14, 19, 31, .2); border-radius: 25px; font-weight: bolder;">{{ sub.subject_name }}</h1>
-                    {% if performance_type == "Formative" %}
-                        <div class="card">
-                            <div class="card-body">
-                                <h4 class="card-title text-center">{{ sub.subject_name }} {{ performance_type }}
-                                    Assessment :</h4>
-                                <canvas id="{{ sub.subject_name }}-chart" height="100"></canvas>
-                                <script lang="JavaScript" type="text/javascript">
-                                    charts.push(function () {
-                                        new Chart(document.getElementById("{{ sub.subject_name }}-chart"), {
-                                            type: 'bar',
-                                            data: {
-                                                labels: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_list'|safe }},
-                                                datasets: [
-                                                    {
-                                                        label: "Remembrance",
-                                                        backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                                        data: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_wise_r'|safe }}
-                                                    },
-                                                    {
-                                                        label: 'Application',
-                                                        data: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_wise_a'|safe }},
-                                                        backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                                        type: 'bar'
-                                                    },
-                                                    {
-                                                        label: 'Understanding',
-                                                        data: {{ rau|get_dic_item:sub.subject_name|get_dic_item:'chapter_wise_u'|safe }},
-                                                        backgroundColor: colors[Math.floor(Math.random() * (colors.length))],
-                                                        type: 'bar'
-                                                    }
-                                                ]
-                                            },
-                                            options: {
-                                                scales: {
-                                                    yAxes: [
-                                                        {
-                                                            ticks: {
-                                                                min: 0,
-                                                                max: 100,
-                                                                callback: function (value) {
-                                                                    return (value / this.max * 100).toFixed(0) + '%'; // convert it to percentage
-                                                                },
-                                                            },
-                                                            scaleLabel: {
-                                                                display: true,
-                                                                labelString: 'Percentage',
-                                                            },
-                                                        },
-                                                    ],
-                                                },
-                                                legend: {
-                                                    display: true,
-                                                    align: 'end',
-                                                    position: 'top',
-                                                },
-                                                title: {
-                                                    display: true,
-                                                    text: 'Grade obtained in {{ performance_type }} Assessments'
-                                                },
-                                                plugins: {
-                                                    datalabels: {
-                                                        anchor: 'end',
-                                                        align: 'end',
-                                                        textAlign: 'start',
-                                                        color: 'Black',
-                                                        labels: {
-                                                            title: {
-                                                                font: {
-                                                                    weight: 'bold',
-                                                                    size: 10,
-                                                                }
-                                                            },
-                                                        }
-                                                    }
-                                                }
-                                            },
-                                        });
-                                    });
-                                </script>
-                            </div>
-                        </div>
-                    {% elif performance_type == "Summative" %}
+                    {% if performance_type == "Summative" %}
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title text-center">{{ sub.subject_name }} {{ performance_type }}
@@ -572,14 +491,14 @@
                                 <canvas id="{{ sub.subject_name }}-chart-rau" height="100"></canvas>
                                 <script lang="JavaScript" type="text/javascript">
                                     charts.push(function () {
-                                         const colors1 = ["#43467f", "#b3b5cb", "#021c1e"]
+                                        const colors = ["#9CD6EA", "#b3b5cb", "#65D7CD"]
                                         new Chart(document.getElementById("{{ sub.subject_name }}-chart-rau"), {
                                             type: 'horizontalBar',
                                             data: {
                                                 labels: ['Remembrance', 'Application', 'Understanding'],
                                                 datasets: [{
                                                     data: {{ rau|get_dic_item:sub.subject_name|safe }},
-                                                    backgroundColor: [colors1[0], colors1[1], colors1[2]],
+                                                    backgroundColor: [colors[0], colors[1], colors[2]],
                                                     borderWidth: 4,
                                                     hoverBorderColor: "white",
                                                 }],
@@ -645,6 +564,7 @@
                                             height="100"></canvas>
                                     <script lang="JavaScript" type="text/javascript">
                                         charts.push(function () {
+                                            const colors1 = ["#43467f", "#b3b5cb", "#021c1e"]
                                             new Chart(document.getElementById("{{ sub.subject_name }}-chart-{{ data }}"), {
                                                 type: 'doughnut',
                                                 data: {
@@ -655,9 +575,9 @@
                                                             {{ graph_paper_wise.low_count|get_dic_item:data }},
                                                         ],
                                                         backgroundColor: [
-                                                            colors[Math.floor(Math.random() * (colors.length))],
-                                                            colors[Math.floor(Math.random() * (colors.length))],
-                                                            colors[Math.floor(Math.random() * (colors.length))],
+                                                            colors1[1],
+                                                            colors1[2],
+                                                            colors1[0],
                                                         ],
                                                         label: '{{ data }}'
                                                     }],

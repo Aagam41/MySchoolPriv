@@ -65,10 +65,12 @@ class MshModelDetailView(generic.ModelObjectListView):
 class MshModelUpdateView(generic.ModelObjectUpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['navbar'] = student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
+        context.update( {'page_context': {
+            'formTitle': self.model_label
+        }, 'navbar': student_navbar(self.request) if self.request.user.groups.filter(name='Learner').exists() \
             else educator_navbar(self.request) if self.request.user.groups.filter(name='Educator').exists() \
             else principal_navbar(self.request) if self.request.user.groups.filter(name='Principal').exists() \
-            else PermissionError
+            else PermissionError})
         return context
 
 
