@@ -124,8 +124,17 @@
             </a>
             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                 <a class="dropdown-item"
-                   href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'User' request.user.pk 'MySchoolHome-profile' %}">Edit
-                    User</a>
+                   href="{% url 'MySchoolHome:modelobject_update_view' 'auth' 'User' request.user.pk 'MySchoolHome-profile' %}">
+                    Edit User
+                </a>
+                <a class="dropdown-item" target="_blank"
+                   href="{% static 'Documentation/Group1_StudentPredictionAndPerformanceAnalysisSystem.pdf' %}">
+                    View SPAPAS Documentation
+                </a>
+                <a class="dropdown-item" target="_blank"
+                   href="{% static 'Documentation/Student Prediction Exploratory Data Analysis and Evaluating Machine Learning Models.html' %}">
+                    View Predictive Analytics
+                </a>
             </div>
         </div>
         </div>
