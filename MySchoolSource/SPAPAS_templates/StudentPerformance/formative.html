@@ -74,7 +74,7 @@
                                 {% endfor %}
                                 {% for graph_a in yash_graph.a_marks %}
                                     {
-                                        label: "Remembrance Performance",
+                                        label: "Application Performance",
                                         data:{{ yash_graph.a_marks|get_dic_item:graph_a|safe }},
                                         backgroundColor: ["#0099FF", "#0099FF", "#0099FF", "#0099FF", "#0099FF", "#0099FF", "#0099FF", "#0099FF", "#0099FF", "#0099FF"],
                                         borderColor: colors[{{ forloop.counter0 }}],
@@ -83,7 +83,7 @@
                                 {% endfor %}
                                 {% for graph_u in yash_graph.u_marks %}
                                     {
-                                        label: "Remembrance Performance",
+                                        label: "Understanding Performance",
                                         data:{{ yash_graph.u_marks|get_dic_item:graph_u|safe }},
                                         backgroundColor: ["#9933FF", "#9933FF", "#9933FF", "#9933FF", "#9933FF", "#9933FF", "#9933FF", "#9933FF", "#9933FF", "#9933FF"],
                                         borderColor: colors[{{ forloop.counter0 }}],
